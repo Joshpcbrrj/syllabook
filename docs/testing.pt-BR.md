@@ -1,4 +1,4 @@
-<!-- translation-of: testing.md sha256:675486a323cf -->
+<!-- translation-of: testing.md sha256:7fad987c43e8 -->
 # Como os testes funcionam
 
 [English](testing.md) | **Português**
@@ -27,7 +27,7 @@ A skill tem duas partes: as instruções que o Claude lê (`SKILL.md`, os modos 
 | **Testes dos workflows** | os passos reais dos workflows da biblioteca (`epub.yml`, `site.yml`), com `gh` e `pip` falsos | só no Linux e no macOS |
 | **Avaliações de comportamento** | o que a skill faz numa conversa de verdade com o Claude | só no seu computador, na sua conta do Claude ([`evals/`](../evals/README.md)) |
 
-As quatro primeiras são testes do `pytest`: 363 ao todo, com cobertura de ramos de cerca de 97%. O CI (a Action "Kit tests") roda todos a cada push e pull request, no Windows e no Linux, com Python 3.10 e 3.12, porque os usuários rodam os scripts em todos eles. Ele falha se a cobertura cair abaixo de 95%.
+As quatro primeiras são testes do `pytest`: cerca de 650 ao todo, com cobertura de ramos de cerca de 96%. O CI (a Action "Kit tests") roda todos a cada push e pull request, no Windows e no Linux, com Python 3.10 e 3.12, porque os usuários rodam os scripts em todos eles. Ele falha se a cobertura cair abaixo de 95%.
 
 ## Rodar os testes
 
@@ -90,6 +90,7 @@ def test_a_chapter_without_its_research_dossier_is_a_warning(cli, book):
 | `test_tools.py` | o verificador de traduções e o empacotador da skill |
 | `test_sync_template.py` | o modelo de biblioteca espelha o esqueleto da biblioteca da skill |
 | `test_repo.py` | a estrutura da skill, a documentação (links, seletor de idioma) e o esqueleto da biblioteca |
+| `test_prompts.py` | a fila de prompts: a lista do `prompts/README.md`, os arquivos, a caixa "Feito" e o modelo de cada um |
 | `test_workflows.py` | os workflows da biblioteca rodando passo a passo, com `gh` e `pip` falsos (só no Linux e no macOS) |
 
 ## Acrescentar um teste

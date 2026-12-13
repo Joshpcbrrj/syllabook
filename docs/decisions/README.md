@@ -17,3 +17,4 @@ Why the project is the way it is: one short record per decision (context, decisi
 | [9](0009-licenses.md) | CC BY-SA 4.0 for the content, MIT for the code |
 | [10](0010-problem-reports-with-consent.md) | Problem reports only with the user's yes |
 | [11](0011-no-flashcards.md) | No flashcards; spaced review stays in the book |
+| [12](0012-development-by-prompts.md) | Development by prompts kept in the repository |

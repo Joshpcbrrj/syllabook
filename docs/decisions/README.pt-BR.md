@@ -1,4 +1,4 @@
-<!-- translation-of: README.md sha256:c6865ee4c041 -->
+<!-- translation-of: README.md sha256:3147360861f7 -->
 # Decisões
 
 [English](README.md) | **Português**
@@ -18,3 +18,4 @@ Por que o projeto é como é: um registro curto por decisão (contexto, decisão
 | [9](0009-licenses.pt-BR.md) | CC BY-SA 4.0 para o conteúdo, MIT para o código |
 | [10](0010-problem-reports-with-consent.pt-BR.md) | Relato de problemas só com o "sim" do usuário |
 | [11](0011-no-flashcards.pt-BR.md) | Sem flashcards; a revisão espaçada fica no livro |
+| [12](0012-development-by-prompts.pt-BR.md) | Desenvolvimento por prompts guardados no repositório |

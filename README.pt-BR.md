@@ -1,4 +1,4 @@
-<!-- translation-of: README.md sha256:2857e8252948 -->
+<!-- translation-of: README.md sha256:295bfe7e5694 -->
 # <img src="docs/img/syllabook-icon.svg" alt="" height="40"> Syllabook
 
 [English](README.md) | **Português**
@@ -25,7 +25,7 @@ Syllabook é uma skill do Claude para quem estuda sozinho. Ela cria livros-curso
 
 Para atualizar ou remover, veja as [perguntas frequentes](docs/faq.pt-BR.md#como-atualizo-ou-removo-o-syllabook).
 
-👀 **Veja funcionando:** uma [biblioteca de verdade](https://github.com/Joshpcbrrj/biblioteca-syllabook) com quatro livros (Git, Docker, Docker Compose, WSL), o [site com busca](https://joshpcbrrj.github.io/biblioteca-syllabook/) dela e os EPUBs, gerados pelos mesmos workflows que toda biblioteca recebe.
+👀 **Veja funcionando:** uma [biblioteca de verdade](https://github.com/Joshpcbrrj/biblioteca-syllabook) com oito livros: três criados a partir de um tema (Docker Compose, história da computação, inglês do zero), três aprimorados a partir de anotações de estudo (Docker, WSL, Git e GitHub) e duas traduções para o inglês (a história da computação e o romance *A mão e a luva*, de Machado de Assis). Ela tem o [site com busca](https://joshpcbrrj.github.io/biblioteca-syllabook/) e os EPUBs, gerados pelos mesmos workflows que toda biblioteca recebe.
 
 ### 🔌 Integrações
 
@@ -58,6 +58,15 @@ Cada livro traz mapa com links, teste de nivelamento, exercícios com gabarito c
 
 Todas as versões e o que mudou em cada uma, da mais nova para a mais antiga, estão no **[CHANGELOG](CHANGELOG.md)** (em inglês). Os arquivos de cada versão ficam nas [releases](https://github.com/Joshpcbrrj/syllabook/releases).
 
+**Próximo passo:** a versão 1.0. O caminho até lá é uma fila de etapas pequenas e revisáveis em [`prompts/`](prompts/README.md): correções que as traduções revelaram, a conferência da biblioteca real, uma CI mais rigorosa, as avaliações finais, um vídeo de demonstração e a documentação.
+
+## Como ele é feito e testado
+
+- **Testes dos scripts:** cada regra de cada script tem um caso de teste, cerca de 650 testes do `pytest` com cerca de 96% de cobertura de ramos, rodados pela CI no Windows e no Linux com Python 3.10 e 3.12 ([como os testes funcionam](docs/testing.pt-BR.md)).
+- **Avaliações de comportamento:** [18 casos](evals/README.md) conferem o que a skill faz numa conversa de verdade com o Claude. Rodam na conta de quem mantém o projeto, nunca na CI.
+- **Livros de verdade:** cada regra da skill nasceu de uma falha vista num livro piloto; o [CHANGELOG](CHANGELOG.md) conta qual.
+- **Decisões e regras:** por que o projeto é como é, em [`docs/decisions/`](docs/decisions/README.pt-BR.md); as regras que toda mudança segue, no [`CLAUDE.md`](CLAUDE.md).
+
 ## Como o repositório está organizado
 
 | Pasta | O que tem |
@@ -67,7 +76,8 @@ Todas as versões e o que mudou em cada uma, da mais nova para a mais antiga, es
 | [`install/`](install/) | Instaladores do Docling para Windows, macOS e Linux |
 | [`evals/`](evals/README.md) | Avaliações de comportamento (`claude plugin eval`, em inglês) |
 | [`tests/`](docs/testing.pt-BR.md), [`tools/`](tools/) | Testes dos scripts ([como funcionam](docs/testing.pt-BR.md)) e ferramentas de manutenção (traduções, pacote, sincronização do modelo) |
-| [`plano/`](plano/) | Plano da reformulação (temporário) |
+| [`prompts/`](prompts/README.md), [`CLAUDE.md`](CLAUDE.md) | Como o projeto é desenvolvido: a fila de trabalho, o contrato de execução e a rodada de planejamento, e as regras que toda mudança segue |
+| [`plano/`](plano/) | Histórico da reformulação de novembro de 2026; sai do git antes da 1.0 |
 
 **A sua própria biblioteca:** cada pessoa guarda os livros num repositório só seu. Crie o seu a partir do [modelo de biblioteca](https://github.com/Joshpcbrrj/syllabook-library) (**Use this template → Create a new repository**, público) ou comece com um repositório vazio e deixe o Syllabook prepará-lo no primeiro livro. Este repositório guarda a skill e os arquivos de desenvolvimento dela, não livros.
 

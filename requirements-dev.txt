@@ -13,4 +13,5 @@ zensical==0.1.6; python_version >= "3.11"   # to build the website in the tests
 zensical==0.0.67; python_version < "3.11"   # the last one for Python 3.10
 pypdf==7.3.1                  # PDF text extraction fallback, used by ingest.py
 resvg-py==0.5.0               # SVG to PNG for the contact sheet, used by diagram.py
-pillow==12.3.0                # reads the images that images.py resizes (tests/test_images.py)
+pillow==13.0.0; python_version >= "3.11"   # reads the images that images.py resizes (tests/test_images.py)
+pillow==12.3.0; python_version < "3.11"    # the last one for Python 3.10

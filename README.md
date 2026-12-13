@@ -24,7 +24,7 @@ Syllabook is a Claude skill for self-learners. It writes course-books on any top
 
 To update or remove it, see the [FAQ](docs/faq.md#how-do-i-update-or-remove-syllabook).
 
-👀 **See it working:** a [real library](https://github.com/Joshpcbrrj/biblioteca-syllabook) with four books in Portuguese (Git, Docker, Docker Compose, WSL), its [searchable website](https://joshpcbrrj.github.io/biblioteca-syllabook/) and the EPUBs, built by the same workflows every library gets.
+👀 **See it working:** a [real library](https://github.com/Joshpcbrrj/biblioteca-syllabook) with eight books: three created from a topic (Docker Compose, the history of computing, English from zero), three improved from study notes (Docker, WSL, Git and GitHub) and two translations into English (the history of computing, and Machado de Assis's novel *A mão e a luva*). It has its [searchable website](https://joshpcbrrj.github.io/biblioteca-syllabook/) and the EPUBs, built by the same workflows every library gets.
 
 ### 🔌 Integrations
 
@@ -57,6 +57,15 @@ Every book includes a map with links, a placement test, exercises with commented
 
 Every version and what changed in it, newest first, is in the **[CHANGELOG](CHANGELOG.md)**. The files of each version are in the [releases](https://github.com/Joshpcbrrj/syllabook/releases).
 
+**Next:** version 1.0. The road there is a queue of small, reviewable steps in [`prompts/`](prompts/README.md) (in Portuguese): fixes found in the translations, a review of the real library, stricter CI, final behavior evals, a demo video and the documentation.
+
+## How it is built and tested
+
+- **Script tests:** every rule of every script has a test case, about 650 `pytest` tests with about 96% branch coverage, run by the CI on Windows and Linux with Python 3.10 and 3.12 ([how the tests work](docs/testing.md)).
+- **Behavior evals:** [18 cases](evals/README.md) check what the skill does in a real conversation with Claude. They run on the maintainer's account, never in CI.
+- **Real books:** each rule of the skill came from a failure seen in a pilot book; the [CHANGELOG](CHANGELOG.md) says which.
+- **Decisions and rules:** why the project is the way it is, in [`docs/decisions/`](docs/decisions/README.md); the rules every change follows, in [`CLAUDE.md`](CLAUDE.md) (in Portuguese).
+
 ## Repository layout
 
 | Folder | Contents |
@@ -66,7 +75,8 @@ Every version and what changed in it, newest first, is in the **[CHANGELOG](CHAN
 | [`install/`](install/) | Docling installers for Windows, macOS and Linux |
 | [`evals/`](evals/README.md) | Behavior evals (`claude plugin eval`) |
 | [`tests/`](docs/testing.md), [`tools/`](tools/) | Tests of the scripts ([how they work](docs/testing.md)) and the maintenance tools (translations, packaging, template sync) |
-| [`plano/`](plano/) | Rebuild plan (temporary, in Portuguese) |
+| [`prompts/`](prompts/README.md), [`CLAUDE.md`](CLAUDE.md) | How the project is developed: the queue of work, its execution contract and the planning round, and the rules every change follows (in Portuguese) |
+| [`plano/`](plano/) | History of the November 2026 rebuild (in Portuguese); it leaves git before 1.0 |
 
 **Your own library:** every user keeps their books in a repository of their own. Create yours from the [library template](https://github.com/Joshpcbrrj/syllabook-library) (**Use this template → Create a new repository**, public), or start with an empty repository and let Syllabook set it up on the first book. This repository holds the skill and its development files, not books.
 

@@ -26,7 +26,7 @@ The skill has two parts: instructions that Claude reads (`SKILL.md`, the modes a
 | **Workflow tests** | the real steps of the library workflows (`epub.yml`, `site.yml`), with fake `gh` and `pip` | Linux and macOS only |
 | **Behavior evals** | what the skill does in a real conversation with Claude | your machine only, on your Claude account ([`evals/`](../evals/README.md)) |
 
-The first four are `pytest` tests: 363 of them, with branch coverage of about 97%. The CI ("Kit tests" Action) runs them on every push and pull request, on Windows and Linux, with Python 3.10 and 3.12, because users run the scripts on all of these. It fails if coverage drops below 95%.
+The first four are `pytest` tests: about 650 of them, with branch coverage of about 96%. The CI ("Kit tests" Action) runs them on every push and pull request, on Windows and Linux, with Python 3.10 and 3.12, because users run the scripts on all of these. It fails if coverage drops below 95%.
 
 ## Running the tests
 
@@ -89,6 +89,7 @@ def test_a_chapter_without_its_research_dossier_is_a_warning(cli, book):
 | `test_tools.py` | the translation checker and the skill packager |
 | `test_sync_template.py` | the library template mirrors the skill's library skeleton |
 | `test_repo.py` | the skill's structure, the documentation (links, language switcher) and the library skeleton |
+| `test_prompts.py` | the prompt queue: the list in `prompts/README.md`, the files, their "Feito" box and their template |
 | `test_workflows.py` | the library workflows run step by step, with fake `gh` and `pip` (Linux and macOS only) |
 
 ## Adding a test

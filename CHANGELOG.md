@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Development
+
+- `CLAUDE.md` and `prompts/` (decision 12): the rules every change follows, and the road to 1.0 from `plano/V1.md` as a queue of prompts with an execution contract, a template and a planning round (audit, owner's decisions, a cycle after each prompt), on the model of the SkillHNotes project. Two new prompts: stricter CI (pinned tools, full coverage of the rule scripts, CodeQL) and a demo video recorded with reshoot. `tests/test_prompts.py` checks that the queue and the files agree. The README shows the eight books of the real library and how the kit is tested.
+
 ### Changed
 
 - `audit.py` does not flag filler words in a faithful translation of a file: they are the author's.

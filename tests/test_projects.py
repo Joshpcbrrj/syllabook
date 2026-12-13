@@ -197,7 +197,9 @@ def test_a_checkout_with_windows_line_endings_is_not_a_change(cli, book):
     assert code == 0, r
 
 
-def test_what_the_run_creates_is_cleaned_without_asking(cli, book):
+def test_what_the_run_creates_is_cleaned_without_asking(cli, book, monkeypatch):
+    # agent terminals often set it, and then Python writes no __pycache__ for this test to find
+    monkeypatch.delenv('PYTHONDONTWRITEBYTECODE', raising=False)
     add(book, '01-listas.md', project_block('calc', run=True, expect='42'))
     cli('projects', '--book', book)
     assert (book / 'projects' / 'calc' / '__pycache__').is_dir()  # written by Python on the run

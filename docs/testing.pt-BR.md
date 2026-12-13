@@ -1,4 +1,4 @@
-<!-- translation-of: testing.md sha256:7fad987c43e8 -->
+<!-- translation-of: testing.md sha256:0dda9ead7b8e -->
 # Como os testes funcionam
 
 [English](testing.md) | **Português**
@@ -27,7 +27,7 @@ A skill tem duas partes: as instruções que o Claude lê (`SKILL.md`, os modos 
 | **Testes dos workflows** | os passos reais dos workflows da biblioteca (`epub.yml`, `site.yml`), com `gh` e `pip` falsos | só no Linux e no macOS |
 | **Avaliações de comportamento** | o que a skill faz numa conversa de verdade com o Claude | só no seu computador, na sua conta do Claude ([`evals/`](../evals/README.md)) |
 
-As quatro primeiras são testes do `pytest`: cerca de 650 ao todo, com cobertura de ramos de cerca de 96%. O CI (a Action "Kit tests") roda todos a cada push e pull request, no Windows e no Linux, com Python 3.10 e 3.12, porque os usuários rodam os scripts em todos eles. Ele falha se a cobertura cair abaixo de 95%.
+As quatro primeiras são testes do `pytest`. O CI (a Action "Kit tests") roda todos a cada push e pull request, no Windows e no Linux com Python 3.10 e 3.12, e no Linux com Python 3.13, porque os usuários rodam os scripts em todos eles. Ele falha se a cobertura de ramos cair abaixo do mínimo do `pyproject.toml` (`fail_under`), ou se `audit.py`, `book.py`, `facts.py` ou `common.py`, os scripts que decidem se um livro está pronto, perderem uma única linha ou ramo: eles ficam em 100%. A mesma Action faz o lint do código e dos workflows e valida a skill; nos pull requests, também recusa dependência nova com vulnerabilidade alta ou crítica. O CodeQL confere o código Python e os workflows numa Action própria. A branch `main` só recebe mudanças por pull request com essas verificações verdes.
 
 ## Rodar os testes
 
@@ -99,7 +99,7 @@ def test_a_chapter_without_its_research_dossier_is_a_warning(cli, book):
 2. **Regra nova num script?** A maioria dos arquivos tem uma tabela de casos (por exemplo, `ERRORS` e `WARNINGS` no `test_audit.py`). Uma regra nova costuma ser uma linha a mais: o texto a trocar no livro de exemplo, o texto novo e a mensagem esperada.
 3. **Script novo?** Crie `tests/test_<script>.py`, use a fixture `cli` e acrescente o arquivo à tabela acima.
 4. **Mudou o livro de exemplo?** Ele precisa continuar passando em todas as checagens; senão, o `test_the_sample_book_is_ready` falha.
-5. Rode `pytest --cov` antes de enviar: a cobertura precisa ficar em 95% ou mais.
+5. Rode `pytest --cov` antes de enviar: a cobertura precisa ficar no mínimo do `pyproject.toml` ou acima, e em 100% nos quatro scripts de regra.
 
 ## O que os testes não cobrem
 
@@ -112,7 +112,7 @@ def test_a_chapter_without_its_research_dossier_is_a_warning(cli, book):
 | Sintoma | Causa e correção |
 | --- | --- |
 | `ModuleNotFoundError` para `yaml`, `pypandoc` ou `zensical` | Instale as ferramentas de desenvolvimento: `pip install -r requirements-dev.txt` |
-| `Required test coverage of 95% not reached` | Código novo sem teste. Rode `pytest --cov` e veja as linhas que faltam na lista |
+| `Required test coverage of 97% not reached` (ou de 100% no passo dos scripts de regra) | Código novo sem teste. Rode `pytest --cov` e veja as linhas que faltam na lista |
 | Um teste passa no seu computador e falha no CI do Windows | Caminhos ou quebras de linha. Use `os.path.join` e abra arquivos de texto com `encoding='utf-8'` |
 | `test_every_documentation_page_has_the_language_switcher` ou um teste de tradução falha | Você mudou uma página em inglês: atualize a página `.pt-BR.md` e rode `python tools/translation.py stamp <página>.pt-BR.md` |
 | Os testes dos workflows são sempre pulados | Eles precisam do bash e só rodam no Linux e no macOS (ou no WSL 2, veja o [guia do WSL](integrations/wsl.pt-BR.md)) |

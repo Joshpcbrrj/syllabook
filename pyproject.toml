@@ -12,9 +12,11 @@ branch = true
 
 [tool.coverage.report]
 # the CI fails below this; raise it as coverage grows, never lower it
-fail_under = 95
+fail_under = 97
 show_missing = true
 skip_covered = true
+# runs only from the command line; the tests call main() in-process
+exclude_also = ["if __name__ == .__main__.:"]
 
 [tool.ruff]
 line-length = 120

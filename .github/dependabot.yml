@@ -1,0 +1,14 @@
+version: 2
+updates:
+  # the tools in requirements-dev.txt (exact versions)
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      dev-tools:
+        patterns: ['*']
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

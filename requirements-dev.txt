@@ -1,11 +1,16 @@
 # Tools to develop and test the kit: pip install -r requirements-dev.txt
-pytest
-pytest-cov
-ruff
-actionlint-py     # checks the GitHub workflow files
-shellcheck-py     # used by actionlint to check the shell steps (GitHub runners already have it)
-pyyaml
-pypandoc_binary   # pandoc, to build the EPUB in the tests
-zensical          # to build the website in the tests
-pypdf             # PDF text extraction fallback, used by ingest.py
-resvg-py          # SVG to PNG for the contact sheet, used by diagram.py
+# Exact versions, so the CI and every computer test the same thing; Dependabot proposes the updates.
+pytest==9.2.0
+pytest-cov==7.1.0
+coverage==7.18.0; python_version >= "3.11"
+coverage==7.16.2; python_version < "3.11"   # the last one for Python 3.10
+ruff==0.17.7
+actionlint-py==1.7.12.25      # checks the GitHub workflow files
+shellcheck-py==0.11.0.1       # used by actionlint to check the shell steps (GitHub runners already have it)
+pyyaml==6.0.4
+pypandoc_binary==1.17         # pandoc, to build the EPUB in the tests
+zensical==0.1.6; python_version >= "3.11"   # to build the website in the tests
+zensical==0.0.67; python_version < "3.11"   # the last one for Python 3.10
+pypdf==7.3.1                  # PDF text extraction fallback, used by ingest.py
+resvg-py==0.5.0               # SVG to PNG for the contact sheet, used by diagram.py
+pillow==12.3.0                # reads the images that images.py resizes (tests/test_images.py)

@@ -73,3 +73,13 @@ def test_a_chapter_number_or_fixed_is_required(cli, book):
 def test_the_command_reports_a_chapter_without_a_file(cli, book):
     code, r = cli('facts', 9, '--book', book)
     assert code == 1 and 'no file yet' in r['error']
+
+
+def test_a_question_right_above_its_answer_is_one_item():
+    found = facts.items('Quanto vale 2 + 2?\n<details>\n\nQuatro ([cap. 1](01-soma.md)).\n</details>\n')
+    assert len(found) == 1 and 'Quatro' in found[0][1] and found[0][2] == 1
+
+
+def test_a_paragraph_over_two_lines_is_one_item():
+    found = facts.items('A soma junta dois números\ne dá um terceiro.\n')
+    assert len(found) == 1 and 'terceiro' in found[0][1]

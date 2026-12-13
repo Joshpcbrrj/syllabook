@@ -24,10 +24,10 @@ Na dúvida entre duas soluções, escolher a que deixa o livro mais correto e o 
 
 ## Comandos
 
-Python 3.10 ou mais novo (a CI usa 3.10 e 3.12, no Windows e no Linux).
+Python 3.10 ou mais novo (a CI usa 3.10 e 3.12 no Windows e no Linux, e 3.13 no Linux). As ferramentas têm versão exata no `requirements-dev.txt` (com a última versão que ainda roda no 3.10, quando a atual não roda); o Dependabot propõe as atualizações uma vez por mês.
 
 - `pip install -r requirements-dev.txt`: ferramentas de desenvolvimento.
-- `pytest --cov`: todos os testes com cobertura. **É a validação padrão antes de qualquer commit ou PR.** A CI falha abaixo de 95% (`pyproject.toml`, `fail_under`).
+- `pytest --cov`: todos os testes com cobertura. **É a validação padrão antes de qualquer commit ou PR.** A CI falha abaixo do mínimo (`pyproject.toml`, `fail_under`, hoje 97%) e se `audit.py`, `book.py`, `facts.py` ou `common.py` saírem de 100% de linhas e ramos.
 - `pytest -m "not slow"`: pula os testes que geram EPUB ou site de verdade (precisam de pandoc e Zensical).
 - `ruff check .`: lint do Python.
 - `actionlint .github/workflows/*.yml skills/syllabook/assets/library/.github/workflows/*.yml`: lint dos workflows.
@@ -48,7 +48,7 @@ Python 3.10 ou mais novo (a CI usa 3.10 e 3.12, no Windows e no Linux).
 
 - **Regra nova num script:** ganha um caso de teste, em geral uma linha a mais na tabela de casos (`ERRORS`, `WARNINGS`). Escrever o teste antes e vê-lo falhar.
 - **Mudança nas instruções da skill** (`SKILL.md`, `modes/`, `references/`): rodar de novo a avaliação que cobre a parte mudada (tabela do `evals/README.md`), com autorização e teto de custo, e registrar o resultado em `evals/RESULTADOS.md`. Cada regra da skill nasceu de uma falha real de piloto (o CHANGELOG conta qual): não enxugar nem "simplificar" uma regra sem a avaliação dela.
-- **Cobertura:** não cai. Código novo vem com teste dos dois lados de cada condição.
+- **Cobertura:** não cai. Código novo vem com teste dos dois lados de cada condição. `audit.py`, `book.py`, `facts.py` e `common.py` ficam em 100% (a CI cobra). O `fail_under` só sobe: quando a cobertura medida passar dele em mais de um ponto, o PR o sobe para o valor medido menos meio ponto.
 - **Documentação em dois idiomas:** quem muda uma página em inglês muda a `.pt-BR.md` e roda o `stamp`. Páginas novas de usuário nascem nos dois idiomas.
 - **Versão (CONTRIBUTING.md, "Versions"):** a mesma em `.claude-plugin/plugin.json`, `VERSION` de `skills/syllabook/scripts/common.py` e `metadata.version` do `SKILL.md`. Enquanto `[Unreleased]` do CHANGELOG tiver notas, os dois últimos terminam em `-dev`; os testes cobram. Funcionalidade sobe o segundo número, correção o terceiro; a 1.0 promete `book.yaml` e `library.yaml` compatíveis em toda a 1.x (campos novos só opcionais, `tests/test_compat.py`).
 - **CHANGELOG:** só em inglês. Mudança que afeta quem usa a skill entra em `[Unreleased]`. PR só de desenvolvimento (prompts, CLAUDE.md, CI) entra numa linha em `[Unreleased]` → "Development".
@@ -60,7 +60,8 @@ Python 3.10 ou mais novo (a CI usa 3.10 e 3.12, no Windows e no Linux).
 
 - Branch a partir da `main` (`feat/...`, `fix/...`, `docs/...`, `test/...`, `ci/...`). Nunca commitar direto na `main`.
 - Commits curtos no padrão `tipo: descrição` (`feat`, `fix`, `docs`, `test`, `refactor`, `ci`, `chore`).
-- PR com o `.github/PULL_REQUEST_TEMPLATE.md`.
+- PR com o `.github/PULL_REQUEST_TEMPLATE.md`, preenchido.
+- **`main` protegida (regra "Proteger a main"):** não aceita push direto, force-push nem ser apagada; toda mudança entra por PR, com as verificações exigidas verdes: "Lint and skill validation", "Tests (…)" de cada combinação da matriz, "Dependency review" e "CodeQL (python)" e "CodeQL (actions)". Mudar o nome de um job (`.github/workflows/`) exige atualizar a regra no mesmo dia, senão nenhum PR passa.
 - **Não fazer push, criar tag, publicar release, escrever no Notion nem rodar avaliações pagas sem autorização explícita do dono.**
 - Antes de considerar uma tarefa concluída: `pytest --cov` e `ruff check .` passam, `translation.py check` não acusa nada, há testes para o comportamento novo e o resultado foi conferido (superpowers:verification-before-completion).
 - Antes de editar arquivos, apresentar um plano curto e aguardar aprovação, salvo instrução contrária explícita.

@@ -26,7 +26,7 @@ The skill has two parts: instructions that Claude reads (`SKILL.md`, the modes a
 | **Workflow tests** | the real steps of the library workflows (`epub.yml`, `site.yml`), with fake `gh` and `pip` | Linux and macOS only |
 | **Behavior evals** | what the skill does in a real conversation with Claude | your machine only, on your Claude account ([`evals/`](../evals/README.md)) |
 
-The first four are `pytest` tests: about 650 of them, with branch coverage of about 96%. The CI ("Kit tests" Action) runs them on every push and pull request, on Windows and Linux, with Python 3.10 and 3.12, because users run the scripts on all of these. It fails if coverage drops below 95%.
+The first four are `pytest` tests. The CI ("Kit tests" Action) runs them on every push and pull request, on Windows and Linux with Python 3.10 and 3.12, and on Linux with Python 3.13, because users run the scripts on all of these. It fails if branch coverage drops below the minimum in `pyproject.toml` (`fail_under`), or if `audit.py`, `book.py`, `facts.py` or `common.py`, the scripts that decide whether a book is ready, lose a single line or branch: they stay at 100%. The same Action lints the code and the workflows and validates the skill; on pull requests it also refuses new dependencies with a high or critical vulnerability. CodeQL checks the Python code and the workflows in its own Action. The `main` branch only takes changes through a pull request with these checks green.
 
 ## Running the tests
 
@@ -98,7 +98,7 @@ def test_a_chapter_without_its_research_dossier_is_a_warning(cli, book):
 2. **New rule in a script?** Most files have a table of cases (`ERRORS`, `WARNINGS` in `test_audit.py`, for example). A new rule is usually one more line: the text to change in the sample book, the new text and the message expected.
 3. **New script?** Create `tests/test_<script>.py`, use the `cli` fixture and add the file to the table above.
 4. **Change in the sample book?** Keep it passing every check: `test_the_sample_book_is_ready` fails otherwise.
-5. Run `pytest --cov` before sending: coverage must stay at 95% or more.
+5. Run `pytest --cov` before sending: coverage must stay at the minimum in `pyproject.toml` or more, and at 100% in the four rule scripts.
 
 ## What the tests do not cover
 
@@ -111,7 +111,7 @@ def test_a_chapter_without_its_research_dossier_is_a_warning(cli, book):
 | Symptom | Cause and fix |
 | --- | --- |
 | `ModuleNotFoundError` for `yaml`, `pypandoc` or `zensical` | Install the development tools: `pip install -r requirements-dev.txt` |
-| `Required test coverage of 95% not reached` | New code without tests. Run `pytest --cov` and look at the missing lines it lists |
+| `Required test coverage of 97% not reached` (or of 100% in the rule scripts step) | New code without tests. Run `pytest --cov` and look at the missing lines it lists |
 | A test passes on your machine but fails in CI on Windows | Paths or line endings. Use `os.path.join` and open text files with `encoding='utf-8'` |
 | `test_every_documentation_page_has_the_language_switcher` or a translation test fails | You changed an English page: update the `.pt-BR.md` page and run `python tools/translation.py stamp <page>.pt-BR.md` |
 | The workflow tests are always skipped | They need bash and run only on Linux and macOS (or WSL 2, see the [WSL guide](integrations/wsl.md)) |

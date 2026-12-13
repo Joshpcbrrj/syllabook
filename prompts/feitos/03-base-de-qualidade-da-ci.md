@@ -1,6 +1,8 @@
 # PROMPT 03 — Base de qualidade da CI: versões fixas, cobertura por módulo e segurança
 
-- [ ] Feito
+- [x] Feito
+
+> Adiantado e feito em 13/12/2026, antes do planejamento 01, a pedido do dono (main protegida e CI no padrão do SkillHNotes). Ficou de fora: o Codecov (precisa do app no repositório, ação do dono) e o macOS na matriz (decidir no planejamento 02).
 
 ```txt
 Escopo: levar para a CI do kit o que o SkillHNotes já cobra em cada PR e o Syllabook ainda não: ferramentas em versão fixa, testes que hoje nunca rodam, cobertura mínima mais alta e 100% nos scripts que decidem se um livro passa, e as verificações de segurança. Sem mudar o comportamento da skill. Fica para depois: as avaliações na CI (não entram: custam dinheiro na conta do dono, Decisão 12 e evals/README.md).

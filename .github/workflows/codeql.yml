@@ -32,7 +32,7 @@ jobs:
         # the scripts and tools, and the workflows themselves
         language: [python, actions]
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Start CodeQL
         uses: github/codeql-action/init@v4
         with:

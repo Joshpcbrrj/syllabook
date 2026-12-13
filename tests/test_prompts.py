@@ -61,3 +61,11 @@ def test_every_prompt_follows_the_template():
                for p in prompt_files(PROMPTS) + prompt_files(DONE) + prompt_files(PLANNING)
                for s in sections if s not in read(p)]
     assert missing == []
+
+
+def test_each_session_ends_with_the_command_for_the_next_one():
+    """One prompt per session (contract item 10): the report names the next session's command."""
+    contract = read(os.path.join(PROMPTS, 'README.md'))
+    assert '10. **Uma sessão por prompt' in contract and 'Execute o prompt prompts/' in contract
+    assert 'contrato, item 10' in read(os.path.join(PROMPTS, '_modelo.md'))
+    assert 'Uma sessão por prompt' in read(os.path.join(ROOT, 'CLAUDE.md'))

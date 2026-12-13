@@ -11,7 +11,7 @@ Este padrão veio do SkillHNotes (`Joshpcbrrj/projeto-palavras`, `prompts/README
 3. A IA lê este README (contrato abaixo), o `CLAUDE.md` e o prompt, faz o levantamento e apresenta um plano. Aprovar ou ajustar.
 4. A IA implementa, valida, marca `- [x] Feito` no próprio arquivo do prompt, move o arquivo para [feitos/](feitos/) (com o link da lista "Ordem" e as outras referências atualizadas) e prepara o PR. Push só com autorização.
 5. Revisar o PR, esperar a CI ("Kit tests") e mesclar. Depois, marcar a caixa do prompt na lista de conferência do Notion.
-6. Executar o [ciclo 05](planejamento/05-ciclo-validar-e-replanejar.md), que valida o prompt mesclado e deixa pronto o próximo. Não pular prompts.
+6. Executar o [ciclo 05](planejamento/05-ciclo-validar-e-replanejar.md), que valida o prompt mesclado e deixa pronto o próximo, numa sessão nova. O comando de cada sessão vem no fim do relatório da sessão anterior (contrato, item 10). Não pular prompts.
 
 ## Contrato de execução (vale para todos os prompts)
 
@@ -26,6 +26,7 @@ Se o prompt e este contrato divergirem, vale o mais restritivo; se o prompt dive
 7. **Testes:** os dois lados de cada condição; a cobertura não cai; defeito antigo encontrado vira PR `fix/...` próprio, salvo se bloquear o prompt.
 8. **Pronto quando:** `pytest --cov`, `ruff check .`, `actionlint` e `python tools/translation.py check` passam; as avaliações pedidas passaram ou ficaram registradas como pendentes; o que só se confere numa sessão de livro de verdade ficou listado; a caixa "Feito" do prompt está marcada e o arquivo foi movido para `prompts/feitos/` no mesmo PR, com os links atualizados. Não fazer push, tag, release, escrita no Notion nem avaliação paga sem autorização.
 9. **Relatório final:** o que foi feito, arquivos, testes (com números: quantos passaram, cobertura total e dos arquivos mexidos), avaliações (casos, votos e custo), pendências, decisões, riscos e o que o próximo prompt precisa saber.
+10. **Uma sessão por prompt, e ela indica a próxima:** cada sessão do Claude Code executa um prompt só (ou um ciclo 05) e não começa o seguinte, mesmo que sobre contexto. A última linha do relatório final é o comando exato da próxima sessão, tirado da lista "Ordem": depois de um prompt da fila, `Execute o prompt prompts/planejamento/05-ciclo-validar-e-replanejar.md`; depois do ciclo 05 (ou do planejamento), `Execute o prompt prompts/<o primeiro sem a caixa marcada>.md`. Se o próximo depender de algo do dono (merge, decisão, avaliação paga), dizer o quê antes do comando.
 
 ## Padrão dos prompts
 

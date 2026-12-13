@@ -9,36 +9,73 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# The job names are the checks the protected main requires: renaming one means updating the ruleset.
 jobs:
-  tests:
+  lint:
+    name: Lint and skill validation
     # kit-only: libraries created from the template do not run it
+    if: github.repository == 'Joshpcbrrj/syllabook'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-dev.txt
+      - name: Lint the code
+        run: ruff check .
+      - name: Lint the workflows
+        run: actionlint .github/workflows/*.yml skills/syllabook/assets/library/.github/workflows/*.yml
+      - name: Plugin and marketplace manifests are valid JSON
+        run: python -c "import json; [json.load(open(p)) for p in ('.claude-plugin/plugin.json', '.claude-plugin/marketplace.json')]"
+      - name: Skill is valid for the Agent Skills specification
+        # the reference validator (github.com/anthropics/agentskills), pinned like any tool
+        run: |
+          pip install skills-ref==0.1.1
+          agentskills validate skills/syllabook
+
+  tests:
+    name: Tests (${{ matrix.os }}, ${{ matrix.python }})
     if: github.repository == 'Joshpcbrrj/syllabook'
     strategy:
       fail-fast: false
       matrix:
-        # users run the skill's scripts on Windows, macOS and Linux sandboxes
+        # users run the skill's scripts on Windows, macOS and Linux sandboxes, with Python 3.10 or newer
         os: [ubuntu-latest, windows-latest]
         python: ['3.10', '3.12']
+        include:
+          - os: ubuntu-latest
+            python: '3.13'
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python }}
       - run: pip install -r requirements-dev.txt
-      - name: Lint (code and workflows)
-        # bash on every runner: PowerShell, the Windows default, does not expand *.yml
-        shell: bash
-        run: |
-          ruff check .
-          actionlint .github/workflows/*.yml skills/syllabook/assets/library/.github/workflows/*.yml
-      - name: Plugin and marketplace manifests are valid JSON
-        run: python -c "import json; [json.load(open(p)) for p in ('.claude-plugin/plugin.json', '.claude-plugin/marketplace.json')]"
-      - name: Skill is valid for the Agent Skills specification
-        # the reference validator (github.com/anthropics/agentskills) needs Python 3.11+, pinned like any tool
-        if: matrix.python != '3.10'
-        run: |
-          pip install skills-ref==0.1.1
-          agentskills validate skills/syllabook
       - name: Tests with coverage
-        run: pytest --cov
+        # pyproject.toml sets the minimum for the whole kit
+        run: pytest --cov -rs
+      - name: Full coverage of the scripts that decide whether a book is ready
+        shell: bash
+        run: >-
+          coverage report --skip-covered --fail-under=100
+          --include=skills/syllabook/scripts/audit.py,skills/syllabook/scripts/book.py,skills/syllabook/scripts/facts.py,skills/syllabook/scripts/common.py
+
+  dependency-review:
+    name: Dependency review
+    if: github.repository == 'Joshpcbrrj/syllabook' && github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - name: Refuse dependencies with a high or critical vulnerability
+        uses: actions/dependency-review-action@v5
+        with:
+          fail-on-severity: high

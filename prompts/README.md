@@ -44,7 +44,7 @@ Todo prompt segue o modelo [\_modelo.md](_modelo.md): **Escopo** (o que entra e 
 
 - [ ] [01 — Defeitos que as traduções revelaram (antiga fase A)](01-defeitos-das-traducoes.md)
 - [ ] [02 — Conferir a biblioteca real (antiga fase B)](02-conferir-a-biblioteca-real.md)
-- [ ] [03 — Base de qualidade da CI: versões fixas, cobertura por módulo e segurança](03-base-de-qualidade-da-ci.md)
+- [x] [03 — Base de qualidade da CI: versões fixas, cobertura por módulo e segurança](feitos/03-base-de-qualidade-da-ci.md) (adiantado: feito antes do planejamento)
 - [ ] [04 — Avaliações finais e skill congelada (antiga fase C)](04-avaliacoes-finais-e-skill-congelada.md)
 - [ ] [05 — Vídeo demonstrativo com o reshoot](05-video-demonstrativo-com-reshoot.md)
 - [ ] [06 — Documentação (1/2): `plano/` fora do git, README e mapa do repositório (antiga fase D)](06-documentacao-1-2-readme-e-mapa.md)

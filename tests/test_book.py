@@ -64,6 +64,8 @@ ERRORS = [
      'promise needs'),
     ('translation without glossary', lambda d: d.update(translation_of='python-do-zero'), 'missing glossary'),
     ('approval date', lambda d: d.update(approved_on='ontem'), 'approved_on:'),
+    ('next step neither a title nor a dict', lambda d: d.update(next_steps=[3]), 'next_steps[1]: a title or'),
+    ('continues without a book', lambda d: d.update(continues='o livro anterior'), 'continues: needs book'),
 ]
 
 
@@ -435,3 +437,63 @@ def test_handoff_without_items_clears_it(cli, book):
     assert 'handoff' not in r
     code, r = cli('book', 'brief', 1, '--book', book)
     assert 'handoff' not in r
+
+
+def test_a_translation_of_a_book_next_to_it_needs_no_original_fields(cli, book, tmp_path):
+    import shutil
+    shutil.copytree(book, tmp_path / 'python-do-zero')
+    data = load(book / 'book.yaml')
+    data.update(translation_of='python-do-zero', glossary=[{'source': 'lista', 'target': 'list'}])
+    save(book / 'book.yaml', data)
+    code, r = cli('book', 'validate', book / 'book.yaml')
+    assert not any(e.startswith('original') for e in r['errors']), r['errors']
+
+
+def test_reread_needs_the_chapter_file(reread, book):
+    os.remove(book / 'chapters' / '01-listas.md')
+    code, text, word = reread(book, 1)
+    assert code == 1 and 'book.py brief 1' in text and word is None
+
+
+def test_reread_of_a_language_without_a_style_file_uses_the_general_rules(reread, book):
+    data = load(book / 'book.yaml')
+    data['language'] = 'eo'
+    save(book / 'book.yaml', data)
+    code, text, word = reread(book, 1)
+    assert code == 0 and 'references/style/en.md' in text and word
+
+
+def test_done_keeps_the_rereads_of_other_chapters(cli, reread, book):
+    first = reread(book, 1)[2]
+    second = reread(book, 2)[2]
+    code, _ = cli('book', 'done', 1, '--summary', 'Listas.', '--reread', first, '--book', book)
+    assert code == 0 and load(book / 'book.yaml')['reread'] == {2: second}
+
+
+def test_base_finds_the_library_of_the_selected_book(cli, library):
+    folder = library / 'created-books' / 'python-do-zero-teste'
+    cli('book', 'validate', folder / 'book.yaml')  # selects it; the session is outside the library
+    code, r = cli('book', 'base', 'python-do-zero-teste')
+    assert code == 0 and r['book']['slug'] == 'python-do-zero-teste'
+
+
+def test_base_of_a_book_outside_any_library(cli, book):
+    code, r = cli('book', 'base', book)
+    assert code == 0 and r['book']['title']
+
+
+def test_link_to_a_book_not_in_the_library(cli, library):
+    folder = library / 'created-books' / 'python-do-zero-teste'
+    data = load(folder / 'book.yaml')
+    data['continues'] = {'book': 'nao-existe'}
+    save(folder / 'book.yaml', data)
+    code, r = cli('book', 'link', '--book', folder)
+    assert code == 1 and '"nao-existe" not found' in r['error']
+
+
+def test_review_reports_an_audit_that_did_not_print_json(cli, book, monkeypatch):
+    import subprocess
+    import types
+    monkeypatch.setattr(subprocess, 'run', lambda *a, **k: types.SimpleNamespace(stdout='Traceback', stderr='boom'))
+    code, r = cli('book', 'review', '--book', book)
+    assert r['audit']['errors'] == ['audit.py failed: boom']

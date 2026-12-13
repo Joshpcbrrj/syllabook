@@ -1,9 +1,13 @@
 """audit.py: every check, per chapter and for the whole book, in both reading profiles."""
+import datetime
 import os
 import shutil
 
 import pytest
+import audit as audit_module
 from conftest import edit, load, save
+
+TODAY_AS_WRITTEN = audit_module.today  # before the fixture swaps it for the sample date
 
 CHAPTER = os.path.join('chapters', '01-listas.md')
 BLOCK = ('```python\nnotas = [7.5, 8.0, 6.5]\nmaior = max(notas)\nmenor = min(notas)\n'
@@ -365,3 +369,26 @@ def test_an_image_used_only_in_the_readme_is_not_an_orphan(cli, book):
                       encoding='utf-8')
     code, r = audit(cli, book)
     assert not any('c00-cola.svg' in w for w in r['warnings']), r
+
+
+def test_today_is_the_computers_date():
+    assert TODAY_AS_WRITTEN() == datetime.date.today()
+
+
+def test_a_date_that_does_not_exist_is_not_a_checked_date(cli, book):
+    edit(book / CHAPTER, SOURCE, SOURCE.replace('2026-11-20', '31/02/2026'))
+    code, r = audit(cli, book, 1)
+    assert not any('opened in this session' in e for e in r['errors']), r['errors']
+
+
+def test_a_link_to_another_chapter_that_exists_is_fine(cli, book):
+    edit(book / CHAPTER, '## Listas', '## Listas\n\nVeja o [laço for](02-o-laco-for.md).')
+    code, r = audit(cli, book, 1)
+    assert not any('missing file' in e for e in r['errors']), r['errors']
+
+
+def test_a_book_without_its_images_folder(cli, book):
+    shutil.rmtree(book / 'img')
+    code, r = audit(cli, book)
+    assert code == 1 and any('img/c00-o-livro-numa-pagina.svg' in e and 'not found' in e for e in r['errors'])
+    assert not any('image not used' in w for w in r['warnings'])

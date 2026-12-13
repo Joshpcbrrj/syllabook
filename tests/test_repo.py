@@ -162,7 +162,7 @@ def test_yaml_files_are_valid_and_library_yaml_has_every_key():
 
 
 def test_workflows_that_publish_run_only_in_the_kit_repository():
-    for name in ('tests.yml', 'skill-release.yml'):
+    for name in ('tests.yml', 'codeql.yml', 'skill-release.yml'):
         assert "github.repository == 'Joshpcbrrj/syllabook'" in read(os.path.join(ROOT, '.github', 'workflows', name))
 
 

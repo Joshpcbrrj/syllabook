@@ -10,7 +10,7 @@ Contexto: Projeto Syllabook. 18 casos em evals/ (evals/README.md). Juiz Opus (o 
 Tarefa: Provar que a skill faz o que as instruções dizem, com o modelo que as pessoas usam, e travá-la para a v1.0.
 
 ## 1. Pré-condições
-- Prompt 03 mesclado; nenhuma sessão de livro rodando; autorização do dono para o custo estimado (mostrar a conta antes: casos × runs × preço médio).
+- Prompt 03 mesclado (feito em 13/12/2026); nenhuma sessão de livro rodando; autorização do dono para o custo estimado (mostrar a conta antes: casos × runs × preço médio).
 
 ## 2. Levantamento antes de editar
 - evals/README.md (comandos, tags, `--ablation none`), os casos 13 (traduzir) e 18 (traduzir para a língua ensinada, que nunca rodou).

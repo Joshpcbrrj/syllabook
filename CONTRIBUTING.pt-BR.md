@@ -1,4 +1,4 @@
-<!-- translation-of: CONTRIBUTING.md sha256:ca64d9c0036d -->
+<!-- translation-of: CONTRIBUTING.md sha256:1c575203c314 -->
 # Como contribuir
 
 [English](CONTRIBUTING.md) | **Português**
@@ -39,7 +39,7 @@ As decisões de projeto ficam registradas em [`docs/decisions/`](docs/decisions/
 pip install -r requirements-dev.txt
 ruff check .              # verificação de estilo do código
 git config core.hooksPath .githooks   # uma vez por clone: estilo e traduções antes de cada commit
-pytest --cov              # todos os testes, com cobertura (precisa ficar em 95% ou mais)
+pytest --cov              # todos os testes, com cobertura (mínimo no pyproject.toml; 100% nos scripts de regra)
 pytest tests/test_build.py   # só uma parte
 pytest -m "not slow"      # pula os testes que geram um EPUB ou um site de verdade
 ```

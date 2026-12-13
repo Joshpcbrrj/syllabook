@@ -38,7 +38,7 @@ Design decisions are recorded in [`docs/decisions/`](docs/decisions/README.md), 
 pip install -r requirements-dev.txt
 ruff check .              # lint
 git config core.hooksPath .githooks   # once per clone: lint and translations before each commit
-pytest --cov              # all tests, with coverage (must stay at 95% or more)
+pytest --cov              # all tests, with coverage (minimum in pyproject.toml; 100% in the rule scripts)
 pytest tests/test_build.py   # only one part
 pytest -m "not slow"      # skip the tests that build a real EPUB or website
 ```

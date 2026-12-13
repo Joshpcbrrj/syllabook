@@ -1,5 +1,6 @@
 """common.py: slugs, labels, finding the book."""
 import os
+import sys
 
 import common
 import pytest
@@ -131,3 +132,34 @@ def test_remember_does_not_fail_when_the_state_folder_cannot_be_written(tmp_path
     blocker.write_text('x', encoding='utf-8')
     monkeypatch.setattr(common, 'STATE', str(blocker / 'current'))
     common.remember(str(tmp_path / 'book.yaml'))
+
+
+def test_a_console_without_reconfigure_is_left_as_it_is(monkeypatch):
+    import io
+    import runpy
+    monkeypatch.setattr(sys, 'stdout', io.StringIO())
+    assert runpy.run_path(common.__file__)['VERSION'] == common.VERSION
+
+
+def test_need_yaml_installs_pyyaml_when_it_is_missing(monkeypatch):
+    calls = []
+    monkeypatch.setitem(sys.modules, 'yaml', None)  # "import yaml" fails
+    monkeypatch.setattr(common.subprocess, 'run', lambda cmd, **k: (calls.append(cmd), sys.modules.pop('yaml')))
+    assert common.need_yaml().safe_load('a: 1') == {'a': 1}
+    assert calls and calls[0][-1] == 'pyyaml'
+
+
+def test_pandoc_on_the_path_comes_first(monkeypatch):
+    import shutil
+    monkeypatch.setattr(shutil, 'which', lambda name: '/usr/bin/pandoc')
+    assert common.pandoc_path() == '/usr/bin/pandoc'
+
+
+def test_pandoc_installs_pypandoc_binary_when_it_is_missing(monkeypatch):
+    import shutil
+    calls = []
+    monkeypatch.setattr(shutil, 'which', lambda name: None)
+    monkeypatch.setitem(sys.modules, 'pypandoc', None)
+    monkeypatch.setattr(common.subprocess, 'run', lambda cmd, **k: (calls.append(cmd), sys.modules.pop('pypandoc')))
+    assert 'pandoc' in os.path.basename(common.pandoc_path())
+    assert calls and calls[0][-1] == 'pypandoc_binary'

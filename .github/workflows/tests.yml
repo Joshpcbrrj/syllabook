@@ -31,6 +31,8 @@ jobs:
         run: ruff check .
       - name: Lint the workflows
         run: actionlint .github/workflows/*.yml skills/syllabook/assets/library/.github/workflows/*.yml
+      - name: AGENTS.md (read by Codex) is identical to CLAUDE.md
+        run: python tools/instructions.py --check
       - name: Plugin and marketplace manifests are valid JSON
         run: python -c "import json; [json.load(open(p)) for p in ('.claude-plugin/plugin.json', '.claude-plugin/marketplace.json')]"
       - name: Skill is valid for the Agent Skills specification

@@ -47,6 +47,7 @@ def test_exempt_folders_need_no_translation(repo):
         (repo / folder / 'internal.md').write_text('x', encoding='utf-8')
     (repo / 'CHANGELOG.md').write_text('x', encoding='utf-8')
     (repo / 'CLAUDE.md').write_text('x', encoding='utf-8')
+    (repo / 'AGENTS.md').write_text('x', encoding='utf-8')
     assert translation.check(str(repo)) == []
 
 

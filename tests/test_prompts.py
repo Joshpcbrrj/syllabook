@@ -74,9 +74,12 @@ def test_each_session_ends_with_the_command_for_the_next_one():
 def test_with_a_pull_request_the_next_command_waits_for_the_checked_merge():
     """Owner's decision 7 (18/12/2026): after a PR, the next command comes only once the merge is checked."""
     contract = read(os.path.join(PROMPTS, 'README.md'))
+    rules = read(os.path.join(ROOT, 'CLAUDE.md'))
+    # the commands live in one place, CLAUDE.md ("Conferência após o merge"); the contract points there
     checks = ('gh pr view <PR> --json state,mergeCommit,statusCheckRollup', 'gh run list --branch main --commit <SHA>')
     for check in checks:
-        assert check in contract
+        assert check in rules and check not in contract
+    assert '**Conferência após o merge**' in rules and '"Conferência após o merge" do `CLAUDE.md`' in contract
     assert 'depois do merge conferido' in contract
     assert 'depois do merge conferido' in read(os.path.join(PROMPTS, '_modelo.md'))
     assert 'depois do merge conferido' in read(os.path.join(ROOT, 'CLAUDE.md'))

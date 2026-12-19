@@ -1,6 +1,6 @@
 # CLAUDE.md — Syllabook
 
-Syllabook é uma skill do Claude (e um plugin do Claude Code) para quem estuda sozinho. Ela cria livros-curso sobre qualquer tema a partir de uma ementa aprovada, aprimora materiais de estudo, traduz livros e publica tudo como Markdown, EPUB, site com busca (GitHub Pages) e cópia no Notion. Este arquivo é para quem desenvolve o kit (pessoas e agentes), não para quem usa a skill. Documentação completa: `README.md`, `CONTRIBUTING.md`, `docs/` (com `docs/testing.md` e `docs/decisions/`), `evals/README.md` e `prompts/README.md`.
+Syllabook é uma skill do Claude (e um plugin do Claude Code) para quem estuda sozinho. Ela cria livros-curso sobre qualquer tema a partir de uma ementa aprovada, aprimora materiais de estudo, traduz livros e publica tudo como Markdown, EPUB, site com busca (GitHub Pages) e cópia no Notion. Este arquivo é para quem desenvolve o kit (pessoas e agentes), não para quem usa a skill. O Claude Code lê este arquivo e o Codex lê o `AGENTS.md`, cópia idêntica gerada dele: mudar só o `CLAUDE.md` e rodar `python tools/instructions.py --sync`. Documentação completa: `README.md`, `CONTRIBUTING.md`, `docs/` (com `docs/testing.md` e `docs/decisions/`), `evals/README.md` e `prompts/README.md`.
 
 ## Os três repositórios
 
@@ -32,8 +32,9 @@ Python 3.10 ou mais novo (a CI usa 3.10 e 3.12 no Windows e no Linux, e 3.13 no 
 - `ruff check .`: lint do Python.
 - `actionlint .github/workflows/*.yml skills/syllabook/assets/library/.github/workflows/*.yml`: lint dos workflows.
 - `python tools/translation.py check`: páginas pt-BR desatualizadas; `python tools/translation.py stamp <pagina>.pt-BR.md` depois de traduzir.
+- `python tools/instructions.py --sync`: grava o `AGENTS.md` a partir do `CLAUDE.md`; `--check` confere que os dois são iguais (CI) e `--staged` confere o que vai no commit (pre-commit).
 - `python tools/package_skill.py --out dist`: gera o `syllabook.zip` (a release faz isso sozinha pela tag).
-- `git config core.hooksPath .githooks` (uma vez por clone): o pre-commit roda o ruff e o `translation.py check`.
+- `git config core.hooksPath .githooks` (uma vez por clone): o pre-commit roda o ruff, o `translation.py check` e o `instructions.py --staged`.
 - Avaliações de comportamento: `claude plugin eval .` com as opções do `evals/README.md`. Custam dinheiro na conta do dono (US$ 0,10 a 0,60 por caso e rodada) e **nunca rodam na CI nem sem autorização**, com `--max-cost-usd` sempre.
 - No Windows, os testes de workflow são pulados (precisam de bash): rodá-los no WSL quando o PR mexe nos workflows da biblioteca.
 
@@ -54,6 +55,7 @@ Python 3.10 ou mais novo (a CI usa 3.10 e 3.12 no Windows e no Linux, e 3.13 no 
 - **CHANGELOG:** só em inglês. Mudança que afeta quem usa a skill entra em `[Unreleased]`. PR só de desenvolvimento (prompts, CLAUDE.md, CI) entra numa linha em `[Unreleased]` → "Development".
 - **Modelo de biblioteca:** se `skills/syllabook/assets/library/` mudar, o PR avisa que o `syllabook-library` precisa do `tools/sync_template.py` depois do merge.
 - **Decisões:** mudança que contraria um registro de `docs/decisions/` explica por quê no PR; se for aceita, o registro é atualizado ou substituído por um novo, nos dois idiomas.
+- **Regras dos agentes:** mudança no `CLAUDE.md` vem com o `AGENTS.md` sincronizado (`python tools/instructions.py --sync`) no mesmo commit; nunca editar o `AGENTS.md` à mão.
 - **Dados pessoais:** nada de senha, token ou e-mail pessoal em arquivo, commit ou issue. O e-mail de commit da biblioteca é o `noreply` do GitHub.
 
 ## Fluxo de trabalho
@@ -63,7 +65,8 @@ Python 3.10 ou mais novo (a CI usa 3.10 e 3.12 no Windows e no Linux, e 3.13 no 
 - PR com o `.github/PULL_REQUEST_TEMPLATE.md`, preenchido.
 - **`main` protegida (regra "Proteger a main"):** não aceita push direto, force-push nem ser apagada; toda mudança entra por PR, com as verificações exigidas verdes: "Lint and skill validation", "Tests (…)" de cada combinação da matriz, "Dependency review" e "CodeQL (python)" e "CodeQL (actions)". Mudar o nome de um job (`.github/workflows/`) exige atualizar a regra no mesmo dia, senão nenhum PR passa.
 - **Não fazer push, criar tag, publicar release, escrever no Notion nem rodar avaliações pagas sem autorização explícita do dono.**
-- Antes de considerar uma tarefa concluída: `pytest --cov` e `ruff check .` passam, `translation.py check` não acusa nada, há testes para o comportamento novo e o resultado foi conferido (superpowers:verification-before-completion).
+- Antes de considerar uma tarefa concluída: `pytest --cov` e `ruff check .` passam, `translation.py check` e `instructions.py --check` não acusam nada, há testes para o comportamento novo e o resultado foi conferido (superpowers:verification-before-completion).
+- **Conferência após o merge** (contrato dos prompts, item 10): atualizar a `main` local (`git checkout main` e `git pull`) e confirmar que ela contém o commit do merge. Consultar pelo GitHub CLI as verificações do PR (`gh pr view <PR> --json state,mergeCommit,statusCheckRollup`) e os workflows desse commit na `main` (`gh run list --branch main --commit <SHA> --json workflowName,status,conclusion,databaseId`). Com as verificações aplicáveis aprovadas, encerrar a conferência sem repetir os testes locais. Acompanhar só as execuções pendentes e investigar um por um os jobs com falha (`gh run view <databaseId> --log-failed`). Se faltar um resultado esperado (um workflow que não rodou, uma verificação ausente), descobrir por quê antes de confirmar. A regra vale só para o pós-merge: as validações antes do commit e do PR continuam.
 - Antes de editar arquivos, apresentar um plano curto e aguardar aprovação, salvo instrução contrária explícita.
 
 ## Plano de trabalho (Decisão 12)

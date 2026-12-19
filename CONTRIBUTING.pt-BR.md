@@ -1,4 +1,4 @@
-<!-- translation-of: CONTRIBUTING.md sha256:1c575203c314 -->
+<!-- translation-of: CONTRIBUTING.md sha256:7d2a1c5f0fcf -->
 # Como contribuir
 
 [English](CONTRIBUTING.md) | **Português**
@@ -38,7 +38,7 @@ As decisões de projeto ficam registradas em [`docs/decisions/`](docs/decisions/
 ```bash
 pip install -r requirements-dev.txt
 ruff check .              # verificação de estilo do código
-git config core.hooksPath .githooks   # uma vez por clone: estilo e traduções antes de cada commit
+git config core.hooksPath .githooks   # uma vez por clone: estilo, traduções e AGENTS.md antes de cada commit
 pytest --cov              # todos os testes, com cobertura (mínimo no pyproject.toml; 100% nos scripts de regra)
 pytest tests/test_build.py   # só uma parte
 pytest -m "not slow"      # pula os testes que geram um EPUB ou um site de verdade
@@ -51,6 +51,10 @@ O `ruff check .` tem um parceiro para os workflows do GitHub: `actionlint .githu
 **Avaliações de comportamento:** além desses testes, a pasta [`evals/`](evals/README.md) tem casos para o `claude plugin eval`, que conferem o que a skill faz numa conversa de verdade. Eles rodam na sua própria conta do Claude, nunca no CI.
 
 **Vai acrescentar uma regra a um script?** Acrescente um caso de teste para ela: a maioria dos arquivos tem uma tabela de casos (`ERRORS`, `WARNINGS`) em que uma regra nova é uma linha a mais. O livro de exemplo em `tests/fixtures/sample-book/` passa em todas as checagens; os testes o copiam e quebram uma coisa de cada vez.
+
+## Regras dos agentes
+
+O `CLAUDE.md` guarda as regras para as pessoas e os agentes de IA que desenvolvem o kit. O Claude Code lê esse arquivo; o Codex lê o `AGENTS.md`, cópia byte a byte gerada a partir dele. Mude só o `CLAUDE.md`, rode `python tools/instructions.py --sync` e faça o commit dos dois arquivos juntos. O hook de pre-commit (`--staged`), a CI (`--check`) e um teste recusam um commit em que os dois sejam diferentes.
 
 ## Traduções
 

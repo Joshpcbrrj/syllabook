@@ -187,6 +187,14 @@ def test_text_files_have_no_control_characters():
 def test_the_pre_commit_hook_runs_the_lint():
     hook = os.path.join(ROOT, '.githooks', 'pre-commit')
     assert os.path.exists(hook) and 'ruff check' in read(hook)
+    assert 'tools/instructions.py --staged' in read(hook)
+
+
+def test_the_ci_checks_that_agents_md_matches_claude_md():
+    workflow = yaml.safe_load(read(os.path.join(ROOT, '.github', 'workflows', 'tests.yml')))
+    lint = workflow['jobs']['lint']
+    assert lint['name'] == 'Lint and skill validation'  # the protected main requires this check by name
+    assert any(step.get('run') == 'python tools/instructions.py --check' for step in lint['steps'])
     assert 'core.hooksPath .githooks' in read(os.path.join(ROOT, 'CONTRIBUTING.md'))
     assert 'core.hooksPath .githooks' in read(os.path.join(ROOT, 'CONTRIBUTING.pt-BR.md'))
 

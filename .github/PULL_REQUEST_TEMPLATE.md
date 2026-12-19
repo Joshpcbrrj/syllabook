@@ -1,27 +1,27 @@
-<!-- Título: `tipo: descrição (Prompt NN · versão)`, por exemplo `fix: links das traduções (Prompt 01 · 0.4.3)`. Sem prompt ou sem versão nova, só a parte que existe. -->
+<!-- Title: `type: description (Prompt NN · version)`, for example `fix: translation links (Prompt 01 · 0.4.3)`. Without a prompt or a new version, keep only the part that exists. Pull requests and commits are written in English. -->
 
-## O que muda
+## What changes
 
-<!-- Um item por mudança, com o motivo. Cite a issue ("Fecha #123"), o prompt e as decisões (docs/decisions/, decisões do dono). Se contraria um registro de docs/decisions/, explique por quê. -->
+<!-- One item per change, with its reason. Link the issue ("Closes #123"), the prompt and the decisions (docs/decisions/, the owner's decisions). If it goes against a record in docs/decisions/, say why. -->
 
-## Como testar
+## How to test
 
-<!-- Passos que o revisor repete: comandos, um livro de exemplo, o site ou o EPUB gerado. -->
+<!-- Steps the reviewer can repeat: commands, a sample book, the website or EPUB built. -->
 
-### Evidências locais
+### Local evidence
 
-<!-- Os números: testes aprovados e pulados (e por quê), cobertura total e dos arquivos mexidos, lint, actionlint, traduções, AGENTS.md, testes vistos falhando antes da correção, avaliações (caso, modelo, votos, custo). O que só se confere na CI ou numa sessão de livro de verdade fica dito aqui. -->
+<!-- The numbers: tests passed and skipped (and why), total coverage and coverage of the files changed, lint, actionlint, translations, AGENTS.md, tests seen failing before the fix, evals (case, model, votes, cost). Say here what only CI or a real book session can check. -->
 
 ## Checklist
 
-- [ ] `pytest --cov -rs` passa, com a cobertura no mínimo do `pyproject.toml` ou acima, e nenhum teste pulado por falta de uma ferramenta do `requirements-dev.txt`
-- [ ] `audit.py`, `book.py`, `facts.py` e `common.py` continuam em 100% (`coverage report --include=...`, como na CI)
-- [ ] `ruff check .` e `actionlint` passam; `python tools/translation.py check` e `python tools/instructions.py --check` não acusam nada
-- [ ] Regra nova num script veio com o caso de teste (uma linha em `ERRORS` ou `WARNINGS`), escrito antes e visto falhando
-- [ ] Mudança nas instruções da skill (`SKILL.md`, `modes/`, `references/`) rodou a avaliação da parte mudada, com teto de custo, registrada em `evals/RESULTADOS.md`; ou está dito acima por que não
-- [ ] Página em inglês mudada tem a `.pt-BR.md` atualizada e o `stamp`
-- [ ] `CHANGELOG.md` atualizado em "Unreleased" ("Development" para prompts, CI e `CLAUDE.md`); com notas lá, a versão termina em `-dev` em `common.py` e no `SKILL.md`
-- [ ] Mudança no `CLAUDE.md` veio com o `AGENTS.md` sincronizado (`python tools/instructions.py --sync`)
-- [ ] Se mudou `skills/syllabook/assets/library/`, está dito acima que o `syllabook-library` precisa do `tools/sync_template.py` depois do merge
-- [ ] Se executa um prompt, a caixa "Feito" está marcada, o arquivo foi para `prompts/feitos/` e os links foram atualizados
-- [ ] Nada copiado de terceiros além de citações curtas com a fonte; nenhum dado pessoal, senha ou token
+- [ ] `pytest --cov -rs` passes, with coverage at the minimum in `pyproject.toml` or more, and no test skipped for a missing tool of `requirements-dev.txt`
+- [ ] `audit.py`, `book.py`, `facts.py` and `common.py` still at 100% (`coverage report --include=...`, as in CI)
+- [ ] `ruff check .` and `actionlint` pass; `python tools/translation.py check` and `python tools/instructions.py --check` report nothing
+- [ ] A new rule in a script came with its test case (a line in `ERRORS` or `WARNINGS`), written first and seen failing
+- [ ] A change to the skill's instructions (`SKILL.md`, `modes/`, `references/`) ran the eval of that part, with a cost cap, recorded in `evals/RESULTADOS.md`; or I said above why not
+- [ ] A changed English page has its `.pt-BR.md` updated and stamped
+- [ ] `CHANGELOG.md` updated under "Unreleased" ("Development" for prompts, CI and `CLAUDE.md`); while it has notes, the version ends in `-dev` in `common.py` and `SKILL.md`
+- [ ] A change to `CLAUDE.md` came with `AGENTS.md` synced (`python tools/instructions.py --sync`)
+- [ ] If `skills/syllabook/assets/library/` changed, I said above that `syllabook-library` needs `tools/sync_template.py` after the merge
+- [ ] If it runs a prompt, its "Feito" box is checked, the file moved to `prompts/feitos/` and the links updated
+- [ ] Nothing copied from third parties beyond short quotations with their source; no personal data, passwords or tokens

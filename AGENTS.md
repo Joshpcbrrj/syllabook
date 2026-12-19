@@ -62,7 +62,8 @@ Python 3.10 ou mais novo (a CI usa 3.10 e 3.12 no Windows e no Linux, e 3.13 no 
 
 - Branch a partir da `main` (`feat/...`, `fix/...`, `docs/...`, `test/...`, `ci/...`). Nunca commitar direto na `main`.
 - Commits curtos no padrão `tipo: descrição` (`feat`, `fix`, `docs`, `test`, `refactor`, `ci`, `chore`).
-- PR com o `.github/PULL_REQUEST_TEMPLATE.md`, preenchido, no modelo do SkillHNotes (`projeto-palavras`): título `tipo: descrição (Prompt NN · versão)`, em português, com "O que muda", "Como testar" (com "Evidências locais": comandos e números) e "Checklist".
+- **Commits e PRs em inglês** (título e descrição), como a skill e o CHANGELOG.
+- PR com o `.github/PULL_REQUEST_TEMPLATE.md`, preenchido, no modelo do SkillHNotes (`projeto-palavras`): título `tipo: descrição (Prompt NN · versão)`, com "What changes", "How to test" (com "Local evidence": comandos e números) e "Checklist".
 - **`main` protegida (regra "Proteger a main"):** não aceita push direto, force-push nem ser apagada; toda mudança entra por PR, com as verificações exigidas verdes: "Lint and skill validation", "Tests (…)" de cada combinação da matriz, "Dependency review" e "CodeQL (python)" e "CodeQL (actions)". Mudar o nome de um job (`.github/workflows/`) exige atualizar a regra no mesmo dia, senão nenhum PR passa.
 - **Não fazer push, criar tag, publicar release, escrever no Notion nem rodar avaliações pagas sem autorização explícita do dono.**
 - Antes de considerar uma tarefa concluída: `pytest --cov` e `ruff check .` passam, `translation.py check` e `instructions.py --check` não acusam nada, há testes para o comportamento novo e o resultado foi conferido (superpowers:verification-before-completion).

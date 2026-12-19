@@ -447,6 +447,32 @@ def test_today_is_the_computers_date():
     assert TODAY_AS_WRITTEN() == datetime.date.today()
 
 
+@pytest.mark.parametrize('language, date', [
+    ('en', datetime.date(2026, 6, 5)), ('en-US', datetime.date(2026, 6, 5)), ('en-us', datetime.date(2026, 6, 5)),
+    ('en-GB', datetime.date(2026, 5, 6)), ('en-AU', datetime.date(2026, 5, 6)), ('pt-BR', datetime.date(2026, 5, 6)),
+])
+def test_a_numeric_checked_date_is_read_as_the_book_language_writes_it(language, date):
+    """Only the US writes the month first: a British book's 06/05/2026 is May 6, not June 5."""
+    assert list(audit_module.checked_dates('checked on 06/05/2026', language)) == [('06/05/2026', date)]
+
+
+@pytest.mark.parametrize('language, stale, fresh', [
+    ('en-GB', '19/11/2026', '20/11/2026'),
+    ('en-US', '11/19/2026', '11/20/2026'),
+])
+def test_an_english_book_checks_the_dates_in_its_own_order(cli, book, language, stale, fresh):
+    data = load(book / 'book.yaml')
+    data['language'] = language
+    save(book / 'book.yaml', data)
+    edit(book / CHAPTER, '## 📚 Fontes', '## 📚 Sources')  # the section is found by the book language's label
+    edit(book / CHAPTER, SOURCE, SOURCE.replace('conferido em 2026-11-20', f'checked on {stale}'))
+    code, r = audit(cli, book, 1)
+    assert any('opened in this session' in e and stale in e for e in r['errors']), r['errors']
+    edit(book / CHAPTER, stale, fresh)  # only possible one way round: today in this book's order
+    code, r = audit(cli, book, 1)
+    assert not any('opened in this session' in e for e in r['errors']), r['errors']
+
+
 def test_a_date_that_does_not_exist_is_not_a_checked_date(cli, book):
     edit(book / CHAPTER, SOURCE, SOURCE.replace('2026-11-20', '31/02/2026'))
     code, r = audit(cli, book, 1)

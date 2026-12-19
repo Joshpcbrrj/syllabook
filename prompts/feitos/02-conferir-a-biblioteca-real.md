@@ -1,6 +1,6 @@
 # PROMPT 02 — Conferir a biblioteca real (antiga fase B)
 
-- [ ] Feito
+- [x] Feito
 
 ```txt
 Escopo: rodar a revisão da skill nos 8 livros da biblioteca real, com as regras de hoje, e separar o que é defeito da skill (corrigido aqui, com teste) do que é problema do livro (anotado para o modo 5, depois da v1.0). Entram também dois defeitos da skill já conhecidos: a âncora de título com emoji (planejamento 02, pergunta 15) e as datas numéricas de um livro en-GB (sobra do prompt 01). Os livros não são alterados. Fica para depois: refazer os livros com o modo 5 (Horizonte do prompts/README.md) e a avaliação das instruções que mudarem (prompt 04).

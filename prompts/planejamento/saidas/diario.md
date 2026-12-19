@@ -14,5 +14,5 @@ Uma entrada por execução do [ciclo 05](../05-ciclo-validar-e-replanejar.md), d
   - Avaliação 13 (traduzir): o `TRANSLATE.md` mudou; roda no prompt 04, com a suíte (paga, sem autorização aqui).
   - `checked_dates` lê datas numéricas de livro en-GB com o mês primeiro: entra no prompt 02 (decisão do dono, 19/12/2026).
   - As 3 datas ambíguas do From Gears to AI (`1/9/2007`, cap. 10; `8/1/2024`, cap. 11, duas vezes): candidato a "erro de fato que engana o leitor" no prompt 02.
-- **Próximo prompt preparado:** [02 — Conferir a biblioteca real](../../02-conferir-a-biblioteca-real.md): o bloco "Ajuste" da âncora com emoji entrou no corpo, a linha de base do prompt 01 entrou no contexto, o defeito en-GB virou item "Decidido" e as datas ambíguas entraram em "Parar e perguntar". Caminhos conferidos na `main` de hoje.
+- **Próximo prompt preparado:** [02 — Conferir a biblioteca real](../../feitos/02-conferir-a-biblioteca-real.md): o bloco "Ajuste" da âncora com emoji entrou no corpo, a linha de base do prompt 01 entrou no contexto, o defeito en-GB virou item "Decidido" e as datas ambíguas entraram em "Parar e perguntar". Caminhos conferidos na `main` de hoje.
 - **Notion:** página do Syllabook atualizada com autorização do dono (momento atual, prompt 01 na lista de conferência e no histórico, próximo prompt).

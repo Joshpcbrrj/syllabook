@@ -555,10 +555,13 @@ def cmd_review(args):
         report = json.loads(audit.stdout)
     except json.JSONDecodeError:
         report = {'errors': [f'audit.py failed: {audit.stderr.strip()[-300:]}'], 'warnings': []}
+    # today's rules for book.yaml too (weak goals, sources never dated): the audit reads only the chapters
+    _, yaml_errors, yaml_warnings = validate(path)
     out({'title': data.get('title'), 'edition': str(data.get('edition', '1.0')),
          'reviewed_on': data.get('reviewed_on') or data.get('approved_on'), 'review_by': data.get('review_by'),
          'due': review_due(data), 'reference_version': data.get('reference_version'),
          'stale_sources': stale, 'audit': {'errors': report.get('errors', []), 'warnings': report.get('warnings', [])},
+         'book_yaml': {'errors': yaml_errors, 'warnings': yaml_warnings},
          'next': 'read the reported errors (issues on the library repository), reopen the stale sources, run '
                  'projects.py and the chapters\' commands again, then show the review assessment (modes/REVIEW.md)'})
 

@@ -55,12 +55,17 @@ MONTHS = {name: i for i, names in enumerate([
     ('december', 'dezembro', 'diciembre', 'dec', 'dez', 'dic')], 1) for name in names}
 
 
+# the book languages that write a numeric date month first: only the US does ("en" follows style/en.md, US
+# spelling); British, Australian, Indian, Irish and every other language write the day first (06/05 is May 6)
+MONTH_FIRST = {'en', 'en-us'}
+
+
 def today():
     return datetime.date.today()
 
 
 def checked_dates(sources, language):
-    """(as written, date) of each checked date in a chapter's Sources; day first unless the book is in English."""
+    """(as written, date) of each checked date in a chapter's Sources; day first unless the book is in US English."""
     for m in CHECKED.finditer(re.sub(r'https?://\S+', ' ', sources)):
         written = m.group(1)
         try:
@@ -73,7 +78,7 @@ def checked_dates(sources, language):
                 yield written, datetime.date(*map(int, written.split('-')))
             else:
                 a, b, year = map(int, written.split('/'))
-                yield written, datetime.date(year, *((a, b) if language.startswith('en') else (b, a)))
+                yield written, datetime.date(year, *((a, b) if language.lower() in MONTH_FIRST else (b, a)))
         except (ValueError, StopIteration):  # not a date after all ("checked in March of each year")
             continue
 

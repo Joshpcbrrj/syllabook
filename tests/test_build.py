@@ -242,6 +242,8 @@ def test_site_source(cli, library):
     assert code == 0 and r['books'] == 1
     config = yaml.safe_load(read(library / '_site' / 'mkdocs.yml'))
     assert config['theme']['language'] == 'pt-BR' and config['site_url'] == 'https://exemplo.github.io/minha-biblioteca/'
+    # "# 📚 " is four characters: the real library's website lost its first letter ("iblioteca-syllabook")
+    assert config['site_name'] == 'minha-biblioteca'
     assert config['nav'][1] == {'Livros criados': [{'Python do zero (exemplo de teste)': [
         {'Mapa do livro': 'created-books/python-do-zero-teste/README.md'},
         {'0. Como estudar este livro': 'created-books/python-do-zero-teste/chapters/00-como-estudar-este-livro.md'},

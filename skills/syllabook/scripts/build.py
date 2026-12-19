@@ -507,7 +507,8 @@ def cmd_site(args):
         shutil.rmtree(docs)
     books = library_books(root)
     nav = [{'Home': 'index.md'}]
-    home = [f'# 📚 {settings.get("site_title") or (settings.get("repository") or "Library").split("/")[-1]}', '']
+    site_name = settings.get('site_title') or (settings.get('repository') or 'Library').split('/')[-1]
+    home = [f'# 📚 {site_name}', '']
     tracks = track_lines(books, settings, lab, lambda b: f'{b["folder"]}/{os.path.basename(b["dir"])}/README.md')
     if tracks:
         home += tracks + ['']
@@ -537,7 +538,7 @@ def cmd_site(args):
             nav.append({title: section})
     write(os.path.join(docs, 'index.md'), '\n'.join(home))
     config = {
-        'site_name': home[0][5:],
+        'site_name': site_name,
         'docs_dir': 'docs',
         'site_dir': 'site',
         'theme': {'name': 'material', 'language': lang.split('-')[0] if lang != 'pt-BR' else 'pt-BR',

@@ -16,6 +16,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - The pull request template follows the SkillHNotes model, in English like the commits: title `type: description (Prompt NN · version)`, "What changes", "How to test" with the local evidence, and a checklist. The owner chose two repositories instead of three (`prompts/planejamento/contexto/repositorios-2026-12-19.md`): the library template `syllabook-library` goes away in prompt R1, since the skill already copies `assets/library/`.
 - Planning round (`prompts/planejamento/saidas/`): the audit of the repository, the skill, the tests and the real library, and the owner's decisions on it and on the Notion ideas. Decision 13: the library keeps one folder per mode in all of 1.x, with books grouped by `track`; topic folders wait for a 2.0. New queue order: Q1 (CI: patch coverage, Codecov, `epubcheck`, Python 3.14, `ruff format`), Q2 (tests), R1, S1 and the new prompt S2 (the library website as the main delivery, EPUB and Notion optional, a suggested track and title, and an optional `skill_version` in `book.yaml`), then the final evals.
 - First validate-and-replan cycle (after prompt 01): `prompts/planejamento/saidas/diario.md` records the checks and what was learned, and prompt 02 now also fixes how `audit.py` reads numeric source dates in an `en-GB` book.
+- The real library checked with today's rules (prompt 02): `book.py review` and `book.py validate` on its eight books, its website and its EPUB release; what each book needs in its mode 5 review is in `prompts/planejamento/saidas/02-achados-para-o-modo-5.md`.
 
 ### Changed
 
@@ -52,6 +53,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - `ingest.py`: a text with no headings whose chapters start with a line holding only their roman number (I, II, III..., in order, at least three) is split at them, with the next line as the title, skipping page numbers. An EPUB of *A mão e a luva* made from print came in as one section of 35,000 words.
 - `TRANSLATE.md`: a language book translated into the language it teaches stops before the glossary and asks the user who the new version is for; a reader whose native language is the target language is mode 1, not a translation.
 - `book.py brief`: the "Review today" line of a new chapter is a TODO with the suggested chapters, to be written as a sentence; it was the bare list ("1, 5, 7"), and four chapters of the English-book pilot went out with it.
+
+### Fixed
+
+- `audit.py` reads a numeric checked date month first only in a US English book (`en`, `en-US`) and day first in every other language, British, Australian and Indian English included (`MONTH_FIRST`): an `en-GB` book's "checked on 06/05/2026" was taken as June 5.
+- `build.py site`: the website's name keeps its first letter. It was cut from the home page title after the emoji, one character short, and the real library's website went out as "iblioteca-syllabook".
+- `book.py review` also shows the warnings of `book.py validate` (`book_yaml`): weak goals and sources never dated. Reviewing the real library with today's rules, the weak goals of two published chapters did not show up.
 
 ## [0.4.2] - 2026-11-27
 

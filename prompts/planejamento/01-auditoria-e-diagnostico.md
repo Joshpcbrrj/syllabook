@@ -2,6 +2,8 @@
 
 - [ ] Feito
 
+> **Ajuste (18/12/2026, decisão 1 da [descoberta](contexto/descoberta-2026-12-18.md)):** a descoberta é insumo deste prompt. Atualizar os números do "Contexto" (medição de 18/12: 673 testes, 6 pulados, 97,94%, mínimo de 97%), partir dos itens 1 a 11 dela em vez de redescobri-los e rodar o `cartographer:map --readonly` (passo 3). Pré-condição: o G1 mesclado. Incorporar este bloco ao corpo antes de executar (contrato, item 3).
+
 ```txt
 Escopo: entender o projeto real antes de qualquer decisão. Só leitura: o único arquivo que este prompt grava é prompts/planejamento/saidas/01-diagnostico.md. Fica para depois: as decisões (planejamento 02) e qualquer mudança na skill, nos scripts, na documentação ou no Notion (fila).
 

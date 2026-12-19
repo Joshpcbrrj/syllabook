@@ -596,9 +596,10 @@ def cmd_status(args):
     done = sorted(summaries(data))
     pending = [n for n in chapter_numbers(data) if n not in done]
     files = os.listdir(os.path.join(book_dir, 'chapters')) if os.path.isdir(os.path.join(book_dir, 'chapters')) else []
-    fixed = {'chapter 0': any(f.startswith('00-') for f in files),
-             'mock exam': any(slugify(lab['Final mock exam']) in f for f in files),
-             'glossary': any(slugify(lab['Glossary']) in f for f in files)}
+    # a faithful translation adds nothing to the author's text, so it has no fixed parts (audit.py asks for none)
+    fixed = {} if faithful(data) else {'chapter 0': any(f.startswith('00-') for f in files),
+                                       'mock exam': any(slugify(lab['Final mock exam']) in f for f in files),
+                                       'glossary': any(slugify(lab['Glossary']) in f for f in files)}
     if not data.get('approved_on'):
         step = 'syllabus not approved yet'
     elif not data.get('choices'):

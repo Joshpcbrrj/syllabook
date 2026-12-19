@@ -30,6 +30,11 @@ FILLER = {
     'pt': r'\b(?:simplesmente|obviamente|basicamente|é só)\b',
     'es': r'\b(?:simplemente|obviamente|básicamente)\b',
 }
+# someone else's words, quoted: a filler word there is theirs ("just as the Jacquard loom", Lovelace); single
+# quotes are left out, since they are also apostrophes ("don't just")
+QUOTED = re.compile(r'"[^"\n]*"|“[^”\n]*”|«[^»\n]*»')
+# a date written with numbers: an English reader takes the first as the month in the US and as the day in the UK
+NUMERIC_DATE = re.compile(r'(?<![\w/.])(\d{1,2})/(\d{1,2})/(\d{4})(?![\w/])')
 IMAGE = re.compile(r'!\[(.*?)\]\(([^)\s]+)\)')  # alt text may hold brackets: [7, 8, 9]
 # a port published with no host address listens on every network interface (stem profile: secure by default)
 OPEN_PORT = [re.compile(r'''^\s*-\s*["']?(\d+(?:-\d+)?:\d+(?:-\d+)?(?:/(?:tcp|udp))?)["']?\s*(?:#.*)?$'''),  # compose
@@ -71,6 +76,23 @@ def checked_dates(sources, language):
                 yield written, datetime.date(year, *((a, b) if language.startswith('en') else (b, a)))
         except (ValueError, StopIteration):  # not a date after all ("checked in March of each year")
             continue
+
+
+def valid(year, month, day):
+    try:
+        return bool(datetime.date(year, month, day))
+    except ValueError:
+        return False
+
+
+def misread_dates(prose):
+    """Numeric dates an English reader may read wrong: day first (21/06/1948, from a Portuguese original) or
+    both ways (06/05/1949: June 5 in the US, May 6 in the UK). Month first only (11/28/2026) is left alone."""
+    for m in NUMERIC_DATE.finditer(re.sub(r'https?://\S+', ' ', prose)):
+        a, b, year = map(int, m.groups())
+        day_first, month_first = valid(year, b, a), valid(year, a, b)
+        if day_first and (not month_first or a != b):
+            yield m.group(0)
 
 
 def stale_dates(sources, language, done, errors, name, label):
@@ -161,10 +183,16 @@ def audit_chapter(path, n, lab, limits, language, errors, warnings, done=None, f
                 errors.append(f'{where(i)}: link to a missing file ({target})')
         # a faithful translation keeps the author's words, "simply" included
         filler = None if bare else FILLER.get(language.split('-')[0])
+        prose = re.sub(r'`[^`]*`', '', line)
         if filler:
-            prose = re.sub(r'`[^`]*`', '', line)
-            for word in re.findall(filler, prose, re.I):
+            for word in re.findall(filler, QUOTED.sub('', prose), re.I):
                 warnings.append(f'{where(i)}: filler word "{word}"')
+        # a translation from Portuguese or Spanish keeps the day first unless converted (TRANSLATE.md §4);
+        # a faithful one too: the format of a date is the language's, not the author's
+        for date in misread_dates(prose) if language.startswith('en') else ():
+            warnings.append(f'{where(i)}: date {date} may be misread: an English reader takes the first number as '
+                            'the month in the US and as the day in the UK; write the month in words (May 6, 1949), '
+                            'or 1949-05-06 in a table (references/style/en.md)')
     if in_code:
         errors.append(f'{where(start)}: code block never closed')
 

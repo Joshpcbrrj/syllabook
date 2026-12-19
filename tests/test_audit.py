@@ -245,6 +245,78 @@ def test_a_faithful_translation_needs_no_study_sections_nor_fixed_parts(cli, boo
     assert code == 0 and not any('analogy' in w for w in r['warnings']), r
 
 
+def english(book, text):
+    """A faithful translation into English (no study sections to write) whose chapter 1 says `text`."""
+    faithful(book)
+    data = load(book / 'book.yaml')
+    data['language'] = 'en'
+    save(book / 'book.yaml', data)
+    (book / 'chapters' / '01-listas.md').write_text(f'# 1. Lists\n\n{text}\n', encoding='utf-8')
+
+
+# the English history book copied the Portuguese day-first dates (chapters 5 and 6): 06/05/1949 reads June 5
+EDSAC = 'The EDSAC ran a program on 06/05/1949 (IEEE).'
+
+
+@pytest.mark.parametrize('text, date', [
+    (EDSAC, '06/05/1949'),
+    ('The Baby ran a stored program on 21/06/1948.', '21/06/1948'),
+    ('The iPhone was announced on 1/9/2007.', '1/9/2007'),
+], ids=['the EDSAC case, ambiguous', 'day first', 'ambiguous, one digit'])
+def test_a_numeric_date_an_english_reader_may_misread_is_a_warning(cli, book, text, date):
+    english(book, text)
+    code, r = audit(cli, book, 1)
+    assert code == 0 and any(date in w and 'month in words' in w for w in r['warnings']), r
+
+
+@pytest.mark.parametrize('text', [
+    'The EDSAC ran a program on May 6, 1949 (IEEE).',
+    'Checked on 11/28/2026.',
+    'It started on 05/05/1949.',
+    'Not a date: 31/02/1949.',
+    'The command `date +%d/%m/%Y` prints `06/05/1949`.',
+    'See https://example.org/archive/06/05/1949/edsac for the page.',
+    'Three quarters is 3/4, and version 1.2/3 is not a date.',
+], ids=['month in words', 'month first only', 'day equals month', 'impossible date', 'inline code', 'url',
+        'fractions'])
+def test_a_date_an_english_reader_cannot_misread_is_fine(cli, book, text):
+    english(book, text)
+    code, r = audit(cli, book, 1)
+    assert code == 0 and not any('month in words' in w for w in r['warnings']), r
+
+
+def test_a_day_first_date_in_a_portuguese_book_is_fine(cli, book):
+    edit(book / CHAPTER, 'Guardar 40 notas', 'Em 06/05/1949, guardar 40 notas')
+    code, r = audit(cli, book, 1)
+    assert code == 0 and not r['warnings'], r
+
+
+# chapter 2 of the English history book: Lovelace's words, quoted, are not the author's filler
+LOVELACE = ('For her, the Analytical Engine "weaves algebraic patterns just as the Jacquard loom weaves flowers and '
+            'leaves".')
+
+
+@pytest.mark.parametrize('language, text', [
+    ('en', LOVELACE),
+    ('pt-BR', 'O tutorial diz que “basicamente tudo é objeto”.'),
+    ('pt-BR', 'Ele escreveu «é só abrir o arquivo».'),
+], ids=['the Lovelace case', 'curly quotes', 'guillemets'])
+def test_a_filler_word_inside_quotes_is_fine(cli, book, language, text):
+    data = load(book / 'book.yaml')
+    data['language'] = language
+    save(book / 'book.yaml', data)
+    edit(book / CHAPTER, 'Guardar 40 notas', text + '\n\nGuardar 40 notas')
+    code, r = audit(cli, book, 1)
+    assert not any('filler word' in w for w in r['warnings']), r['warnings']
+
+
+def test_a_filler_word_outside_quotes_still_warns(cli, book):
+    edit(book / CHAPTER, 'Guardar 40 notas', 'O tutorial diz "tudo é objeto", e basicamente é.\n\nGuardar 40 notas')
+    code, r = audit(cli, book, 1)
+    fillers = [w for w in r['warnings'] if 'filler word' in w]
+    assert len(fillers) == 1 and fillers[0].endswith('filler word "basicamente"'), r['warnings']
+
+
 def test_a_book_without_any_analogy_is_a_warning(cli, book):
     for path in (book / 'chapters').glob('*.md'):
         text = path.read_text(encoding='utf-8')

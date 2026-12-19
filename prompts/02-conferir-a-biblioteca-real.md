@@ -2,6 +2,8 @@
 
 - [ ] Feito
 
+> **Ajuste (19/12/2026, [planejamento 02](planejamento/saidas/02-decisoes.md), pergunta 15):** investigar a nota do *Docker do zero* ("âncora de título com emoji difere entre GitHub e Zensical (problema da skill a investigar)"): reproduzir com um título com emoji no livro de exemplo e, se for defeito da skill, abrir um PR `fix/...` próprio com teste (contrato, item 7). Incorporar este bloco ao corpo antes de executar (contrato, item 3).
+
 ```txt
 Escopo: rodar a revisão da skill nos 8 livros da biblioteca real, com as regras de hoje, e separar o que é defeito da skill (corrigido aqui, com teste) do que é problema do livro (anotado para o modo 5, depois da v1.0). Os livros não são alterados. Fica para depois: refazer os livros com o modo 5 (Horizonte do prompts/README.md).
 

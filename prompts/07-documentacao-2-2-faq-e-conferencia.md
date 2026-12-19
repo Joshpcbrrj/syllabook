@@ -2,6 +2,8 @@
 
 - [ ] Feito
 
+> **Ajuste (19/12/2026, [planejamento 02](planejamento/saidas/02-decisoes.md), pergunta 18):** o "registro 13" (D6) passa a ser **o próximo número livre** em `docs/decisions/`: o 13 é a estrutura da biblioteca na 1.x, e o R1, o S1 e o S2 criam os seguintes. Trocar "registro 13" no título, no escopo e no item D6, e a linha do prompts/README.md. Incorporar este bloco ao corpo antes de executar (contrato, item 3).
+
 ```txt
 Escopo: os itens D4 a D9 do plano/V1.md (o D6 vira o registro 13, porque o 12 é o desenvolvimento por prompts). Fica para depois: o lançamento (prompt 08).
 

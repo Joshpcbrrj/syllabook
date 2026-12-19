@@ -2,6 +2,8 @@
 
 - [ ] Feito
 
+> **Ajuste (19/12/2026, [planejamento 02](planejamento/saidas/02-decisoes.md), pergunta 12):** antes de tirar o `plano/` do git, levar "Como revisar uma sessão de livro" e "Como retomar" (`plano/V1.md`, "Referência") para o repositório, nos dois idiomas com o `stamp` (em `docs/` ou no `CONTRIBUTING.md`; propor no plano). Os scripts dos pilotos (`reread_check.py`, `tools_log.py`, `session_dump.py`…, em `syllabook-pilotos`, fora do git) ficam fora: o texto diz o que cada um confere, sem caminhos pessoais. Incorporar este bloco ao corpo antes de executar (contrato, item 3).
+
 ```txt
 Escopo: os itens D1 a D3 do plano/V1.md, mais o vídeo do prompt 05 no README. Fica para a parte 2/2 (prompt 07): FAQ, página "Explicação", registro 13, conferência da documentação e fixtures de compatibilidade.
 

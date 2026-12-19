@@ -2,6 +2,8 @@
 
 - [ ] Feito
 
+> **Ajuste (19/12/2026, [planejamento 02](planejamento/saidas/02-decisoes.md), pergunta 5):** com o R1, o `syllabook-library` e o `tools/sync_template.py` saem. O E4 deixa de existir (ou vira conferir que a release anexa o `library-skeleton.zip`), e o "sync do modelo de biblioteca" sai do "Parar e perguntar". Incorporar este bloco ao corpo antes de executar (contrato, item 3).
+
 ```txt
 Escopo: passar o CHANGELOG para 1.0.0, a versão nos três lugares, a tag e a release, e conferir a instalação no Claude Code e no app do Claude. Fica para depois: o Horizonte do prompts/README.md (refazer livros com o modo 5 e o resto).
 

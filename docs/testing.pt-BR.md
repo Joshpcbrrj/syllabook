@@ -1,4 +1,4 @@
-<!-- translation-of: testing.md sha256:ca79d9cb9049 -->
+<!-- translation-of: testing.md sha256:f2712d6d380b -->
 # Como os testes funcionam
 
 [English](testing.md) | **Português**
@@ -21,13 +21,13 @@ A skill tem duas partes: as instruções que o Claude lê (`SKILL.md`, os modos 
 
 | Camada | O que confere | Onde roda |
 | --- | --- | --- |
-| **Lint** | estilo e erros do Python (`ruff`) e os arquivos de workflow do GitHub (`actionlint`) | no seu computador e no CI |
+| **Lint** | estilo e erros do Python (`ruff check`), o formato do código (`ruff format`) e os arquivos de workflow do GitHub (`actionlint`) | no seu computador e no CI |
 | **Testes dos scripts** | cada regra de cada script, com um livro de exemplo | no seu computador e no CI |
 | **Testes do repositório** | a estrutura da skill, a documentação, as traduções e o esqueleto da biblioteca | no seu computador e no CI |
 | **Testes dos workflows** | os passos reais dos workflows da biblioteca (`epub.yml`, `site.yml`), com `gh` e `pip` falsos | só no Linux e no macOS |
 | **Avaliações de comportamento** | o que a skill faz numa conversa de verdade com o Claude | só no seu computador, na sua conta do Claude ([`evals/`](../evals/README.md)) |
 
-As quatro primeiras são testes do `pytest`. O CI (a Action "Kit tests") roda todos a cada push e pull request, no Windows e no Linux com Python 3.10 e 3.12, e no Linux com Python 3.13, porque os usuários rodam os scripts em todos eles. Ele falha se a cobertura de ramos cair abaixo do mínimo do `pyproject.toml` (`fail_under`), ou se `audit.py`, `book.py`, `facts.py` ou `common.py`, os scripts que decidem se um livro está pronto, perderem uma única linha ou ramo: eles ficam em 100%. A mesma Action faz o lint do código e dos workflows, valida a skill e confere que o `AGENTS.md` continua cópia do `CLAUDE.md`; nos pull requests, também recusa dependência nova com vulnerabilidade alta ou crítica. O CodeQL confere o código Python e os workflows numa Action própria. A branch `main` só recebe mudanças por pull request com essas verificações verdes.
+As quatro primeiras são testes do `pytest`. O CI (a Action "Kit tests") roda todos a cada push e pull request, no Windows e no Linux com Python 3.10 e 3.12, e no Linux com Python 3.13 e 3.14, porque os usuários rodam os scripts em todos eles. Ele falha se a cobertura de ramos cair abaixo do mínimo do `pyproject.toml` (`fail_under`), ou se `audit.py`, `book.py`, `facts.py` ou `common.py`, os scripts que decidem se um livro está pronto, perderem uma única linha ou ramo: eles ficam em 100%. Nos pull requests, o job "Coverage of the new lines" junta a cobertura de todos os sistemas e versões do Python e roda o `tools/patch_coverage.py`: toda linha que o pull request acrescenta ou muda no código do kit precisa rodar num teste (uma linha que só roda no Windows também conta), e a mesma cobertura vai para o Codecov, que comenta no pull request. O EPUB do livro de exemplo é gerado e conferido pelo EPUBCheck, o validador do W3C; um erro ou um aviso reprova. A mesma Action faz o lint do código e dos workflows, confere o formato do código, valida a skill e confere que o `AGENTS.md` continua cópia do `CLAUDE.md`; nos pull requests, também recusa dependência nova com vulnerabilidade alta ou crítica. O CodeQL confere o código Python e os workflows numa Action própria. A branch `main` só recebe mudanças por pull request com essas verificações verdes.
 
 ## Rodar os testes
 
@@ -36,7 +36,9 @@ Na raiz do repositório:
 ```bash
 pip install -r requirements-dev.txt
 ruff check .                 # lint
+ruff format --check .        # o formato do código; `ruff format .` corrige
 pytest --cov                 # todos os testes, com cobertura
+python tools/patch_coverage.py   # depois do pytest --cov: as linhas mudadas desde a origin/main que nenhum teste roda
 pytest tests/test_audit.py   # um arquivo
 pytest -k credit             # testes cujo nome contém "credit"
 pytest -m "not slow"         # pula os testes que geram um EPUB ou um site de verdade
@@ -88,6 +90,7 @@ def test_a_chapter_without_its_research_dossier_is_a_warning(cli, book):
 | `test_notion.py` | a conversão para o formato do Notion (toggles, callouts, uploads) e a página de índice |
 | `test_install.py` | os instaladores do Docling (shellcheck, sintaxe do PowerShell) e o ajudante que edita as configurações do app do Claude |
 | `test_tools.py` | o verificador de traduções e o empacotador da skill |
+| `test_patch_coverage.py` | a conferência da cobertura das linhas novas (`tools/patch_coverage.py`), com um diff e um relatório de cobertura falsos |
 | `test_sync_template.py` | o modelo de biblioteca espelha o esqueleto da biblioteca da skill |
 | `test_repo.py` | a estrutura da skill, a documentação (links, seletor de idioma) e o esqueleto da biblioteca |
 | `test_prompts.py` | a fila de prompts: a lista do `prompts/README.md`, os arquivos, a caixa "Feito" e o modelo de cada um |
@@ -99,7 +102,7 @@ def test_a_chapter_without_its_research_dossier_is_a_warning(cli, book):
 2. **Regra nova num script?** A maioria dos arquivos tem uma tabela de casos (por exemplo, `ERRORS` e `WARNINGS` no `test_audit.py`). Uma regra nova costuma ser uma linha a mais: o texto a trocar no livro de exemplo, o texto novo e a mensagem esperada.
 3. **Script novo?** Crie `tests/test_<script>.py`, use a fixture `cli` e acrescente o arquivo à tabela acima.
 4. **Mudou o livro de exemplo?** Ele precisa continuar passando em todas as checagens; senão, o `test_the_sample_book_is_ready` falha.
-5. Rode `pytest --cov` antes de enviar: a cobertura precisa ficar no mínimo do `pyproject.toml` ou acima, e em 100% nos quatro scripts de regra.
+5. Rode `pytest --cov` e depois `python tools/patch_coverage.py` antes de enviar: a cobertura precisa ficar no mínimo do `pyproject.toml` ou acima, em 100% nos quatro scripts de regra e em 100% nas linhas que você acrescentou ou mudou.
 
 ## O que os testes não cobrem
 
@@ -112,7 +115,9 @@ def test_a_chapter_without_its_research_dossier_is_a_warning(cli, book):
 | Sintoma | Causa e correção |
 | --- | --- |
 | `ModuleNotFoundError` para `yaml`, `pypandoc` ou `zensical` | Instale as ferramentas de desenvolvimento: `pip install -r requirements-dev.txt` |
-| `Required test coverage of 97% not reached` (ou de 100% no passo dos scripts de regra) | Código novo sem teste. Rode `pytest --cov` e veja as linhas que faltam na lista |
+| `Required test coverage of 97.8% not reached` (ou de 100% no passo dos scripts de regra) | Código novo sem teste. Rode `pytest --cov` e veja as linhas que faltam na lista |
+| `patch_coverage: new lines without a test` | Uma linha que você acrescentou ou mudou nunca rodou num teste, ou um lado de uma condição nela nunca rodou. Escreva o teste que a roda. Uma linha que só roda em outro sistema é conferida no CI, que junta todos os sistemas |
+| `Would reformat` (do `ruff format --check`) | Rode `ruff format .` e faça o commit do resultado |
 | Um teste passa no seu computador e falha no CI do Windows | Caminhos ou quebras de linha. Use `os.path.join` e abra arquivos de texto com `encoding='utf-8'` |
 | `test_every_documentation_page_has_the_language_switcher` ou um teste de tradução falha | Você mudou uma página em inglês: atualize a página `.pt-BR.md` e rode `python tools/translation.py stamp <página>.pt-BR.md` |
 | Os testes dos workflows são sempre pulados | Eles precisam do bash e só rodam no Linux e no macOS (ou no WSL 2, veja o [guia do WSL](integrations/wsl.pt-BR.md)) |

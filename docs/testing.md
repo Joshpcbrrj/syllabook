@@ -20,13 +20,13 @@ The skill has two parts: instructions that Claude reads (`SKILL.md`, the modes a
 
 | Layer | What it checks | Where it runs |
 | --- | --- | --- |
-| **Lint** | Python style and errors (`ruff`), GitHub workflow files (`actionlint`) | your machine and CI |
+| **Lint** | Python style and errors (`ruff check`), the code format (`ruff format`), GitHub workflow files (`actionlint`) | your machine and CI |
 | **Script tests** | every rule of every script, with a sample book | your machine and CI |
 | **Repository tests** | the skill's structure, the documentation, translations, the library skeleton | your machine and CI |
 | **Workflow tests** | the real steps of the library workflows (`epub.yml`, `site.yml`), with fake `gh` and `pip` | Linux and macOS only |
 | **Behavior evals** | what the skill does in a real conversation with Claude | your machine only, on your Claude account ([`evals/`](../evals/README.md)) |
 
-The first four are `pytest` tests. The CI ("Kit tests" Action) runs them on every push and pull request, on Windows and Linux with Python 3.10 and 3.12, and on Linux with Python 3.13, because users run the scripts on all of these. It fails if branch coverage drops below the minimum in `pyproject.toml` (`fail_under`), or if `audit.py`, `book.py`, `facts.py` or `common.py`, the scripts that decide whether a book is ready, lose a single line or branch: they stay at 100%. The same Action lints the code and the workflows, validates the skill and checks that `AGENTS.md` is still a copy of `CLAUDE.md`; on pull requests it also refuses new dependencies with a high or critical vulnerability. CodeQL checks the Python code and the workflows in its own Action. The `main` branch only takes changes through a pull request with these checks green.
+The first four are `pytest` tests. The CI ("Kit tests" Action) runs them on every push and pull request, on Windows and Linux with Python 3.10 and 3.12, and on Linux with Python 3.13 and 3.14, because users run the scripts on all of these. It fails if branch coverage drops below the minimum in `pyproject.toml` (`fail_under`), or if `audit.py`, `book.py`, `facts.py` or `common.py`, the scripts that decide whether a book is ready, lose a single line or branch: they stay at 100%. On pull requests, the "Coverage of the new lines" job combines the coverage of every system and Python version and runs `tools/patch_coverage.py`: every line the pull request adds or changes in the kit's code must run in a test (a line that runs only on Windows counts too), and the same coverage goes to Codecov, which comments on the pull request. The sample book's EPUB is built and checked by EPUBCheck, the W3C validator; an error or a warning fails. The same Action lints the code and the workflows, checks the code format, validates the skill and checks that `AGENTS.md` is still a copy of `CLAUDE.md`; on pull requests it also refuses new dependencies with a high or critical vulnerability. CodeQL checks the Python code and the workflows in its own Action. The `main` branch only takes changes through a pull request with these checks green.
 
 ## Running the tests
 
@@ -35,7 +35,9 @@ From the repository root:
 ```bash
 pip install -r requirements-dev.txt
 ruff check .                 # lint
+ruff format --check .        # the code format; `ruff format .` fixes it
 pytest --cov                 # all tests, with coverage
+python tools/patch_coverage.py   # after pytest --cov: the lines changed since origin/main that no test runs
 pytest tests/test_audit.py   # one file
 pytest -k credit             # tests whose name contains "credit"
 pytest -m "not slow"         # skip the tests that build a real EPUB or website
@@ -87,6 +89,7 @@ def test_a_chapter_without_its_research_dossier_is_a_warning(cli, book):
 | `test_notion.py` | the conversion to Notion's format (toggles, callouts, uploads), the index page |
 | `test_install.py` | the Docling installers (shellcheck, PowerShell syntax) and the helper that edits the Claude app's settings |
 | `test_tools.py` | the translation checker and the skill packager |
+| `test_patch_coverage.py` | the check of the new lines' coverage (`tools/patch_coverage.py`), with a fake diff and coverage report |
 | `test_sync_template.py` | the library template mirrors the skill's library skeleton |
 | `test_repo.py` | the skill's structure, the documentation (links, language switcher) and the library skeleton |
 | `test_prompts.py` | the prompt queue: the list in `prompts/README.md`, the files, their "Feito" box and their template |
@@ -98,7 +101,7 @@ def test_a_chapter_without_its_research_dossier_is_a_warning(cli, book):
 2. **New rule in a script?** Most files have a table of cases (`ERRORS`, `WARNINGS` in `test_audit.py`, for example). A new rule is usually one more line: the text to change in the sample book, the new text and the message expected.
 3. **New script?** Create `tests/test_<script>.py`, use the `cli` fixture and add the file to the table above.
 4. **Change in the sample book?** Keep it passing every check: `test_the_sample_book_is_ready` fails otherwise.
-5. Run `pytest --cov` before sending: coverage must stay at the minimum in `pyproject.toml` or more, and at 100% in the four rule scripts.
+5. Run `pytest --cov` and then `python tools/patch_coverage.py` before sending: coverage must stay at the minimum in `pyproject.toml` or more, at 100% in the four rule scripts, and at 100% in the lines you added or changed.
 
 ## What the tests do not cover
 
@@ -111,7 +114,9 @@ def test_a_chapter_without_its_research_dossier_is_a_warning(cli, book):
 | Symptom | Cause and fix |
 | --- | --- |
 | `ModuleNotFoundError` for `yaml`, `pypandoc` or `zensical` | Install the development tools: `pip install -r requirements-dev.txt` |
-| `Required test coverage of 97% not reached` (or of 100% in the rule scripts step) | New code without tests. Run `pytest --cov` and look at the missing lines it lists |
+| `Required test coverage of 97.8% not reached` (or of 100% in the rule scripts step) | New code without tests. Run `pytest --cov` and look at the missing lines it lists |
+| `patch_coverage: new lines without a test` | A line you added or changed never ran in a test, or one side of a condition on it never ran. Write the test that runs it. A line that runs only on another system is checked in the CI, which combines every system |
+| `Would reformat` (from `ruff format --check`) | Run `ruff format .` and commit the result |
 | A test passes on your machine but fails in CI on Windows | Paths or line endings. Use `os.path.join` and open text files with `encoding='utf-8'` |
 | `test_every_documentation_page_has_the_language_switcher` or a translation test fails | You changed an English page: update the `.pt-BR.md` page and run `python tools/translation.py stamp <page>.pt-BR.md` |
 | The workflow tests are always skipped | They need bash and run only on Linux and macOS (or WSL 2, see the [WSL guide](integrations/wsl.md)) |

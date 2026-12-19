@@ -24,17 +24,18 @@ Na dúvida entre duas soluções, escolher a que deixa o livro mais correto e o 
 
 ## Comandos
 
-Python 3.10 ou mais novo (a CI usa 3.10 e 3.12 no Windows e no Linux, e 3.13 no Linux). As ferramentas têm versão exata no `requirements-dev.txt` (com a última versão que ainda roda no 3.10, quando a atual não roda); o Dependabot propõe as atualizações uma vez por mês.
+Python 3.10 ou mais novo (a CI usa 3.10 e 3.12 no Windows e no Linux, e 3.13 e 3.14 no Linux). As ferramentas têm versão exata no `requirements-dev.txt` (com a última versão que ainda roda no 3.10, quando a atual não roda); o Dependabot propõe as atualizações uma vez por mês.
 
 - `pip install -r requirements-dev.txt`: ferramentas de desenvolvimento.
-- `pytest --cov`: todos os testes com cobertura. **É a validação padrão antes de qualquer commit ou PR.** A CI falha abaixo do mínimo (`pyproject.toml`, `fail_under`, hoje 97%) e se `audit.py`, `book.py`, `facts.py` ou `common.py` saírem de 100% de linhas e ramos.
+- `pytest --cov`: todos os testes com cobertura. **É a validação padrão antes de qualquer commit ou PR.** A CI falha abaixo do mínimo (`pyproject.toml`, `fail_under`, hoje 97,8%) e se `audit.py`, `book.py`, `facts.py` ou `common.py` saírem de 100% de linhas e ramos.
 - `pytest -m "not slow"`: pula os testes que geram EPUB ou site de verdade (precisam de pandoc e Zensical).
-- `ruff check .`: lint do Python.
+- `python tools/patch_coverage.py` (depois do `pytest --cov`): lista as linhas novas ou mudadas desde a `origin/main` que nenhum teste roda e sai com 1 se houver alguma. A CI roda o mesmo no job "Coverage of the new lines", com a cobertura de todos os sistemas juntada, e envia ao Codecov (`codecov.yml`).
+- `ruff check .`: lint do Python. `ruff format --check .`: o formato (aspas simples); `ruff format .` corrige.
 - `actionlint .github/workflows/*.yml skills/syllabook/assets/library/.github/workflows/*.yml`: lint dos workflows.
 - `python tools/translation.py check`: páginas pt-BR desatualizadas; `python tools/translation.py stamp <pagina>.pt-BR.md` depois de traduzir.
 - `python tools/instructions.py --sync`: grava o `AGENTS.md` a partir do `CLAUDE.md`; `--check` confere que os dois são iguais (CI) e `--staged` confere o que vai no commit (pre-commit).
 - `python tools/package_skill.py --out dist`: gera o `syllabook.zip` (a release faz isso sozinha pela tag).
-- `git config core.hooksPath .githooks` (uma vez por clone): o pre-commit roda o ruff, o `translation.py check` e o `instructions.py --staged`.
+- `git config core.hooksPath .githooks` (uma vez por clone): o pre-commit roda o `ruff check`, o `ruff format --check`, o `translation.py check` e o `instructions.py --staged`.
 - Avaliações de comportamento: `claude plugin eval .` com as opções do `evals/README.md`. Custam dinheiro na conta do dono (US$ 0,10 a 0,60 por caso e rodada) e **nunca rodam na CI nem sem autorização**, com `--max-cost-usd` sempre.
 - No Windows, os testes de workflow são pulados (precisam de bash): rodá-los no WSL quando o PR mexe nos workflows da biblioteca.
 
@@ -49,7 +50,7 @@ Python 3.10 ou mais novo (a CI usa 3.10 e 3.12 no Windows e no Linux, e 3.13 no 
 
 - **Regra nova num script:** ganha um caso de teste, em geral uma linha a mais na tabela de casos (`ERRORS`, `WARNINGS`). Escrever o teste antes e vê-lo falhar.
 - **Mudança nas instruções da skill** (`SKILL.md`, `modes/`, `references/`): rodar de novo a avaliação que cobre a parte mudada (tabela do `evals/README.md`), com autorização e teto de custo, e registrar o resultado em `evals/RESULTADOS.md`. Cada regra da skill nasceu de uma falha real de piloto (o CHANGELOG conta qual): não enxugar nem "simplificar" uma regra sem a avaliação dela.
-- **Cobertura:** não cai. Código novo vem com teste dos dois lados de cada condição. `audit.py`, `book.py`, `facts.py` e `common.py` ficam em 100% (a CI cobra). O `fail_under` só sobe: quando a cobertura medida passar dele em mais de um ponto, o PR o sobe para o valor medido menos meio ponto.
+- **Cobertura:** não cai. Código novo vem com teste dos dois lados de cada condição: toda linha nova ou mudada roda num teste (`tools/patch_coverage.py`, 100%; a CI cobra). `audit.py`, `book.py`, `facts.py` e `common.py` ficam em 100% (a CI cobra). O `fail_under` só sobe: quando a cobertura medida passar dele em mais de um ponto, o PR o sobe para o valor medido menos meio ponto.
 - **Documentação em dois idiomas:** quem muda uma página em inglês muda a `.pt-BR.md` e roda o `stamp`. Páginas novas de usuário nascem nos dois idiomas.
 - **Versão (CONTRIBUTING.md, "Versions"):** a mesma em `.claude-plugin/plugin.json`, `VERSION` de `skills/syllabook/scripts/common.py` e `metadata.version` do `SKILL.md`. Enquanto `[Unreleased]` do CHANGELOG tiver notas, os dois últimos terminam em `-dev`; os testes cobram. Funcionalidade sobe o segundo número, correção o terceiro; a 1.0 promete `book.yaml` e `library.yaml` compatíveis em toda a 1.x (campos novos só opcionais, `tests/test_compat.py`).
 - **CHANGELOG:** só em inglês. Mudança que afeta quem usa a skill entra em `[Unreleased]`. PR só de desenvolvimento (prompts, CLAUDE.md, CI) entra numa linha em `[Unreleased]` → "Development".
@@ -64,9 +65,9 @@ Python 3.10 ou mais novo (a CI usa 3.10 e 3.12 no Windows e no Linux, e 3.13 no 
 - Commits curtos no padrão `tipo: descrição` (`feat`, `fix`, `docs`, `test`, `refactor`, `ci`, `chore`).
 - **Commits e PRs em inglês** (título e descrição), como a skill e o CHANGELOG.
 - PR com o `.github/PULL_REQUEST_TEMPLATE.md`, preenchido, no modelo do SkillHNotes (`projeto-palavras`): título `tipo: descrição (Prompt NN · versão)`, com "What changes", "How to test" (com "Local evidence": comandos e números) e "Checklist".
-- **`main` protegida (regra "Proteger a main"):** não aceita push direto, force-push nem ser apagada; toda mudança entra por PR, com as verificações exigidas verdes: "Lint and skill validation", "Tests (…)" de cada combinação da matriz, "Dependency review" e "CodeQL (python)" e "CodeQL (actions)". Mudar o nome de um job (`.github/workflows/`) exige atualizar a regra no mesmo dia, senão nenhum PR passa.
+- **`main` protegida (regra "Proteger a main"):** não aceita push direto, force-push nem ser apagada; toda mudança entra por PR, com as verificações exigidas verdes: "Lint and skill validation", "Tests (…)" de cada combinação da matriz, "Coverage of the new lines", "Dependency review" e "CodeQL (python)" e "CodeQL (actions)". Mudar o nome de um job (`.github/workflows/`) exige atualizar a regra no mesmo dia, senão nenhum PR passa.
 - **Não fazer push, criar tag, publicar release, escrever no Notion nem rodar avaliações pagas sem autorização explícita do dono.**
-- Antes de considerar uma tarefa concluída: `pytest --cov` e `ruff check .` passam, `translation.py check` e `instructions.py --check` não acusam nada, há testes para o comportamento novo e o resultado foi conferido (superpowers:verification-before-completion).
+- Antes de considerar uma tarefa concluída: `pytest --cov`, `python tools/patch_coverage.py`, `ruff check .` e `ruff format --check .` passam, `translation.py check` e `instructions.py --check` não acusam nada, há testes para o comportamento novo e o resultado foi conferido (superpowers:verification-before-completion).
 - **Conferência após o merge** (contrato dos prompts, item 10): atualizar a `main` local (`git checkout main` e `git pull`) e confirmar que ela contém o commit do merge. Consultar pelo GitHub CLI as verificações do PR (`gh pr view <PR> --json state,mergeCommit,statusCheckRollup`) e os workflows desse commit na `main` (`gh run list --branch main --commit <SHA> --json workflowName,status,conclusion,databaseId`). Com as verificações aplicáveis aprovadas, encerrar a conferência sem repetir os testes locais. Acompanhar só as execuções pendentes e investigar um por um os jobs com falha (`gh run view <databaseId> --log-failed`). Se faltar um resultado esperado (um workflow que não rodou, uma verificação ausente), descobrir por quê antes de confirmar. A regra vale só para o pós-merge: as validações antes do commit e do PR continuam.
 - Antes de editar arquivos, apresentar um plano curto e aguardar aprovação, salvo instrução contrária explícita.
 

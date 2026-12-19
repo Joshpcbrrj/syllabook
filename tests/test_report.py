@@ -1,4 +1,5 @@
 """report.py: the problem report carries no personal data, fits a link and is sent only with --send."""
+
 import json
 import os
 import re
@@ -17,12 +18,24 @@ def fields(url):
 def test_scrub_removes_home_user_email_and_secrets(monkeypatch):
     home = os.path.expanduser('~')
     monkeypatch.setenv('USERNAME', 'mariasilva')
-    text = (f'{home}{os.sep}livros{os.sep}git\\book.yaml not found; C:/Users/MariaSilva/x.md\n'
-            'author maria.silva@exemplo.com.br token=abc123 password: "s3 cr3t"\n'
-            'ghp_' + 'a' * 36 + ' github_pat_' + 'b' * 30 + ' ntn_' + 'c' * 30 + ' sk-' + 'd' * 30)
+    text = (
+        f'{home}{os.sep}livros{os.sep}git\\book.yaml not found; C:/Users/MariaSilva/x.md\n'
+        'author maria.silva@exemplo.com.br token=abc123 password: "s3 cr3t"\n'
+        'ghp_' + 'a' * 36 + ' github_pat_' + 'b' * 30 + ' ntn_' + 'c' * 30 + ' sk-' + 'd' * 30
+    )
     clean = report.scrub(text)
-    for leaked in (home, 'mariasilva', 'MariaSilva', 'maria.silva@', 'abc123', 's3 cr3t',
-                   'ghp_', 'github_pat_', 'ntn_', 'sk-d'):
+    for leaked in (
+        home,
+        'mariasilva',
+        'MariaSilva',
+        'maria.silva@',
+        'abc123',
+        's3 cr3t',
+        'ghp_',
+        'github_pat_',
+        'ntn_',
+        'sk-d',
+    ):
         assert leaked not in clean, leaked
     assert '~' in clean and '<user>' in clean and '<email>' in clean and 'token=<hidden>' in clean
 
@@ -35,9 +48,19 @@ def test_report_prints_title_body_and_a_prefilled_link_without_sending(cli, monk
     # watch the sending itself: platform also calls subprocess.run on some Windows Pythons
     calls = []
     monkeypatch.setattr(report, 'send', lambda *a: calls.append(a))
-    code, res = cli('report', '--what', 'audit.py flags a valid link as broken', '--file', 'audit.py',
-                    '--command', 'python scripts/audit.py 3', '--error', 'Traceback\nKeyError: x',
-                    '--expected', 'no warning')
+    code, res = cli(
+        'report',
+        '--what',
+        'audit.py flags a valid link as broken',
+        '--file',
+        'audit.py',
+        '--command',
+        'python scripts/audit.py 3',
+        '--error',
+        'Traceback\nKeyError: x',
+        '--expected',
+        'no warning',
+    )
     assert code == 0 and res['ok'] and res['sent'] is False and calls == []
     assert res['title'] == '[Error] audit.py: audit.py flags a valid link as broken'
     f = fields(res['url'])
@@ -91,6 +114,7 @@ def test_send_opens_the_issue_with_gh(cli, monkeypatch):
     def run(cmd, **kw):
         seen.append((cmd, kw.get('input')))
         return Done(stdout='https://github.com/Joshpcbrrj/syllabook/issues/99\n')
+
     monkeypatch.setattr(report.shutil, 'which', lambda name: 'gh')
     monkeypatch.setattr(report.subprocess, 'run', run)
     code, res = cli('report', '--what', 'fails', '--file', 'build.py', '--send')
@@ -104,6 +128,7 @@ def test_send_reports_a_gh_failure(cli, monkeypatch):
     class Done:
         def __init__(self, code, stderr=''):
             self.returncode, self.stdout, self.stderr = code, '', stderr
+
     answers = iter([Done(0), Done(1, 'HTTP 403: Resource not accessible')])
     monkeypatch.setattr(report.shutil, 'which', lambda name: 'gh')
     monkeypatch.setattr(report.subprocess, 'run', lambda *a, **k: next(answers))

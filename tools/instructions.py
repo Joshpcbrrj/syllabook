@@ -10,13 +10,14 @@ Usage:
 
 Exit code 1 when `--check` or `--staged` finds a difference, 2 on a wrong call.
 """
+
 import os
 import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCE = 'CLAUDE.md'  # read by Claude Code
-COPY = 'AGENTS.md'    # read by Codex (developers.openai.com/codex/concepts/customization)
+COPY = 'AGENTS.md'  # read by Codex (developers.openai.com/codex/concepts/customization)
 FIX = f'run python tools/instructions.py --sync and commit {SOURCE} and {COPY} together'
 
 
@@ -41,9 +42,11 @@ def check(root=ROOT):
 
 def staged(root=ROOT):
     """Compares the versions in the index, so a commit that adds only one of the two fails."""
+
     def indexed(name):
         done = subprocess.run(['git', 'show', f':{name}'], cwd=root, capture_output=True)
         return done.stdout if done.returncode == 0 else None
+
     source, copy = indexed(SOURCE), indexed(COPY)
     if copy is None:
         return [f'{COPY} is not staged: {FIX}']

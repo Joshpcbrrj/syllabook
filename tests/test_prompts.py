@@ -1,4 +1,5 @@
 """The prompt queue (decision 12): the "Ordem" list in prompts/README.md and the prompt files agree."""
+
 import glob
 import os
 import re
@@ -15,13 +16,16 @@ def queue(readme):
     """(checked, path) for each item of the "Ordem" section, paths relative to the README's folder."""
     text = read(readme)
     order = text.split('\n## Ordem\n', 1)[1]
-    return [(mark == 'x', os.path.normpath(os.path.join(os.path.dirname(readme), target)))
-            for mark, target in ITEM.findall(order)]
+    return [
+        (mark == 'x', os.path.normpath(os.path.join(os.path.dirname(readme), target)))
+        for mark, target in ITEM.findall(order)
+    ]
 
 
 def prompt_files(folder):
-    return sorted(p for p in glob.glob(os.path.join(folder, '*.md'))
-                  if not os.path.basename(p).startswith(('_', 'README')))
+    return sorted(
+        p for p in glob.glob(os.path.join(folder, '*.md')) if not os.path.basename(p).startswith(('_', 'README'))
+    )
 
 
 def test_every_prompt_in_the_queue_exists_and_every_prompt_file_is_in_the_queue():
@@ -57,9 +61,12 @@ def test_the_done_mark_matches_the_folder_and_the_list():
 
 def test_every_prompt_follows_the_template():
     sections = ('Escopo:', 'Contexto:', 'Tarefa:', '## Validação', '## Git')
-    missing = [f'{os.path.relpath(p, ROOT)}: {s}'
-               for p in prompt_files(PROMPTS) + prompt_files(DONE) + prompt_files(PLANNING)
-               for s in sections if s not in read(p)]
+    missing = [
+        f'{os.path.relpath(p, ROOT)}: {s}'
+        for p in prompt_files(PROMPTS) + prompt_files(DONE) + prompt_files(PLANNING)
+        for s in sections
+        if s not in read(p)
+    ]
     assert missing == []
 
 

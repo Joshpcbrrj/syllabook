@@ -16,7 +16,8 @@
 
 - [ ] `pytest --cov -rs` passes, with coverage at the minimum in `pyproject.toml` or more, and no test skipped for a missing tool of `requirements-dev.txt`
 - [ ] `audit.py`, `book.py`, `facts.py` and `common.py` still at 100% (`coverage report --include=...`, as in CI)
-- [ ] `ruff check .` and `actionlint` pass; `python tools/translation.py check` and `python tools/instructions.py --check` report nothing
+- [ ] `python tools/patch_coverage.py` passes: every new or changed line runs in a test
+- [ ] `ruff check .`, `ruff format --check .` and `actionlint` pass; `python tools/translation.py check` and `python tools/instructions.py --check` report nothing
 - [ ] A new rule in a script came with its test case (a line in `ERRORS` or `WARNINGS`), written first and seen failing
 - [ ] A change to the skill's instructions (`SKILL.md`, `modes/`, `references/`) ran the eval of that part, with a cost cap, recorded in `evals/RESULTADOS.md`; or I said above why not
 - [ ] A changed English page has its `.pt-BR.md` updated and stamped

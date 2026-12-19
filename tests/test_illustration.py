@@ -1,9 +1,10 @@
 """illustration.py: the checks for SVG illustrations drawn by hand (analogies, imagined scenes)."""
+
 import pytest
 from conftest import edit
 
 CHAPTER = 'chapters/01-listas.md'
-GOOD = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" role="img">
+GOOD = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" role="img">
   <title>A lista é uma fileira de gavetas numeradas a partir de 0</title>
   <rect width="960" height="420" fill="#FAF9F6"/>
   <rect x="120" y="140" width="200" height="160" rx="12" fill="#EAF1FF" stroke="#1F4E9C" stroke-width="3"/>
@@ -13,7 +14,7 @@ GOOD = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" role="im
   <text x="220" y="330" font-size="20" fill="#2B2B33" text-anchor="middle">gaveta 0</text>
   <text x="480" y="330" font-size="20" fill="#2B2B33" text-anchor="middle">gaveta 1</text>
 </svg>
-'''
+"""
 
 
 def write(book, name, text):
@@ -35,17 +36,25 @@ def test_a_simple_illustration_passes(cli, book):
 ERRORS = [
     ('not xml', lambda s: s.replace('</svg>', ''), 'not valid SVG'),
     ('no viewBox', lambda s: s.replace(' viewBox="0 0 960 420"', ''), 'viewBox'),
-    ('no title', lambda s: s.replace('<title>A lista é uma fileira de gavetas numeradas a partir de 0</title>', ''),
-     '<title>'),
-    ('embedded image', lambda s: s.replace('</svg>', '<image href="foto.jpg" width="10" height="10"/></svg>'),
-     '<image>'),
+    (
+        'no title',
+        lambda s: s.replace('<title>A lista é uma fileira de gavetas numeradas a partir de 0</title>', ''),
+        '<title>',
+    ),
+    (
+        'embedded image',
+        lambda s: s.replace('</svg>', '<image href="foto.jpg" width="10" height="10"/></svg>'),
+        '<image>',
+    ),
     ('script', lambda s: s.replace('</svg>', '<script>alert(1)</script></svg>'), '<script>'),
-    ('foreign object', lambda s: s.replace('</svg>', '<foreignObject width="9" height="9"/></svg>'),
-     '<foreignObject>'),
+    ('foreign object', lambda s: s.replace('</svg>', '<foreignObject width="9" height="9"/></svg>'), '<foreignObject>'),
     ('event handler', lambda s: s.replace('<circle ', '<circle onclick="x()" '), 'onclick'),
     ('external link', lambda s: s.replace('</svg>', '<use href="https://x.org/a.svg#b"/></svg>'), 'external'),
-    ('external style', lambda s: s.replace('</svg>', '<style>@import url(https://x.org/a.css);</style></svg>'),
-     'external'),
+    (
+        'external style',
+        lambda s: s.replace('</svg>', '<style>@import url(https://x.org/a.css);</style></svg>'),
+        'external',
+    ),
     ('too wide', lambda s: s.replace('0 0 960 420', '0 0 1400 420'), 'wider than 960'),
 ]
 
@@ -59,6 +68,7 @@ def test_each_error(cli, book, case, change, message):
 
 def test_the_small_reading_profile_is_narrower(cli, book):
     from conftest import load, save
+
     data = load(book / 'book.yaml')
     data['choices']['reading'] = 'small'
     save(book / 'book.yaml', data)
@@ -69,8 +79,7 @@ def test_the_small_reading_profile_is_narrower(cli, book):
 
 WARNINGS = [
     ('color outside the palette', lambda s: s.replace('#EAF1FF', '#FF00AA', 1), 'outside the book palette'),
-    ('too many shapes', lambda s: s.replace('</svg>', '<circle cx="1" cy="1" r="1"/>' * 60 + '</svg>'),
-     'shapes'),
+    ('too many shapes', lambda s: s.replace('</svg>', '<circle cx="1" cy="1" r="1"/>' * 60 + '</svg>'), 'shapes'),
     ('too many labels', lambda s: s.replace('</svg>', '<text x="1" y="1">a</text>' * 6 + '</svg>'), 'labels'),
     ('long label', lambda s: s.replace('gaveta 0', 'esta é a primeira gaveta da fileira'), 'words'),
 ]

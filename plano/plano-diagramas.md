@@ -79,8 +79,9 @@ def test_load_yaml_reports_the_line_of_a_syntax_error(tmp_path, capsys):
 
 ```python
 def test_build_keeps_the_inner_markup_and_reports_missing(tmp_path):
-    (tmp_path / 'folder.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" '
-                                         'class="lucide"><path d="M1 1h2"/></svg>')
+    (tmp_path / 'folder.svg').write_text(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="lucide"><path d="M1 1h2"/></svg>'
+    )
     icons, missing = build_icons.build(str(tmp_path), ['folder', 'nope'])
     assert icons == {'folder': '<path d="M1 1h2"/>'} and missing == ['nope']
 ```
@@ -90,19 +91,24 @@ def test_every_icon_is_valid_svg_markup():
     for n in icons.names():
         ET.fromstring(f'<svg xmlns="http://www.w3.org/2000/svg">{icons.draw(n, 0, 0, 24, "#000")}</svg>')
 
+
 def test_suggestions_for_a_typo():
     assert 'folder' in icons.suggest('foldr')
+
 
 def test_draw_scales_to_the_size_and_colors_the_stroke():
     g = icons.draw('folder', 10, 20, 48, '#123456')
     assert 'translate(10,20) scale(2' in g and 'stroke="#123456"' in g
 
+
 def test_unknown_icon_raises_key_error():
     with pytest.raises(KeyError):
         icons.draw('nope', 0, 0, 24, '#000')
 
+
 def test_the_library_has_the_planned_size():
     assert 70 <= len(icons.names()) <= 110
+
 
 def test_command_lists_icons(cli):  # diagram.py --icons
     result = cli('diagram', '--icons')
@@ -138,27 +144,35 @@ def test_command_lists_icons(cli):  # diagram.py --icons
 ```python
 def contrast(a, b): ...  # luminância relativa WCAG; helper no teste
 
+
 @pytest.mark.parametrize('color', sorted(diagram.PALETTE))
 def test_strong_text_is_readable_on_fill_and_tint(color):
     fill, _, strong, tint = diagram.PALETTE[color]
     assert contrast(strong, fill) >= 4.5 and contrast(strong, tint) >= 4.5
 
+
 def test_subtitle_and_gradient_underline():
     text, *_ = diagram.render(spec('bars', subtitle='Seção 4 · classes'))
     assert 'Seção 4 · classes' in text and 'url(#underline)' in text
 
+
 def test_box_with_note_and_icon_draws_both():
-    s = spec('layers'); s['layers'][0].update(icon='layers', note='COPY . .')
+    s = spec('layers')
+    s['layers'][0].update(icon='layers', note='COPY . .')
     text, _, problems, _ = diagram.render(s)
     assert 'COPY . .' in text and 'scale(' in text and not problems
 
+
 def test_icon_takes_width_from_the_text_in_the_small_profile():
-    s = spec('layers'); s['layers'][0] = {'text': 'x' * 30, 'icon': 'layers'}
+    s = spec('layers')
+    s['layers'][0] = {'text': 'x' * 30, 'icon': 'layers'}
     assert not diagram.render(dict(s, layers=[{'text': 'x' * 30}]), 'small')[2]
     assert any('does not fit' in p for p in diagram.render(s, 'small')[2])
 
+
 def test_unknown_icon_is_a_problem_with_suggestions():
-    s = spec('layers'); s['layers'][0]['icon'] = 'foldr'
+    s = spec('layers')
+    s['layers'][0]['icon'] = 'foldr'
     assert any('unknown icon "foldr"' in p and 'folder' in p for p in diagram.render(s)[2])
 ```
 (Ajustar o tamanho do texto `x * 30` até o primeiro caso caber e o segundo não, no perfil `small`; o objetivo do teste é exatamente essa fronteira.)
@@ -186,26 +200,32 @@ def test_unknown_icon_is_a_problem_with_suggestions():
 - [ ] **Step 1: testes que falham**
 
 ```python
-@pytest.mark.parametrize('kind, change, expect', [
-    ('flow', lambda s: s['steps'][0].update(icon='play', note='lê as notas'), 'lê as notas'),
-    ('flow', lambda s: s['steps'][1].update(side_note='nada a fazer', side_color='teal'), 'nada a fazer'),
-    ('tree', lambda s: s['root'].update(icon='file-code'), 'scale('),
-    ('timeline', lambda s: s['events'][0].update(icon='bug'), 'scale('),
-    ('sequence', lambda s: s.update(participants=[{'name': 'api', 'icon': 'server'}, 'db']), 'scale('),
-])
+@pytest.mark.parametrize(
+    'kind, change, expect',
+    [
+        ('flow', lambda s: s['steps'][0].update(icon='play', note='lê as notas'), 'lê as notas'),
+        ('flow', lambda s: s['steps'][1].update(side_note='nada a fazer', side_color='teal'), 'nada a fazer'),
+        ('tree', lambda s: s['root'].update(icon='file-code'), 'scale('),
+        ('timeline', lambda s: s['events'][0].update(icon='bug'), 'scale('),
+        ('sequence', lambda s: s.update(participants=[{'name': 'api', 'icon': 'server'}, 'db']), 'scale('),
+    ],
+)
 def test_new_optional_fields(kind, change, expect):
-    s = spec(kind); change(s)
+    s = spec(kind)
+    change(s)
     text, _, problems, _ = diagram.render(s)
     assert expect in text and not problems
+
 
 def test_compare_wrong_right_uses_drawn_icons_not_emoji():
     text, *_ = diagram.render(spec('compare'))
     assert '✅' not in text and '❌' not in text and 'scale(' in text
 
+
 def test_no_emoji_left_in_any_type():
     for kind in SPECS:
         text, *_ = diagram.render(spec(kind))
-        assert not re.search('[✀-➿\U0001F300-\U0001FAFF]', text), kind
+        assert not re.search('[✀-➿\U0001f300-\U0001faff]', text), kind
 ```
 E atualizar `TEXTS['compare']` de `'✅ Certo'` para `'Certo'`.
 
@@ -232,30 +252,44 @@ E atualizar `TEXTS['compare']` de `'✅ Certo'` para `'Certo'`.
 
 ```python
 def test_scene_type_draws_steps_ops_and_label():
-    s = {'type': 'scene', 'title': 'Prompt', 'steps': [['user'], ['list'], ['sparkles']],
-         'ops': ['+', '='], 'label': 'Melhor saída'}
+    s = {
+        'type': 'scene',
+        'title': 'Prompt',
+        'steps': [['user'], ['list'], ['sparkles']],
+        'ops': ['+', '='],
+        'label': 'Melhor saída',
+    }
     text, _, problems, _ = diagram.render(s)
     assert 'Melhor saída' in text and '+' in text and not problems
 
-@pytest.mark.parametrize('scene, problem', [
-    ({'steps': [['file']] * 5}, 'at most 4 steps'),
-    ({'steps': [[]]}, '1 to 3 icons'),
-    ({'steps': [['file'] * 4]}, '1 to 3 icons'),
-    ({'steps': [['file'], ['file']], 'ops': ['*']}, 'must be one of'),
-])
+
+@pytest.mark.parametrize(
+    'scene, problem',
+    [
+        ({'steps': [['file']] * 5}, 'at most 4 steps'),
+        ({'steps': [[]]}, '1 to 3 icons'),
+        ({'steps': [['file'] * 4]}, '1 to 3 icons'),
+        ({'steps': [['file'], ['file']], 'ops': ['*']}, 'must be one of'),
+    ],
+)
 def test_scene_limits(scene, problem):
     assert any(problem in p for p in diagram.render({'type': 'scene', 'title': 'x', **scene})[2])
 
+
 def test_card_with_icon_name_items_with_icons_and_a_scene():
     s = spec('cards')
-    s['cards'][0].update(icon='folder', items=[{'text': 'juntos', 'icon': 'files'}, 'instruções'],
-                         scene={'steps': [['folder'], ['file', 'file']], 'label': 'Memória'})
+    s['cards'][0].update(
+        icon='folder',
+        items=[{'text': 'juntos', 'icon': 'files'}, 'instruções'],
+        scene={'steps': [['folder'], ['file', 'file']], 'label': 'Memória'},
+    )
     for profile in ('large', 'small'):
         text, _, problems, _ = diagram.render(s, profile)
         assert 'Memória' in text and 'instruções' in text and not problems
 
+
 def test_card_ascii_icon_still_works():
-    text, _, problems, _ = diagram.render(spec('cards'))   # icons '[]' and 'for'
+    text, _, problems, _ = diagram.render(spec('cards'))  # icons '[]' and 'for'
     assert 'for' in text and not problems
 ```
 Tirar o `xfail` de `cards` do teste "no emoji" (Task 4). Acrescentar `'scene'` ao `SPECS`/`TEXTS` para entrar no teste dos dois perfis.

@@ -11,6 +11,7 @@ repeats 3 times or more are its subject, such as Linux or Git, and are not liste
 Code blocks are skipped (code is verified by running it). Check each
 sentence against the sources (references/SOURCES.md §5).
 """
+
 import argparse
 import glob
 import os
@@ -24,8 +25,11 @@ from common import chapter_numbers, chapter_path, fail, find_book, load_yaml, ou
 PATTERNS = {
     'date': re.compile(r'\b(1[0-9]{3}|20[0-9]{2})\b|\b\d{1,2}/\d{1,2}/\d{2,4}\b'),
     # (?!\w) instead of \b: "%" is not a word character, so \b would never match after it
-    'number': re.compile(r'\b\d+([.,]\d+)?\s?'
-                         r'(%|por cento|percent|km|kg|mb|gb|tb|mhz|ghz|hz|v|w|ms|s|min|h|bpm|x)(?!\w)', re.I),
+    'number': re.compile(
+        r'\b\d+([.,]\d+)?\s?'
+        r'(%|por cento|percent|km|kg|mb|gb|tb|mhz|ghz|hz|v|w|ms|s|min|h|bpm|x)(?!\w)',
+        re.I,
+    ),
     'quote': re.compile(r'[“"«][^”"»]{12,}[”"»]'),
     # a capitalized word that does not start the sentence: likely a person, place or product
     'name': re.compile(r'(?<=[a-zà-ÿ,;:)] )[A-ZÀ-Ý][\w-]+'),
@@ -108,21 +112,31 @@ def fixed_parts(book_dir):
 def main():
     p = argparse.ArgumentParser(description='List the sentences with facts to check.')
     p.add_argument('n', type=int, nargs='?')
-    p.add_argument('--fixed', action='store_true',
-                   help='list each item of chapter 0, the mock exam and the glossary with its chapter')
+    p.add_argument(
+        '--fixed',
+        action='store_true',
+        help='list each item of chapter 0, the mock exam and the glossary with its chapter',
+    )
     p.add_argument('--book')
     args = p.parse_args()
     book_dir, _ = find_book(args.book)
     if args.fixed:
         parts = []
         for path in fixed_parts(book_dir):
-            listed = [{'line': line, 'chapter': ch, 'text': t[:300]}
-                      for line, t, ch in items(open(path, encoding='utf-8').read())]
+            listed = [
+                {'line': line, 'chapter': ch, 'text': t[:300]}
+                for line, t, ch in items(open(path, encoding='utf-8').read())
+            ]
             parts.append({'file': os.path.relpath(path, book_dir).replace(os.sep, '/'), 'items': listed})
-        out({'to_check': sum(len(p['items']) for p in parts), 'parts': parts,
-             'note': 'Open the chapter each item points to and find where it says the same thing, with the same '
-                     'date and the same doubt; an item with no chapter is checked against the chapter it comes '
-                     'from. Fix the item, never the chapter (BOOK.md: the fixed parts teach nothing new).'})
+        out(
+            {
+                'to_check': sum(len(p['items']) for p in parts),
+                'parts': parts,
+                'note': 'Open the chapter each item points to and find where it says the same thing, with the same '
+                'date and the same doubt; an item with no chapter is checked against the chapter it comes '
+                'from. Fix the item, never the chapter (BOOK.md: the fixed parts teach nothing new).',
+            }
+        )
     if args.n is None:
         fail('give a chapter number, or --fixed for chapter 0, the mock exam and the glossary')
     path = chapter_path(book_dir, args.n)

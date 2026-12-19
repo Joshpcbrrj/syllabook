@@ -12,6 +12,7 @@ Usage:
 
 Exit code 1 when `check` finds a problem.
 """
+
 import hashlib
 import os
 import re
@@ -20,13 +21,23 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MARK = re.compile(r'^<!-- translation-of: (\S+) sha256:([0-9a-f]{12}) -->\n')
 # English pages that have no Portuguese version on purpose
-EXEMPT_FILES = {'CHANGELOG.md', '.github/PULL_REQUEST_TEMPLATE.md',
-                'CLAUDE.md',  # rules for the people and agents developing the kit, in Portuguese (decision 12)
-                'AGENTS.md',  # the same rules for Codex, a copy of CLAUDE.md (tools/instructions.py)
-                'skills/syllabook/assets/library/SKELETON.md'}  # a note for Claude, not a page
+EXEMPT_FILES = {
+    'CHANGELOG.md',
+    '.github/PULL_REQUEST_TEMPLATE.md',
+    'CLAUDE.md',  # rules for the people and agents developing the kit, in Portuguese (decision 12)
+    'AGENTS.md',  # the same rules for Codex, a copy of CLAUDE.md (tools/instructions.py)
+    'skills/syllabook/assets/library/SKELETON.md',  # a note for Claude, not a page
+}
 # folders whose pages are internal or English-only (the skill is written for Claude)
-EXEMPT_DIRS = ('plano/', 'prompts/', 'skills/syllabook/modes/', 'skills/syllabook/references/', '.github/', 'tests/',
-               'evals/')
+EXEMPT_DIRS = (
+    'plano/',
+    'prompts/',
+    'skills/syllabook/modes/',
+    'skills/syllabook/references/',
+    '.github/',
+    'tests/',
+    'evals/',
+)
 # inside the skill, only the library skeleton is user-facing
 SKILL_USER_FACING = 'skills/syllabook/assets/library/'
 
@@ -84,7 +95,7 @@ def stamp(paths):
     for pt in paths:
         if not pt.endswith('.pt-BR.md'):
             sys.exit(f'not a Portuguese page: {pt}')
-        en = pt[:-len('.pt-BR.md')] + '.md'
+        en = pt[: -len('.pt-BR.md')] + '.md'
         if not os.path.exists(en):
             sys.exit(f'English page not found: {en}')
         text = MARK.sub('', open(pt, encoding='utf-8').read(), count=1)

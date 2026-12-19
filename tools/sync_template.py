@@ -10,6 +10,7 @@ Run at each release, then commit and push the clone:
 
 Files that are no longer in the skeleton are removed; .git is left alone. Prints the changed files.
 """
+
 import argparse
 import filecmp
 import os

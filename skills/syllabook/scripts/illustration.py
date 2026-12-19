@@ -10,6 +10,7 @@ reading profile (large 960, small 480). Warnings (simplify): colors outside the 
 ~60 shapes, more than 5 labels, labels over 5 words. audit.py runs the same checks on every SVG in a
 chapter that has no spec in img/_source/.
 """
+
 import argparse
 import os
 import re

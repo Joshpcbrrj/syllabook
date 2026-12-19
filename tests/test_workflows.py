@@ -6,6 +6,7 @@ they would do, so nothing is published; `actions/*` steps (Pages upload and depl
 are skipped. What this cannot cover, the real release and Pages deploy, runs in the
 public library biblioteca-syllabook.
 """
+
 import os
 import re
 import shutil
@@ -18,11 +19,12 @@ import pytest
 import yaml
 from conftest import SKILL
 
-pytestmark = pytest.mark.skipif(os.name == 'nt' or not shutil.which('bash'),
-                                reason='the workflow steps are bash scripts run by Linux runners')
+pytestmark = pytest.mark.skipif(
+    os.name == 'nt' or not shutil.which('bash'), reason='the workflow steps are bash scripts run by Linux runners'
+)
 
 WORKFLOWS = os.path.join(SKILL, 'assets', 'library', '.github', 'workflows')
-FAKE_GH = '''#!/usr/bin/env bash
+FAKE_GH = """#!/usr/bin/env bash
 echo "gh $*" >> "$FAKE_LOG"
 case "$1 $2" in
   "release view") exit 1 ;;
@@ -30,7 +32,7 @@ case "$1 $2" in
     while [ $# -gt 0 ]; do [ "$1" = "--dir" ] && dir="$2"; shift; done
     cp "$FAKE_SKILL_ZIP" "$dir/syllabook.zip" ;;
 esac
-'''
+"""
 
 
 def executable(path, text):
@@ -53,8 +55,13 @@ def runner(tmp_path):
 
     def run(workflow, library):
         spec = yaml.safe_load(open(os.path.join(WORKFLOWS, workflow), encoding='utf-8'))
-        env = dict(os.environ, PATH=f'{bin_dir}{os.pathsep}{os.environ["PATH"]}', FAKE_LOG=str(log),
-                   FAKE_SKILL_ZIP=skill_zip, RUNNER_TEMP=str(tmp_path / 'runner'))
+        env = dict(
+            os.environ,
+            PATH=f'{bin_dir}{os.pathsep}{os.environ["PATH"]}',
+            FAKE_LOG=str(log),
+            FAKE_SKILL_ZIP=skill_zip,
+            RUNNER_TEMP=str(tmp_path / 'runner'),
+        )
         os.makedirs(env['RUNNER_TEMP'], exist_ok=True)
         outputs = {}
         for job in spec['jobs'].values():
@@ -64,16 +71,23 @@ def runner(tmp_path):
                 files = {k: tmp_path / f'{k.lower()}' for k in ('GITHUB_OUTPUT', 'GITHUB_ENV')}
                 for f in files.values():
                     f.write_text('')
-                step_env = {k: str(v).replace('${{ github.token }}', 'fake-token')
-                            for k, v in (step.get('env') or {}).items()}
-                result = subprocess.run(['bash', '--noprofile', '--norc', '-eo', 'pipefail', '-c', step['run']],
-                                        cwd=library, env={**env, **step_env, **{k: str(v) for k, v in files.items()}},
-                                        capture_output=True, text=True)
+                step_env = {
+                    k: str(v).replace('${{ github.token }}', 'fake-token') for k, v in (step.get('env') or {}).items()
+                }
+                result = subprocess.run(
+                    ['bash', '--noprofile', '--norc', '-eo', 'pipefail', '-c', step['run']],
+                    cwd=library,
+                    env={**env, **step_env, **{k: str(v) for k, v in files.items()}},
+                    capture_output=True,
+                    text=True,
+                )
                 assert result.returncode == 0, f'step "{step.get("name")}" failed:\n{result.stdout}\n{result.stderr}'
-                outputs[step.get('id')] = dict(line.split('=', 1) for line in
-                                               files['GITHUB_OUTPUT'].read_text().splitlines() if '=' in line)
+                outputs[step.get('id')] = dict(
+                    line.split('=', 1) for line in files['GITHUB_OUTPUT'].read_text().splitlines() if '=' in line
+                )
                 env.update(line.split('=', 1) for line in files['GITHUB_ENV'].read_text().splitlines() if '=' in line)
         return log.read_text().splitlines()
+
     return run
 
 

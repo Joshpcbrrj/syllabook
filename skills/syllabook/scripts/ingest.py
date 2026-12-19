@@ -17,6 +17,7 @@ elsewhere; docling forces it; basic never uses it. Writes DIR/NN-<slug>.md, one 
 (split at headings up to --level), and DIR/outline.json, and prints the outline: read it
 first and open only the sections a step needs.
 """
+
 import argparse
 import glob
 import json
@@ -43,8 +44,10 @@ BIG_SECTION = 5000  # words: more than this is better read in parts
 
 # ---------- HTML ----------
 
+
 class Markdown(HTMLParser):
     """A small HTML to Markdown converter: headings, paragraphs, lists, code, emphasis and links."""
+
     BLOCKS = {'p', 'div', 'section', 'article', 'br', 'tr', 'blockquote'}
     SKIP = {'script', 'style', 'head', 'nav', 'footer', 'noscript'}
 
@@ -150,8 +153,9 @@ def folder_to_md(path):
 
 
 def pandoc_to_md(path):
-    r = subprocess.run([pandoc_path(), path, '-t', 'gfm', '--wrap=none'], capture_output=True, text=True,
-                       encoding='utf-8')
+    r = subprocess.run(
+        [pandoc_path(), path, '-t', 'gfm', '--wrap=none'], capture_output=True, text=True, encoding='utf-8'
+    )
     if r.returncode != 0:
         fail(f'pandoc could not read {os.path.basename(path)}: {r.stderr.strip()[-300:]}')
     return r.stdout
@@ -166,8 +170,13 @@ def docling_command():
 def docling_to_md(path):
     command = docling_command()
     with tempfile.TemporaryDirectory() as tmp:
-        r = subprocess.run(command + [path, '--to', 'md', '--output', tmp], capture_output=True, text=True,
-                           encoding='utf-8', errors='replace')
+        r = subprocess.run(
+            command + [path, '--to', 'md', '--output', tmp],
+            capture_output=True,
+            text=True,
+            encoding='utf-8',
+            errors='replace',
+        )
         produced = glob.glob(os.path.join(tmp, '**', '*.md'), recursive=True)
         if r.returncode != 0 or not produced:
             fail(f'Docling could not convert {os.path.basename(path)}: {(r.stderr or r.stdout).strip()[-300:]}')
@@ -183,8 +192,9 @@ def pdf_basic(path, warnings):
     pages = [page.extract_text() or '' for page in PdfReader(path).pages]
     words = sum(len(p.split()) for p in pages)
     if words < 20 * len(pages):
-        warnings.append('very little text: the PDF may be scanned images; Docling (with OCR) reads it better: '
-                        + DOCLING_GUIDE)
+        warnings.append(
+            'very little text: the PDF may be scanned images; Docling (with OCR) reads it better: ' + DOCLING_GUIDE
+        )
     warnings.append('plain-text extraction: tables and headings are lost; Docling keeps them: ' + DOCLING_GUIDE)
     return '\n\n'.join(f'## p. {i}\n\n{text.strip()}' for i, text in enumerate(pages, 1))
 
@@ -267,16 +277,20 @@ def numbered_chapters(markdown, warnings):
     for i in reversed(found):
         number = ROMAN.match(lines[i]).group(1)
         # the title is the next line with text; a page number (digits only) may sit in between
-        j = next((k for k in range(i + 1, min(i + 6, len(lines)))
-                  if lines[k].strip() and not lines[k].strip().isdigit()), None)
+        j = next(
+            (k for k in range(i + 1, min(i + 6, len(lines))) if lines[k].strip() and not lines[k].strip().isdigit()),
+            None,
+        )
         title = lines[j].strip() if j is not None else ''
         # a short line with no final period is the chapter title; a sentence is already the text
         if title and len(title) <= 80 and not title.endswith(('.', ':', ';', ',')) and not ROMAN.match(title):
             lines[i], lines[j] = f'# {number}. {title}', ''
         else:
             lines[i] = f'# {number}'
-    warnings.append(f'no headings: {len(found)} chapters found by their chapter numbers (I, II, III...); check '
-                    'the outline against the book\'s table of contents')
+    warnings.append(
+        f'no headings: {len(found)} chapters found by their chapter numbers (I, II, III...); check '
+        "the outline against the book's table of contents"
+    )
     return '\n'.join(lines)
 
 
@@ -326,8 +340,13 @@ def main():
         outline.append({'id': f's{i:02d}', 'title': s['title'], 'level': s['level'], 'words': words, 'file': name})
         if words > BIG_SECTION:
             warnings.append(f'{name} has {words} words: read it in parts')
-    result = {'source': args.source, 'engine': engine, 'sections': outline,
-              'total_words': sum(s['words'] for s in outline), 'warnings': warnings}
+    result = {
+        'source': args.source,
+        'engine': engine,
+        'sections': outline,
+        'total_words': sum(s['words'] for s in outline),
+        'warnings': warnings,
+    }
     with open(os.path.join(args.out, 'outline.json'), 'w', encoding='utf-8') as f:
         json.dump(result, f, ensure_ascii=False, indent=1)
     out(result)

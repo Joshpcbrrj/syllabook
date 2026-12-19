@@ -1,4 +1,5 @@
 """tools/sync_template.py: the library template repository mirrors the skill's library skeleton."""
+
 import os
 
 import pytest

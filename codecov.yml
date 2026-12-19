@@ -1,0 +1,20 @@
+# Coverage on every pull request (prompt Q1). The kit's minimum is fail_under in pyproject.toml;
+# what blocks a pull request is tools/patch_coverage.py, in the "Coverage of the new lines" job.
+coverage:
+  precision: 2
+  round: down
+  status:
+    # the total may not drop more than half a point from the pull request's base
+    project:
+      default:
+        target: auto
+        threshold: 0.5%
+    # every new or changed line of the kit's code runs in a test
+    patch:
+      default:
+        target: 100%
+
+comment:
+  layout: 'condensed_header, diff, files'
+  behavior: default
+  require_changes: false

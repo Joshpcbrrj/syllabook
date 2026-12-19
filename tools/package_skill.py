@@ -7,6 +7,7 @@ Usage:
 Creates <folder>/syllabook.zip with the `syllabook/` folder at its root,
 which is the layout Claude expects for an uploaded skill.
 """
+
 import os
 import sys
 import zipfile

@@ -9,10 +9,12 @@ markers = ["slow: builds a real EPUB or website (needs pandoc or zensical)"]
 [tool.coverage.run]
 source = ["skills/syllabook/scripts", "tools", "install"]
 branch = true
+# paths relative to the repository: the CI combines the data of Windows and Linux
+relative_files = true
 
 [tool.coverage.report]
 # the CI fails below this; raise it as coverage grows, never lower it
-fail_under = 97
+fail_under = 97.8
 show_missing = true
 skip_covered = true
 # runs only from the command line; the tests call main() in-process
@@ -21,6 +23,10 @@ exclude_also = ["if __name__ == .__main__.:"]
 [tool.ruff]
 line-length = 120
 extend-exclude = ["tests/fixtures"]
+
+[tool.ruff.format]
+# the code already used single quotes: the smallest reformatting
+quote-style = "single"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "B"]

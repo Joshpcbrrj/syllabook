@@ -1,4 +1,5 @@
 """images.py: free-license photos from Wikimedia Commons and screenshots of the book's application."""
+
 import base64
 import sys
 import types
@@ -7,23 +8,52 @@ import images
 import pytest
 
 ENIAC = {
-    'title': 'File:Eniac.jpg', 'imageinfo': [{
-        'thumburl': 'https://upload.wikimedia.org/eniac-1280.jpg', 'mime': 'image/jpeg', 'width': 1280,
-        'height': 960, 'descriptionurl': 'https://commons.wikimedia.org/wiki/File:Eniac.jpg',
-        'extmetadata': {'LicenseShortName': {'value': 'Public domain'},
-                        'Artist': {'value': '<a href="x">U.S. Army</a> Photo'},
-                        'LicenseUrl': {'value': ''}}}]}
+    'title': 'File:Eniac.jpg',
+    'imageinfo': [
+        {
+            'thumburl': 'https://upload.wikimedia.org/eniac-1280.jpg',
+            'mime': 'image/jpeg',
+            'width': 1280,
+            'height': 960,
+            'descriptionurl': 'https://commons.wikimedia.org/wiki/File:Eniac.jpg',
+            'extmetadata': {
+                'LicenseShortName': {'value': 'Public domain'},
+                'Artist': {'value': '<a href="x">U.S. Army</a> Photo'},
+                'LicenseUrl': {'value': ''},
+            },
+        }
+    ],
+}
 LOGO = {
-    'title': 'File:Some logo.png', 'imageinfo': [{
-        'thumburl': 'https://upload.wikimedia.org/logo.png', 'mime': 'image/png', 'width': 400, 'height': 400,
-        'descriptionurl': 'https://commons.wikimedia.org/wiki/File:Some_logo.png',
-        'extmetadata': {'LicenseShortName': {'value': 'Logo'}, 'NonFree': {'value': 'true'}}}]}
+    'title': 'File:Some logo.png',
+    'imageinfo': [
+        {
+            'thumburl': 'https://upload.wikimedia.org/logo.png',
+            'mime': 'image/png',
+            'width': 400,
+            'height': 400,
+            'descriptionurl': 'https://commons.wikimedia.org/wiki/File:Some_logo.png',
+            'extmetadata': {'LicenseShortName': {'value': 'Logo'}, 'NonFree': {'value': 'true'}},
+        }
+    ],
+}
 HOPPER = {
-    'title': 'File:Grace Hopper.jpg', 'imageinfo': [{
-        'thumburl': 'https://upload.wikimedia.org/hopper-1280.jpg', 'mime': 'image/jpeg', 'width': 1280,
-        'height': 1600, 'descriptionurl': 'https://commons.wikimedia.org/wiki/File:Grace_Hopper.jpg',
-        'extmetadata': {'LicenseShortName': {'value': 'CC BY-SA 4.0'}, 'Artist': {'value': 'Jane Doe'},
-                        'LicenseUrl': {'value': 'https://creativecommons.org/licenses/by-sa/4.0'}}}]}
+    'title': 'File:Grace Hopper.jpg',
+    'imageinfo': [
+        {
+            'thumburl': 'https://upload.wikimedia.org/hopper-1280.jpg',
+            'mime': 'image/jpeg',
+            'width': 1280,
+            'height': 1600,
+            'descriptionurl': 'https://commons.wikimedia.org/wiki/File:Grace_Hopper.jpg',
+            'extmetadata': {
+                'LicenseShortName': {'value': 'CC BY-SA 4.0'},
+                'Artist': {'value': 'Jane Doe'},
+                'LicenseUrl': {'value': 'https://creativecommons.org/licenses/by-sa/4.0'},
+            },
+        }
+    ],
+}
 
 
 @pytest.fixture
@@ -32,31 +62,48 @@ def commons(monkeypatch):
     Openverse answers with nothing unless a test uses the openverse fixture: tests never go online."""
     state = {'pages': [], 'downloads': []}
     monkeypatch.setattr(images, 'openverse_api', lambda path, params=None: {'results': []})
-    monkeypatch.setattr(images, 'api', lambda params: {'query': {'pages': {str(i): p for i, p in
-                                                                             enumerate(state['pages'])}}})
+    monkeypatch.setattr(
+        images, 'api', lambda params: {'query': {'pages': {str(i): p for i, p in enumerate(state['pages'])}}}
+    )
 
     def download(url, path):
         state['downloads'].append(url)
         with open(path, 'wb') as f:
             f.write(b'\xff\xd8 fake jpeg')
+
     monkeypatch.setattr(images, 'download', download)
     return state
 
 
-@pytest.mark.parametrize('license_name, free', [
-    ('Public domain', True), ('PD-US', True), ('CC0', True), ('CC BY 4.0', True), ('CC BY-SA 3.0', True),
-    ('CC BY-NC 4.0', False), ('CC BY-ND 4.0', False), ('Logo', False), ('', False),
-])
+@pytest.mark.parametrize(
+    'license_name, free',
+    [
+        ('Public domain', True),
+        ('PD-US', True),
+        ('CC0', True),
+        ('CC BY 4.0', True),
+        ('CC BY-SA 3.0', True),
+        ('CC BY-NC 4.0', False),
+        ('CC BY-ND 4.0', False),
+        ('Logo', False),
+        ('', False),
+    ],
+)
 def test_only_free_licenses_are_accepted(license_name, free):
     assert images.free_license(license_name) is free
 
 
-@pytest.mark.parametrize('raw, author', [
-    ('The original uploader was <a href="x">Piero Sagnibene</a> at Italian Wikipedia .',
-     'Piero Sagnibene (Italian Wikipedia)'),
-    ('<a href="x">U.S. Army</a> Photo', 'U.S. Army Photo'),
-    ('Jane Doe .', 'Jane Doe'),
-])
+@pytest.mark.parametrize(
+    'raw, author',
+    [
+        (
+            'The original uploader was <a href="x">Piero Sagnibene</a> at Italian Wikipedia .',
+            'Piero Sagnibene (Italian Wikipedia)',
+        ),
+        ('<a href="x">U.S. Army</a> Photo', 'U.S. Army Photo'),
+        ('Jane Doe .', 'Jane Doe'),
+    ],
+)
 def test_the_author_of_a_commons_image_reads_well_in_a_caption(raw, author):
     assert images.author_name(raw) == author
 
@@ -82,11 +129,20 @@ def test_fetch_saves_the_image_and_its_credit(cli, book, commons):
 
 def test_an_svg_comes_as_the_png_commons_renders(cli, book, commons):
     """With a width asked, Commons gives a PNG thumbnail of an SVG: the file gets the extension of what came."""
-    diagram = {'title': 'File:Arpanet 1969.svg', 'imageinfo': [{
-        'url': 'https://upload.wikimedia.org/Arpanet_1969.svg', 'mime': 'image/svg+xml', 'width': 1280,
-        'thumburl': 'https://upload.wikimedia.org/thumb/Arpanet_1969.svg/1280px-Arpanet_1969.svg.png',
-        'height': 900, 'descriptionurl': 'https://commons.wikimedia.org/wiki/File:Arpanet_1969.svg',
-        'extmetadata': {'LicenseShortName': {'value': 'Public domain'}, 'Artist': {'value': 'X'}}}]}
+    diagram = {
+        'title': 'File:Arpanet 1969.svg',
+        'imageinfo': [
+            {
+                'url': 'https://upload.wikimedia.org/Arpanet_1969.svg',
+                'mime': 'image/svg+xml',
+                'width': 1280,
+                'thumburl': 'https://upload.wikimedia.org/thumb/Arpanet_1969.svg/1280px-Arpanet_1969.svg.png',
+                'height': 900,
+                'descriptionurl': 'https://commons.wikimedia.org/wiki/File:Arpanet_1969.svg',
+                'extmetadata': {'LicenseShortName': {'value': 'Public domain'}, 'Artist': {'value': 'X'}},
+            }
+        ],
+    }
     commons['pages'] = [diagram]
     code, r = cli('images', 'fetch', 'File:Arpanet 1969.svg', '--name', 'c10-arpanet', '--book', book)
     assert code == 0 and r['file'] == 'img/c10-arpanet.png' and (book / 'img' / 'c10-arpanet.png').exists()
@@ -154,10 +210,20 @@ def test_screenshot_saves_the_page_and_its_credit(cli, book, monkeypatch):
     assert 'c05-app.png' in (book / 'img' / 'CREDITS.md').read_text(encoding='utf-8')
 
 
-TISUE = {'id': 'abc-123', 'title': 'ENIAC', 'creator': 'Seth Tisue', 'license': 'by-sa', 'license_version': '2.0',
-         'license_url': 'https://creativecommons.org/licenses/by-sa/2.0/', 'source': 'flickr', 'mature': False,
-         'foreign_landing_url': 'https://www.flickr.com/photos/x/5950309497', 'width': 1024, 'height': 746,
-         'url': 'https://live.staticflickr.com/6136/5950309497_b.jpg'}
+TISUE = {
+    'id': 'abc-123',
+    'title': 'ENIAC',
+    'creator': 'Seth Tisue',
+    'license': 'by-sa',
+    'license_version': '2.0',
+    'license_url': 'https://creativecommons.org/licenses/by-sa/2.0/',
+    'source': 'flickr',
+    'mature': False,
+    'foreign_landing_url': 'https://www.flickr.com/photos/x/5950309497',
+    'width': 1024,
+    'height': 746,
+    'url': 'https://live.staticflickr.com/6136/5950309497_b.jpg',
+}
 NC = dict(TISUE, id='nc-1', license='by-nc', title='ENIAC NC')
 
 
@@ -174,14 +240,21 @@ def openverse(monkeypatch):
         if not found:
             raise images.urllib.error.HTTPError(path, 404, 'Not Found', {}, None)
         return found[0]
+
     monkeypatch.setattr(images, 'openverse_api', call)
     return state
 
 
-@pytest.mark.parametrize('code, version, name', [
-    ('cc0', '1.0', 'CC0 1.0'), ('pdm', '1.0', 'Public domain'), ('by', '4.0', 'CC BY 4.0'),
-    ('by-sa', '2.0', 'CC BY-SA 2.0'), ('by-nc', '2.0', 'CC BY-NC 2.0'),
-])
+@pytest.mark.parametrize(
+    'code, version, name',
+    [
+        ('cc0', '1.0', 'CC0 1.0'),
+        ('pdm', '1.0', 'Public domain'),
+        ('by', '4.0', 'CC BY 4.0'),
+        ('by-sa', '2.0', 'CC BY-SA 2.0'),
+        ('by-nc', '2.0', 'CC BY-NC 2.0'),
+    ],
+)
 def test_openverse_license_names(code, version, name):
     assert images.license_name(code, version) == name
 
@@ -210,6 +283,7 @@ def test_search_goes_on_when_a_source_is_down(cli, commons, monkeypatch):
 
     def down(path, params=None):
         raise images.urllib.error.URLError('offline')
+
     monkeypatch.setattr(images, 'openverse_api', down)
     code, r = cli('images', 'search', 'eniac')
     assert code == 0 and [i['fetch'] for i in r['results']] == ['File:Eniac.jpg'] and r['unavailable'] == ['openverse']
@@ -238,8 +312,10 @@ def test_fetch_from_openverse_of_a_missing_image(cli, book, commons, openverse):
 
 # --- editor: screenshots of VS Code (code-server) ---
 
+
 class PaletteRows:
     """The palette's list as Playwright sees it: rows with a label, the ones a click would run."""
+
     def __init__(self, labels, log):
         self.labels, self.log = labels, log
 
@@ -251,7 +327,8 @@ class PaletteRows:
         text = types.SimpleNamespace(inner_text=lambda: label)
         return types.SimpleNamespace(
             locator=lambda sel: types.SimpleNamespace(count=lambda: 1, first=text),
-            click=lambda: log.append(('click', label)))
+            click=lambda: log.append(('click', label)),
+        )
 
 
 def fake_playwright(monkeypatch, log):
@@ -332,6 +409,7 @@ def test_editor_never_pulls_the_image_without_asking(cli, book, lab, monkeypatch
     def run(cmd, **kw):
         runs.append(cmd)
         return types.SimpleNamespace(returncode=1, stdout='', stderr='No such image')
+
     monkeypatch.setattr(images.subprocess, 'run', run)
     code, r = cli('images', 'editor', lab, '--name', 'c03-vscode', '--book', book)
     assert code == 1 and 'ask the user first' in r['error']
@@ -361,10 +439,12 @@ def test_editor_settings_are_clean_and_readable(tmp_path):
 def test_editor_opens_files_shows_the_view_and_saves_the_screenshot(cli, book, lab, monkeypatch):
     log, stopped = [], []
     fake_playwright(monkeypatch, log)
-    monkeypatch.setattr(images, 'start_editor', lambda folder, ud: ('http://127.0.0.1:9/?folder=/x',
-                                                                   lambda: stopped.append(True)))
-    code, r = cli('images', 'editor', lab, '--name', 'c03-vscode', '--open', 'receitas/bolo.md',
-                  '--view', 'scm', '--book', book)
+    monkeypatch.setattr(
+        images, 'start_editor', lambda folder, ud: ('http://127.0.0.1:9/?folder=/x', lambda: stopped.append(True))
+    )
+    code, r = cli(
+        'images', 'editor', lab, '--name', 'c03-vscode', '--open', 'receitas/bolo.md', '--view', 'scm', '--book', book
+    )
     assert code == 0 and (book / 'img' / 'c03-vscode.png').exists() and stopped == [True]
     assert ('type', 'receitas/bolo.md') in log and ('type', 'View: Show Source Control') in log
     assert log.index(('type', 'receitas/bolo.md')) < log.index(('type', 'View: Show Source Control'))
@@ -380,6 +460,7 @@ def test_editor_stops_the_server_even_when_the_capture_fails(cli, book, lab, mon
 
     def boom(*a, **k):
         raise RuntimeError('boom')
+
     monkeypatch.setattr(images, 'drive_editor', boom)
     with pytest.raises(RuntimeError):
         cli('images', 'editor', lab, '--name', 'c03-vscode', '--book', book)
@@ -399,8 +480,8 @@ def test_search_skips_openverse_copies_of_commons_images(cli, commons, openverse
     assert [i['fetch'] for i in r['results']] == ['openverse:wm-1', 'openverse:abc-123']
 
 
-
 # --- the network calls and the code-server process, simulated ---
+
 
 class FakeResponse:
     def __init__(self, body, kind='image/jpeg'):
@@ -417,18 +498,33 @@ class FakeResponse:
         return self.body if size < 0 else self.body[:size]
 
 
-@pytest.mark.parametrize('url, body, kind, message', [
-    ('file:///etc/passwd', b'x', 'image/jpeg', 'not an https address'),
-    ('http://example.org/a.jpg', b'x', 'image/jpeg', 'not an https address'),
-    ('https://example.org/a.jpg', b'<html>', 'text/html', 'not an image'),
-    ('https://example.org/a.svg', b'<svg><script>alert(1)</script></svg>', 'image/svg+xml', 'scripts'),
-    ('https://example.org/a.svg', b'<svg><rect onload="x()"/></svg>', 'image/svg+xml', 'scripts'),
-])
+@pytest.mark.parametrize(
+    'url, body, kind, message',
+    [
+        ('file:///etc/passwd', b'x', 'image/jpeg', 'not an https address'),
+        ('http://example.org/a.jpg', b'x', 'image/jpeg', 'not an https address'),
+        ('https://example.org/a.jpg', b'<html>', 'text/html', 'not an image'),
+        ('https://example.org/a.svg', b'<svg><script>alert(1)</script></svg>', 'image/svg+xml', 'scripts'),
+        ('https://example.org/a.svg', b'<svg><rect onload="x()"/></svg>', 'image/svg+xml', 'scripts'),
+    ],
+)
 def test_download_refuses_what_is_not_a_safe_image(monkeypatch, tmp_path, capsys, url, body, kind, message):
     monkeypatch.setattr(images.urllib.request, 'urlopen', lambda request, timeout: FakeResponse(body, kind))
     with pytest.raises(SystemExit):
         images.download(url, str(tmp_path / 'a.img'))
     assert message in capsys.readouterr().out and not (tmp_path / 'a.img').exists()
+
+
+def test_github_api_asks_for_json_and_says_who_is_asking(monkeypatch):
+    seen = {}
+
+    def urlopen(request, timeout):
+        seen.update(url=request.full_url, agent=request.get_header('User-agent'), timeout=timeout)
+        return FakeResponse(b'{"license": {"spdx_id": "MIT"}}', 'application/json')
+
+    monkeypatch.setattr(images.urllib.request, 'urlopen', urlopen)
+    assert images.github_api('repos/a/b/license') == {'license': {'spdx_id': 'MIT'}}
+    assert seen == {'url': 'https://api.github.com/repos/a/b/license', 'agent': images.AGENT, 'timeout': 30}
 
 
 def test_download_refuses_a_huge_image(monkeypatch, tmp_path, capsys):
@@ -457,6 +553,7 @@ def test_api_calls_send_who_we_are_and_read_json(monkeypatch, tmp_path):
     def urlopen(request, timeout):
         seen.append(request)
         return FakeResponse(b'{"ok": true}')
+
     monkeypatch.setattr(images.urllib.request, 'urlopen', urlopen)
     monkeypatch.setattr(images.json, 'load', lambda response: {'ok': response.read() == b'{"ok": true}'})
     assert images.api({'action': 'query'}) == {'ok': True}
@@ -505,6 +602,7 @@ def test_wait_until_up(monkeypatch):
 
     def down(url, timeout):
         raise images.urllib.error.URLError('refused')
+
     monkeypatch.setattr(images.urllib.request, 'urlopen', down)
     monkeypatch.setattr(images.time, 'sleep', lambda s: None)
     with pytest.raises(SystemExit):
@@ -519,6 +617,7 @@ def test_an_installed_code_server_runs_on_localhost(monkeypatch, lab, tmp_path):
 
         def terminate(self):
             Process.terminated = True
+
     monkeypatch.setattr(images.shutil, 'which', lambda name: '/usr/bin/code-server' if name == 'code-server' else None)
     monkeypatch.setattr(images.subprocess, 'Popen', lambda cmd, **kw: started.append(cmd) or Process())
     monkeypatch.setattr(images, 'wait_until_up', lambda url: None)
@@ -536,6 +635,7 @@ def test_the_docker_image_runs_when_it_is_here(monkeypatch, lab, tmp_path):
     def run(cmd, **kw):
         runs.append(cmd)
         return types.SimpleNamespace(returncode=0, stdout='', stderr='')
+
     monkeypatch.setattr(images.shutil, 'which', lambda name: '/usr/bin/docker' if name == 'docker' else None)
     monkeypatch.setattr(images.subprocess, 'run', run)
     monkeypatch.setattr(images, 'wait_until_up', lambda url: None)
@@ -549,8 +649,13 @@ def test_the_docker_image_runs_when_it_is_here(monkeypatch, lab, tmp_path):
 def test_docker_that_cannot_start_code_server(monkeypatch, lab, tmp_path):
     answers = iter([0, 1])
     monkeypatch.setattr(images.shutil, 'which', lambda name: '/usr/bin/docker' if name == 'docker' else None)
-    monkeypatch.setattr(images.subprocess, 'run', lambda cmd, **kw: types.SimpleNamespace(
-        returncode=next(answers), stdout='', stderr='port is already allocated'))
+    monkeypatch.setattr(
+        images.subprocess,
+        'run',
+        lambda cmd, **kw: types.SimpleNamespace(
+            returncode=next(answers), stdout='', stderr='port is already allocated'
+        ),
+    )
     with pytest.raises(SystemExit):
         images.start_editor(str(lab), str(tmp_path))
 
@@ -564,6 +669,7 @@ def test_a_server_that_never_answers_is_stopped(monkeypatch, lab, tmp_path):
 
     def never(url):
         raise SystemExit(1)
+
     monkeypatch.setattr(images.shutil, 'which', lambda name: '/usr/bin/code-server' if name == 'code-server' else None)
     monkeypatch.setattr(images.subprocess, 'Popen', lambda cmd, **kw: Process())
     monkeypatch.setattr(images, 'wait_until_up', never)
@@ -585,32 +691,47 @@ def test_drive_editor_opens_files_runs_commands_and_shows_the_view():
     # the real palette lists "Git: Open All Changes" first for "Git: Open Changes": Enter would run the wrong one
     rows = {'Git: Open Changes': ['Git: Open All Changes', 'Git: Open Changes', 'Git: Open Staged Changes']}
     typed_last = lambda: [t for k, t in log if k == 'type'][-1]  # noqa: E731
-    page = types.SimpleNamespace(keyboard=Keyboard(), mouse=types.SimpleNamespace(move=lambda x, y: None),
-                                 goto=lambda url, **kw: log.append(('goto', url)),
-                                 locator=lambda sel: PaletteRows(rows.get(typed_last(), []), log),
-                                 wait_for_selector=lambda s, **kw: None, wait_for_timeout=lambda ms: None)
+    page = types.SimpleNamespace(
+        keyboard=Keyboard(),
+        mouse=types.SimpleNamespace(move=lambda x, y: None),
+        goto=lambda url, **kw: log.append(('goto', url)),
+        locator=lambda sel: PaletteRows(rows.get(typed_last(), []), log),
+        wait_for_selector=lambda s, **kw: None,
+        wait_for_timeout=lambda ms: None,
+    )
     images.drive_editor(page, 'http://x', ['a.md'], ['Git: Open Changes'], 'scm')
     typed = [t for k, t in log if k == 'type']
     assert typed == ['a.md', 'Git: Open Changes', 'View: Show Source Control', 'Notifications: Clear All Notifications']
     assert log.index(('press', 'Backspace')) < log.index(('type', 'a.md'))  # Quick Open, not a command
     assert ('click', 'Git: Open Changes') in log and ('click', 'Git: Open All Changes') not in log
-    after = log[log.index(('type', 'Git: Open Changes')):]
-    assert ('press', 'Enter') not in after[:after.index(('click', 'Git: Open Changes'))]
+    after = log[log.index(('type', 'Git: Open Changes')) :]
+    assert ('press', 'Enter') not in after[: after.index(('click', 'Git: Open Changes'))]
 
 
 # ---------- images of official documentation repositories on GitHub ----------
 
+
 def license_file(spdx, text=''):
-    return {'license': {'spdx_id': spdx}, 'html_url': 'https://github.com/o/r/blob/main/LICENSE',
-            'content': base64.b64encode(text.encode()).decode()}
+    return {
+        'license': {'spdx_id': spdx},
+        'html_url': 'https://github.com/o/r/blob/main/LICENSE',
+        'content': base64.b64encode(text.encode()).decode(),
+    }
 
 
 @pytest.fixture
 def github(monkeypatch, commons):
     """Fake GitHub API: one repository with a license, a tree of files; downloads go to the commons fixture."""
-    state = {'license': license_file('Apache-2.0'), 'calls': [],
-             'tree': ['content/images/virtualization-enabled.png', 'content/images/wsl2-enabled.png',
-                      'content/install.md', 'assets/logo.svg']}
+    state = {
+        'license': license_file('Apache-2.0'),
+        'calls': [],
+        'tree': [
+            'content/images/virtualization-enabled.png',
+            'content/images/wsl2-enabled.png',
+            'content/install.md',
+            'assets/logo.svg',
+        ],
+    }
 
     def call(path):
         state['calls'].append(path)
@@ -619,6 +740,7 @@ def github(monkeypatch, commons):
         if '/git/trees/' in path:
             return {'tree': [{'path': p, 'type': 'blob'} for p in state['tree']]}
         return {'default_branch': 'main'}
+
     monkeypatch.setattr(images, 'github_api', call)
     return state, commons
 
@@ -652,19 +774,28 @@ def test_a_non_commercial_license_is_not_free(cli, github):
 
 def test_fetch_from_github_saves_the_image_and_credits_the_repository(cli, book, github):
     _, commons = github
-    code, r = cli('images', 'fetch', 'github:docker/docs/content/images/virtualization-enabled.png',
-                  '--name', 'c02-virtualizacao', '--book', book)
+    code, r = cli(
+        'images',
+        'fetch',
+        'github:docker/docs/content/images/virtualization-enabled.png',
+        '--name',
+        'c02-virtualizacao',
+        '--book',
+        book,
+    )
     assert code == 0 and (book / 'img' / 'c02-virtualizacao.png').exists()
     assert commons['downloads'] == [
-        'https://raw.githubusercontent.com/docker/docs/main/content/images/virtualization-enabled.png']
+        'https://raw.githubusercontent.com/docker/docs/main/content/images/virtualization-enabled.png'
+    ]
     credits = (book / 'img' / 'CREDITS.md').read_text(encoding='utf-8')
     assert 'docker/docs contributors' in credits and 'Apache 2.0' in credits
     assert 'https://github.com/docker/docs/blob/main/content/images/virtualization-enabled.png' in credits
     assert r['caption'] == 'docker/docs contributors, Apache 2.0, via GitHub (docker/docs)'
 
 
-@pytest.mark.parametrize('ref', ['github:docker/docs/content/install.md', 'github:docker/docs/../x.png',
-                                 'github:not a repo/x.png'])
+@pytest.mark.parametrize(
+    'ref', ['github:docker/docs/content/install.md', 'github:docker/docs/../x.png', 'github:not a repo/x.png']
+)
 def test_fetch_from_github_refuses_what_is_not_an_image_of_the_repository(cli, book, github, ref):
     _, commons = github
     code, r = cli('images', 'fetch', ref, '--name', 'c02-x', '--book', book)

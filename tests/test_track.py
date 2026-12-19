@@ -1,13 +1,19 @@
 """Books in a track: rich next steps, a follow-up book built on an earlier one, and the link back."""
+
 import shutil
 
 import pytest
 from conftest import SAMPLE, load, read, save
 
 FIRST = 'python-do-zero-teste'
-STEPS = [{'title': 'Funções em Python', 'why': 'Para não repetir o mesmo cálculo em vários lugares.',
-          'topics': ['def e return', 'parâmetros', 'escopo']},
-         'Arquivos em Python']
+STEPS = [
+    {
+        'title': 'Funções em Python',
+        'why': 'Para não repetir o mesmo cálculo em vários lugares.',
+        'topics': ['def e return', 'parâmetros', 'escopo'],
+    },
+    'Arquivos em Python',
+]
 
 
 @pytest.fixture
@@ -15,18 +21,32 @@ def track(library):
     """The sample book with progress and rich next steps, and a follow-up book that continues it."""
     first = library / 'created-books' / FIRST
     data = load(first / 'book.yaml')
-    data.update(next_steps=STEPS, track={'name': 'python', 'order': 1},
-                progress=[{'n': 1, 'done': '2026-11-20', 'summary': 'Listas, len e índices.'},
-                          {'n': 2, 'done': '2026-11-20', 'summary': 'Laço for e média.'}])
+    data.update(
+        next_steps=STEPS,
+        track={'name': 'python', 'order': 1},
+        progress=[
+            {'n': 1, 'done': '2026-11-20', 'summary': 'Listas, len e índices.'},
+            {'n': 2, 'done': '2026-11-20', 'summary': 'Laço for e média.'},
+        ],
+    )
     save(first / 'book.yaml', data)
     second = library / 'created-books' / 'funcoes-em-python'
     shutil.copytree(SAMPLE, second)
     data = load(second / 'book.yaml')
-    data.update(slug='funcoes-em-python', title='Funções em Python', prerequisites=[FIRST],
-                track={'name': 'python', 'order': 2}, continues={'book': FIRST, 'step': 1},
-                level={'start': 'iniciante', 'end': 'intermediário'}, next_steps=[], progress=[])
-    data['concepts'] = [{'id': 'funcao', 'name': 'função', 'chapter': 1, 'depends': [f'{FIRST}:lista']},
-                        {'id': 'retorno', 'name': 'retorno', 'chapter': 2, 'depends': ['funcao', f'{FIRST}:laco-for']}]
+    data.update(
+        slug='funcoes-em-python',
+        title='Funções em Python',
+        prerequisites=[FIRST],
+        track={'name': 'python', 'order': 2},
+        continues={'book': FIRST, 'step': 1},
+        level={'start': 'iniciante', 'end': 'intermediário'},
+        next_steps=[],
+        progress=[],
+    )
+    data['concepts'] = [
+        {'id': 'funcao', 'name': 'função', 'chapter': 1, 'depends': [f'{FIRST}:lista']},
+        {'id': 'retorno', 'name': 'retorno', 'chapter': 2, 'depends': ['funcao', f'{FIRST}:laco-for']},
+    ]
     save(second / 'book.yaml', data)
     return library, first, second
 
@@ -51,12 +71,21 @@ ERRORS = [
     ('topics not a list', lambda d: d.update(next_steps=[{'title': 'x', 'topics': 'a, b'}]), 'topics must be a list'),
     ('prerequisites not a list', lambda d: d.update(prerequisites='docker'), 'prerequisites: must be a list'),
     ('track without order', lambda d: d.update(track={'name': 'python'}), 'track: needs name and order'),
-    ('continues an unlisted book', lambda d: d.update(continues={'book': 'outro-livro', 'step': 1}),
-     'continues: "outro-livro" must be in prerequisites'),
-    ('depends on a book not in prerequisites', lambda d: d['concepts'][0].update(depends=['outro-livro:lista']),
-     '"outro-livro" is not in prerequisites'),
-    ('depends on a concept the earlier book does not teach', lambda d: d['concepts'][0].update(
-        depends=[f'{FIRST}:dicionario']), f'{FIRST} does not teach "dicionario"'),
+    (
+        'continues an unlisted book',
+        lambda d: d.update(continues={'book': 'outro-livro', 'step': 1}),
+        'continues: "outro-livro" must be in prerequisites',
+    ),
+    (
+        'depends on a book not in prerequisites',
+        lambda d: d['concepts'][0].update(depends=['outro-livro:lista']),
+        '"outro-livro" is not in prerequisites',
+    ),
+    (
+        'depends on a concept the earlier book does not teach',
+        lambda d: d['concepts'][0].update(depends=[f'{FIRST}:dicionario']),
+        f'{FIRST} does not teach "dicionario"',
+    ),
 ]
 
 
@@ -69,8 +98,14 @@ def test_each_track_error(cli, track, case, change, message):
 
 def test_a_concept_from_a_book_outside_the_library_is_only_a_warning(cli, track):
     _, _, second = track
-    code, r = validate(cli, second, lambda d: (d.update(prerequisites=[FIRST, 'docker-do-zero']),
-                                                d['concepts'][0].update(depends=['docker-do-zero:container'])))
+    code, r = validate(
+        cli,
+        second,
+        lambda d: (
+            d.update(prerequisites=[FIRST, 'docker-do-zero']),
+            d['concepts'][0].update(depends=['docker-do-zero:container']),
+        ),
+    )
     assert code == 0 and any('docker-do-zero' in w and 'not in this library' in w for w in r['warnings']), r
 
 
@@ -78,16 +113,25 @@ def test_base_summarizes_a_book_for_the_next_one(cli, track):
     library, _, _ = track
     code, r = cli('book', 'base', FIRST, '--library', library)
     assert code == 0, r
-    assert r['book'] == {'title': 'Python do zero (exemplo de teste)', 'slug': FIRST,
-                         'folder': f'created-books/{FIRST}', 'language': 'pt-BR'}
+    assert r['book'] == {
+        'title': 'Python do zero (exemplo de teste)',
+        'slug': FIRST,
+        'folder': f'created-books/{FIRST}',
+        'language': 'pt-BR',
+    }
     assert r['level'] == {'start': 'iniciante', 'end': 'iniciante'} and r['covers'] == ['lista', 'laco-for']
-    assert r['concepts'] == [{'id': 'lista', 'name': 'lista', 'chapter': 1},
-                             {'id': 'laco-for', 'name': 'laço for', 'chapter': 2}]
+    assert r['concepts'] == [
+        {'id': 'lista', 'name': 'lista', 'chapter': 1},
+        {'id': 'laco-for', 'name': 'laço for', 'chapter': 2},
+    ]
     assert r['chapters'][1] == {'n': 2, 'title': 'O laço for', 'summary': 'Laço for e média.'}
     assert r['next_steps'][0] == {'step': 1, **STEPS[0], 'book': 'funcoes-em-python'}
     assert r['next_steps'][1] == {'step': 2, 'title': 'Arquivos em Python', 'why': '', 'topics': []}
-    assert r['for_the_new_book'] == {'level_start': 'iniciante', 'prerequisites': [FIRST],
-                                     'track': {'name': 'python', 'order': 2}}
+    assert r['for_the_new_book'] == {
+        'level_start': 'iniciante',
+        'prerequisites': [FIRST],
+        'track': {'name': 'python', 'order': 2},
+    }
 
 
 def test_base_takes_a_folder_too(cli, track):
@@ -151,6 +195,25 @@ def test_build_writes_the_next_steps_at_the_end_of_the_last_chapter(cli, track, 
     assert text.index('<!-- next-steps:end -->') < text.index('<!-- nav:start -->')
     cli('build', '--book', first, '--out', tmp_path / 'd', '--no-epub', '--no-zip')
     assert read(first / 'chapters' / '02-o-laco-for.md').count('<!-- next-steps:start -->') == 1
+
+
+def test_next_steps_added_to_a_built_book_go_before_the_navigation(cli, track, tmp_path):
+    # a book built before it had next steps already ends with the navigation
+    _, first, _ = track
+    data = load(first / 'book.yaml')
+    save(first / 'book.yaml', {**data, 'next_steps': []})
+    cli('build', '--book', first, '--out', tmp_path / 'd', '--no-epub', '--no-zip')
+    last = first / 'chapters' / '02-o-laco-for.md'
+    assert '<!-- nav:start -->' in read(last) and '<!-- next-steps:start -->' not in read(last)
+    save(first / 'book.yaml', data)
+    code, r = cli('build', '--book', first, '--out', tmp_path / 'd', '--no-epub', '--no-zip')
+    assert code == 0, r
+    text = read(last)
+    assert (
+        text.index('<!-- next-steps:start -->')
+        < text.index('<!-- next-steps:end -->')
+        < text.index('<!-- nav:start -->')
+    )
 
 
 def test_build_links_a_next_book_in_another_collection(cli, track, tmp_path):

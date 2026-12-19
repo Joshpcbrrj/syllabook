@@ -1,4 +1,5 @@
 """Reviewing a finished book: the diagnosis, the new edition and the review dates in the library lists."""
+
 import datetime
 
 import pytest
@@ -39,26 +40,45 @@ def test_review_lists_what_needs_work(cli, book):
 
 
 def test_edition_records_the_new_edition(cli, book):
-    code, r = cli('book', 'edition', '1.1', '--summary', 'Portas em 127.0.0.1 e links corrigidos.',
-                  '--review-by', f'{TODAY.year + 1}-06', '--book', book)
-    assert code == 0 and r == {'saved': True, 'edition': '1.1', 'reviewed_on': TODAY.isoformat(),
-                               'review_by': f'{TODAY.year + 1}-06'}
+    code, r = cli(
+        'book',
+        'edition',
+        '1.1',
+        '--summary',
+        'Portas em 127.0.0.1 e links corrigidos.',
+        '--review-by',
+        f'{TODAY.year + 1}-06',
+        '--book',
+        book,
+    )
+    assert code == 0 and r == {
+        'saved': True,
+        'edition': '1.1',
+        'reviewed_on': TODAY.isoformat(),
+        'review_by': f'{TODAY.year + 1}-06',
+    }
     data = load(book / 'book.yaml')
     assert data['edition'] == '1.1' and data['reviewed_on'] == TODAY.isoformat()
-    assert data['editions'][-1] == {'edition': '1.1', 'date': TODAY.isoformat(),
-                                    'summary': 'Portas em 127.0.0.1 e links corrigidos.'}
+    assert data['editions'][-1] == {
+        'edition': '1.1',
+        'date': TODAY.isoformat(),
+        'summary': 'Portas em 127.0.0.1 e links corrigidos.',
+    }
     code, r = cli('book', 'validate', book / 'book.yaml')
     assert code == 0, r
 
 
-@pytest.mark.parametrize('args, message', [
-    (['1.0', '--summary', 'x'], 'must be newer than 1.0'),
-    (['0.9', '--summary', 'x'], 'must be newer than 1.0'),
-    (['1.1'], '--summary is required'),
-    (['um', '--summary', 'x'], 'like 1.1, 1.1.1 or 2.0'),
-    (['1.0.0', '--summary', 'x'], 'must be newer than 1.0'),  # 1.0.0 is the same edition as 1.0
-    (['1.1', '--summary', 'x', '--review-by', 'logo'], 'YYYY-MM'),
-])
+@pytest.mark.parametrize(
+    'args, message',
+    [
+        (['1.0', '--summary', 'x'], 'must be newer than 1.0'),
+        (['0.9', '--summary', 'x'], 'must be newer than 1.0'),
+        (['1.1'], '--summary is required'),
+        (['um', '--summary', 'x'], 'like 1.1, 1.1.1 or 2.0'),
+        (['1.0.0', '--summary', 'x'], 'must be newer than 1.0'),  # 1.0.0 is the same edition as 1.0
+        (['1.1', '--summary', 'x', '--review-by', 'logo'], 'YYYY-MM'),
+    ],
+)
 def test_edition_refuses(cli, book, args, message):
     code, r = cli('book', 'edition', *args, '--book', book)
     assert code == 1 and message in r['error'], r
@@ -77,8 +97,11 @@ def test_a_patch_edition_for_errata(cli, book):
 VALIDATION = [
     ('reviewed_on', lambda d: d.update(reviewed_on='ontem'), 'reviewed_on: must be'),
     ('review_by', lambda d: d.update(review_by='2027'), 'review_by: must be'),
-    ('editions entry', lambda d: d.update(editions=[{'edition': '1.1'}]),
-     'editions[1]: needs edition, date and summary'),
+    (
+        'editions entry',
+        lambda d: d.update(editions=[{'edition': '1.1'}]),
+        'editions[1]: needs edition, date and summary',
+    ),
 ]
 
 

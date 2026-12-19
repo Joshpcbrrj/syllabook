@@ -14,6 +14,7 @@ Usage:
 --partial packs what exists so far, without the EPUB: a checkpoint when GitHub is not connected.
 Zips above 100 files are split into parts: GitHub's website uploads at most 100 files at a time.
 """
+
 import argparse
 import glob
 import os
@@ -26,14 +27,30 @@ import unicodedata
 import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import (SKILL, chapter_numbers, chapter_path, escape_placeholders, fail, find_book, first_h1, labels,
-                    library_book, outside_code,
-                    library_root, load_yaml, need_yaml, next_steps, out, pandoc_path, review_due, site_url,
-                    slugify)
+from common import (
+    SKILL,
+    chapter_numbers,
+    chapter_path,
+    escape_placeholders,
+    fail,
+    find_book,
+    first_h1,
+    labels,
+    library_book,
+    outside_code,
+    library_root,
+    load_yaml,
+    need_yaml,
+    next_steps,
+    out,
+    pandoc_path,
+    review_due,
+    site_url,
+    slugify,
+)
 
 COLLECTIONS = {'created': 'created-books', 'improved': 'improved-materials', 'translated': 'translated-books'}
-COLLECTION_TITLES = {'created': 'Created books', 'improved': 'Improved materials',
-                     'translated': 'Translated books'}
+COLLECTION_TITLES = {'created': 'Created books', 'improved': 'Improved materials', 'translated': 'Translated books'}
 
 
 def collection(data):
@@ -41,6 +58,8 @@ def collection(data):
     if data.get('translation_of'):
         return COLLECTIONS['translated']
     return COLLECTIONS.get(data.get('origin'), 'created-books')
+
+
 GITHUB_UPLOAD_LIMIT = 100  # files per upload on GitHub's website
 # a link to a heading of the book: "](#id)" or "](file.md#id)", never another site's page
 HEADING_LINK = re.compile(r'(\]\((?![a-z][a-z0-9+.-]*:)[^)\s#]*#)([^)\s]+)\)', re.I)
@@ -50,6 +69,7 @@ SUMMARY = re.compile(r'^\s*<summary>(.*?)</summary>\s*$')
 
 
 # ---------- small helpers ----------
+
 
 def read(path):
     return open(path, encoding='utf-8').read()
@@ -97,12 +117,14 @@ def book_files(book_dir, data, lab):
     order = [os.path.join(folder, n) for n in names if n.startswith('00-')]
     order += [p for p in (chapter_path(book_dir, n) for n in chapter_numbers(data)) if p]
     for label in ('Final mock exam', 'Glossary'):
-        order += [os.path.join(folder, n) for n in names
-                  if slugify(lab[label]) in n and os.path.join(folder, n) not in order]
+        order += [
+            os.path.join(folder, n) for n in names if slugify(lab[label]) in n and os.path.join(folder, n) not in order
+        ]
     return order
 
 
 # ---------- book: navigation, map, index ----------
+
 
 def update_navigation(files, lab):
     for i, path in enumerate(files):
@@ -138,8 +160,9 @@ def update_next_steps(book_dir, data, lab):
     text = read(last)
     if '<!-- next-steps:start -->' not in text and '<!-- nav:start -->' in text:
         # first time: put it before the navigation, which stays the last thing in the file
-        text = text.replace('<!-- nav:start -->', '<!-- next-steps:start -->\n<!-- next-steps:end -->\n\n'
-                                                  '<!-- nav:start -->', 1)
+        text = text.replace(
+            '<!-- nav:start -->', '<!-- next-steps:start -->\n<!-- next-steps:end -->\n\n<!-- nav:start -->', 1
+        )
     write(last, set_block(text, 'next-steps', '\n'.join(lines)))
 
 
@@ -192,16 +215,17 @@ def update_index(book_dir, data, files, lab):
 
 # ---------- book: EPUB ----------
 
+
 def split_answers(text, first_number):
     """Moves every <details> answer out of the text. Returns (text, answers)."""
     lines, kept, answers = text.splitlines(), [], []
     i = 0
     while i < len(lines):
         prefix = re.match(r'^((?:>\s?)*)', lines[i]).group(1)
-        if DETAILS_OPEN.match(lines[i][len(prefix):]):
+        if DETAILS_OPEN.match(lines[i][len(prefix) :]):
             j, summary, body = i + 1, '', []
-            while j < len(lines) and lines[j][len(prefix):].strip() != '</details>':
-                inner = lines[j][len(prefix):]
+            while j < len(lines) and lines[j][len(prefix) :].strip() != '</details>':
+                inner = lines[j][len(prefix) :]
                 m = SUMMARY.match(inner)
                 if m and not summary:
                     summary = m.group(1).strip()
@@ -258,14 +282,32 @@ def build_epub(book_dir, data, files, lab, out_dir, library):
         write(source, text)
         target = os.path.join(out_dir, f'{data["slug"]}.epub')
         os.makedirs(out_dir, exist_ok=True)
-        meta = {'title': data['title'], 'lang': data.get('language', 'en'),
-                'author': library.get('author') or data.get('author') or '',
-                'rights': library.get('content_license', '')}
+        meta = {
+            'title': data['title'],
+            'lang': data.get('language', 'en'),
+            'author': library.get('author') or data.get('author') or '',
+            'rights': library.get('content_license', ''),
+        }
         if data.get('subtitle'):
             meta['subtitle'] = data['subtitle']
-        cmd = [pandoc_path(), source, '-f', 'markdown', '-t', 'epub3', '-o', target, '--toc', '--toc-depth=2',
-               '--split-level=1', '--mathml', '--css', os.path.join(SKILL, 'assets', 'epub.css'),
-               '--resource-path', os.pathsep.join([os.path.join(book_dir, 'chapters'), book_dir])]
+        cmd = [
+            pandoc_path(),
+            source,
+            '-f',
+            'markdown',
+            '-t',
+            'epub3',
+            '-o',
+            target,
+            '--toc',
+            '--toc-depth=2',
+            '--split-level=1',
+            '--mathml',
+            '--css',
+            os.path.join(SKILL, 'assets', 'epub.css'),
+            '--resource-path',
+            os.pathsep.join([os.path.join(book_dir, 'chapters'), book_dir]),
+        ]
         for key, value in meta.items():
             if value:
                 cmd += ['--metadata', f'{key}={value}']
@@ -280,10 +322,11 @@ def build_epub(book_dir, data, files, lab, out_dir, library):
 
 # ---------- book: zip ----------
 
+
 def pack(book_dir, data, out_dir, suffix=''):
     folder = collection(data)
     files = sorted(p for p in glob.glob(os.path.join(book_dir, '**', '*'), recursive=True) if os.path.isfile(p))
-    chunks = [files[i:i + GITHUB_UPLOAD_LIMIT] for i in range(0, len(files), GITHUB_UPLOAD_LIMIT)] or [[]]
+    chunks = [files[i : i + GITHUB_UPLOAD_LIMIT] for i in range(0, len(files), GITHUB_UPLOAD_LIMIT)] or [[]]
     made = []
     for i, chunk in enumerate(chunks, 1):
         name = data['slug'] + suffix + (f'-part{i}-of-{len(chunks)}' if len(chunks) > 1 else '') + '.zip'
@@ -324,12 +367,15 @@ def cmd_book(args):
         out(result)
     result['zips'] = pack(book_dir, data, out_dir)
     if len(result['zips']) > 1:
-        result['note'] = (f'{len(result["zips"])} zips: GitHub\'s website takes at most {GITHUB_UPLOAD_LIMIT} '
-                          'files per upload; upload them in order')
+        result['note'] = (
+            f"{len(result['zips'])} zips: GitHub's website takes at most {GITHUB_UPLOAD_LIMIT} "
+            'files per upload; upload them in order'
+        )
     out(result)
 
 
 # ---------- library: lists and website ----------
+
 
 def library_books(root):
     books = []
@@ -359,11 +405,14 @@ def book_rows(books, settings, lab, link, site=False):
         d = b['data']
         level = d.get('level') or {}
         url = epub_url(settings, d['slug'])
-        cells = [f'[{d["title"]}]({link(b)}) ({d.get("language", "")})',
-                 f'{level.get("start", "")} → {level.get("end", "")}', str(len(d.get('chapters') or [])),
-                 f'{d.get("edition", "1.0")} · {d.get("reviewed_on") or d.get("approved_on", "")}'
-                 f'{" ⏰" if review_due(d) else ""}',
-                 f'[{lab["Download EPUB"]}]({url})' if url else '']
+        cells = [
+            f'[{d["title"]}]({link(b)}) ({d.get("language", "")})',
+            f'{level.get("start", "")} → {level.get("end", "")}',
+            str(len(d.get('chapters') or [])),
+            f'{d.get("edition", "1.0")} · {d.get("reviewed_on") or d.get("approved_on", "")}'
+            f'{" ⏰" if review_due(d) else ""}',
+            f'[{lab["Download EPUB"]}]({url})' if url else '',
+        ]
         if site:
             page = book_site_url(settings, b)
             cells.append(f'[{lab["Read online"]}]({page})' if page else '')
@@ -376,10 +425,12 @@ SITE_PLACEHOLDER = re.compile(r'`https://<[^>`]+>\.github\.io/<[^>`]+>/`')
 
 def book_links(settings, lab):
     """For the front page: each book followed by its page on the website and its EPUB."""
+
     def extra(b):
         links = [(lab['Read online'], book_site_url(settings, b)), ('EPUB', epub_url(settings, b['data']['slug']))]
         shown = [f'[{name}]({url})' for name, url in links if url]
         return f' ({" · ".join(shown)})' if shown else ''
+
     return extra
 
 
@@ -397,13 +448,15 @@ def track_lines(books, settings, lab, link, extra=lambda b: ''):
     names = settings.get('tracks') or {}
     lines = [f'## 🧭 {lab["Tracks"]}', '']
     for name in sorted(tracks, key=lambda n: str(names.get(n, n)).lower()):
-        chain = ' → '.join(f'[{b["data"]["title"]}]({link(b)}){extra(b)}'
-                           for _, b in sorted(tracks[name], key=lambda t: t[0]))
+        chain = ' → '.join(
+            f'[{b["data"]["title"]}]({link(b)}){extra(b)}' for _, b in sorted(tracks[name], key=lambda t: t[0])
+        )
         lines.append(f'- **{names.get(name) or name.replace("-", " ").capitalize()}:** {chain}')
     others = [b for b in books if not (b['data'].get('track') or {}).get('name')]
     if others:
-        lines.append(f'- **{lab["Other books"]}:** '
-                     + ' · '.join(f'[{b["data"]["title"]}]({link(b)}){extra(b)}' for b in others))
+        lines.append(
+            f'- **{lab["Other books"]}:** ' + ' · '.join(f'[{b["data"]["title"]}]({link(b)}){extra(b)}' for b in others)
+        )
     return lines
 
 
@@ -433,8 +486,7 @@ def cmd_lists(args):
         for readme, lang in (('README.md', 'en'), ('README.pt-BR.md', 'pt-BR')):
             path = os.path.join(root, folder, readme)
             if os.path.exists(path):
-                table = book_rows(group, settings, labels(lang), lambda b: os.path.basename(b['dir']) + '/',
-                                  site=True)
+                table = book_rows(group, settings, labels(lang), lambda b: os.path.basename(b['dir']) + '/', site=True)
                 write(path, set_block(read(path), 'list', table))
                 updated.append(os.path.relpath(path, root).replace(os.sep, '/'))
     site = site_url(settings.get('repository'))
@@ -456,7 +508,7 @@ def cmd_lists(args):
             lines += [f'- [{b["data"]["title"]}]({link(b)}){extra(b)}' for b in originals]
         if books:
             # the folders first, so each kind of book is one click away; then the books by track
-            lines = folder_lines(books, lab, readme) +([''] + lines if lines else [])
+            lines = folder_lines(books, lab, readme) + ([''] + lines if lines else [])
             text = set_block(text, 'tracks', '\n'.join(lines))
         if text != before:
             write(path, text)
@@ -474,9 +526,11 @@ def heading_links(text, fix):
 def site_anchors(text):
     """Zensical (Python-Markdown) drops the accents and the "-" left at either end or doubled by an emoji:
     #-revisão-rápida -> #revisao-rapida."""
+
     def fix(fragment):
         plain = unicodedata.normalize('NFKD', fragment).encode('ascii', 'ignore').decode()
         return re.sub(r'-{2,}', '-', plain).strip('-')
+
     return heading_links(text, fix)
 
 
@@ -491,10 +545,10 @@ def collapsible(text):
     lines, kept, i = text.splitlines(), [], 0
     while i < len(lines):
         prefix = re.match(r'^((?:>\s?)*)', lines[i]).group(1)
-        if DETAILS_OPEN.match(lines[i][len(prefix):]):
+        if DETAILS_OPEN.match(lines[i][len(prefix) :]):
             j, summary, body = i + 1, '', []
-            while j < len(lines) and lines[j][len(prefix):].strip() != '</details>':
-                inner = lines[j][len(prefix):]
+            while j < len(lines) and lines[j][len(prefix) :].strip() != '</details>':
+                inner = lines[j][len(prefix) :]
                 m = SUMMARY.match(inner)
                 if m and not summary:
                     summary = m.group(1).strip()
@@ -536,8 +590,10 @@ def cmd_site(args):
         title = lab[COLLECTION_TITLES[origin]]
         home += [f'## {title}', '']
         if group:
-            home += [book_rows(group, settings, lab,
-                               lambda b, f=folder: f'{f}/{os.path.basename(b["dir"])}/README.md'), '']
+            home += [
+                book_rows(group, settings, lab, lambda b, f=folder: f'{f}/{os.path.basename(b["dir"])}/README.md'),
+                '',
+            ]
         else:
             home += ['—', '']
         section = []
@@ -550,8 +606,7 @@ def cmd_site(args):
             blab = labels(d.get('language', lang))
             rel = f'{folder}/{os.path.basename(src)}'
             entries = [{blab['Book map']: f'{rel}/README.md'}]
-            entries += [{h1(p): f'{rel}/chapters/{os.path.basename(p)}'}
-                        for p in book_files(dest, d, blab)]
+            entries += [{h1(p): f'{rel}/chapters/{os.path.basename(p)}'} for p in book_files(dest, d, blab)]
             section.append({d['title']: entries})
         if section:
             nav.append({title: section})
@@ -560,13 +615,32 @@ def cmd_site(args):
         'site_name': site_name,
         'docs_dir': 'docs',
         'site_dir': 'site',
-        'theme': {'name': 'material', 'language': lang.split('-')[0] if lang != 'pt-BR' else 'pt-BR',
-                  'features': ['navigation.sections', 'navigation.footer', 'navigation.top', 'search.highlight',
-                               'search.suggest', 'content.code.copy'],
-                  'palette': [{'scheme': 'default', 'toggle': {'icon': 'material/weather-night', 'name': 'Dark mode'}},
-                              {'scheme': 'slate', 'toggle': {'icon': 'material/weather-sunny', 'name': 'Light mode'}}]},
-        'markdown_extensions': ['admonition', 'pymdownx.details', 'pymdownx.superfences', 'pymdownx.highlight',
-                                'tables', 'attr_list', 'md_in_html', {'pymdownx.arithmatex': {'generic': True}}],
+        'theme': {
+            'name': 'material',
+            'language': lang.split('-')[0] if lang != 'pt-BR' else 'pt-BR',
+            'features': [
+                'navigation.sections',
+                'navigation.footer',
+                'navigation.top',
+                'search.highlight',
+                'search.suggest',
+                'content.code.copy',
+            ],
+            'palette': [
+                {'scheme': 'default', 'toggle': {'icon': 'material/weather-night', 'name': 'Dark mode'}},
+                {'scheme': 'slate', 'toggle': {'icon': 'material/weather-sunny', 'name': 'Light mode'}},
+            ],
+        },
+        'markdown_extensions': [
+            'admonition',
+            'pymdownx.details',
+            'pymdownx.superfences',
+            'pymdownx.highlight',
+            'tables',
+            'attr_list',
+            'md_in_html',
+            {'pymdownx.arithmatex': {'generic': True}},
+        ],
         'extra_javascript': ['https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js'],
         'nav': nav,
     }
@@ -574,8 +648,7 @@ def cmd_site(args):
         owner, name = settings['repository'].split('/', 1)
         config['site_url'] = f'https://{owner.lower()}.github.io/{name}/'
         config['repo_url'] = f'https://github.com/{settings["repository"]}'
-    write(os.path.join(out_dir, 'mkdocs.yml'),
-          yaml.safe_dump(config, allow_unicode=True, sort_keys=False, width=100))
+    write(os.path.join(out_dir, 'mkdocs.yml'), yaml.safe_dump(config, allow_unicode=True, sort_keys=False, width=100))
     out({'books': len(books), 'source': out_dir, 'build': f'cd "{out_dir}" && zensical build --clean'})
 
 

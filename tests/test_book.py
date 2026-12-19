@@ -1,4 +1,5 @@
 """book.py: every validation rule, the chapter brief and skeleton, progress and status."""
+
 import importlib
 import os
 import re
@@ -43,8 +44,11 @@ ERRORS = [
     ('source without url', lambda d: d['sources'][0].pop('url'), 'needs title and url'),
     ('source date', lambda d: d['sources'][0].update(checked='ontem'), 'checked must be'),
     # SOURCES.md §1: an encyclopedia is a map; the English book swapped an unopened source for Wikipedia here
-    ('encyclopedia as a source', lambda d: d['sources'][0].update(url='https://en.wikipedia.org/wiki/Paul_Nation'),
-     'encyclopedia'),
+    (
+        'encyclopedia as a source',
+        lambda d: d['sources'][0].update(url='https://en.wikipedia.org/wiki/Paul_Nation'),
+        'encyclopedia',
+    ),
     ('chapter gap', lambda d: d['chapters'][1].update(n=3), 'n must go 1, 2, 3'),
     ('chapter without goal', lambda d: d['chapters'][0].pop('goal'), 'chapter 1: missing goal'),
     ('concept id', lambda d: d['concepts'][0].update(id='Lista'), 'id must be lowercase'),
@@ -52,16 +56,23 @@ ERRORS = [
     ('concept chapter', lambda d: d['concepts'][0].update(chapter=9), 'chapter 9 does not exist'),
     # {id: x, name: gerenciadores (nvm, SDKMAN, uv)}: in braces, commas split the name into fields
     ('notion_url not a link', lambda d: d.update(notion_url='minha página de livros'), 'notion_url: must be'),
-    ('concept split by commas', lambda d: d['concepts'][0].update(name='gerenciadores (nvm', SDKMAN=None),
-     'unknown field "SDKMAN"'),
+    (
+        'concept split by commas',
+        lambda d: d['concepts'][0].update(name='gerenciadores (nvm', SDKMAN=None),
+        'unknown field "SDKMAN"',
+    ),
     ('unknown dependency', lambda d: d['concepts'][1].update(depends=['dicionario']), 'unknown concept'),
-    ('used before taught', lambda d: (d['concepts'][0].update(chapter=2), d['concepts'][1].update(chapter=1)),
-     'taught later'),
-    ('improved without original', lambda d: d.update(origin='improved', promise={'goal': 1, 'audience': 1,
-                                                                                  'level': 1, 'sequence': 1}),
-     'missing original'),
-    ('improved without promise', lambda d: d.update(origin='improved', original={'title': 'x'}),
-     'promise needs'),
+    (
+        'used before taught',
+        lambda d: (d['concepts'][0].update(chapter=2), d['concepts'][1].update(chapter=1)),
+        'taught later',
+    ),
+    (
+        'improved without original',
+        lambda d: d.update(origin='improved', promise={'goal': 1, 'audience': 1, 'level': 1, 'sequence': 1}),
+        'missing original',
+    ),
+    ('improved without promise', lambda d: d.update(origin='improved', original={'title': 'x'}), 'promise needs'),
     ('translation without glossary', lambda d: d.update(translation_of='python-do-zero'), 'missing glossary'),
     ('approval date', lambda d: d.update(approved_on='ontem'), 'approved_on:'),
     ('next step neither a title nor a dict', lambda d: d.update(next_steps=[3]), 'next_steps[1]: a title or'),
@@ -81,29 +92,57 @@ WARNINGS = [
     ('source not opened', lambda d: d['sources'][0].pop('checked'), 'not opened'),
     ('goal that cannot be checked', lambda d: d['chapters'][0].update(goal='Entender listas'), 'cannot be checked'),
     # an eval syllabus had "entender, resolver e evitar conflitos": the weak verb led a list of verbs
-    ('weak verb first in a list', lambda d: d['chapters'][0].update(goal='Entender, resolver e evitar conflitos'),
-     'cannot be checked'),
-    ('weak verb later in a list', lambda d: d['chapters'][0].update(goal='Criar listas e entender índices'),
-     'cannot be checked'),
-    ('weak verb in English', lambda d: d['chapters'][0].update(goal='Build a list and understand indexes'),
-     'cannot be checked'),
-    ('weak verb in Spanish', lambda d: d['chapters'][0].update(goal='Crear listas y conocer los índices'),
-     'cannot be checked'),
+    (
+        'weak verb first in a list',
+        lambda d: d['chapters'][0].update(goal='Entender, resolver e evitar conflitos'),
+        'cannot be checked',
+    ),
+    (
+        'weak verb later in a list',
+        lambda d: d['chapters'][0].update(goal='Criar listas e entender índices'),
+        'cannot be checked',
+    ),
+    (
+        'weak verb in English',
+        lambda d: d['chapters'][0].update(goal='Build a list and understand indexes'),
+        'cannot be checked',
+    ),
+    (
+        'weak verb in Spanish',
+        lambda d: d['chapters'][0].update(goal='Crear listas y conocer los índices'),
+        'cannot be checked',
+    ),
     ('weak book goal', lambda d: d.update(goal='Entender Python e criar scripts'), 'goal: uses a verb'),
     ('no topics', lambda d: d['chapters'][0].pop('topics'), 'no topics'),
     ('no minutes', lambda d: d['chapters'][0].pop('minutes'), 'minutes missing'),
     ('chapter without concepts', lambda d: d['concepts'].pop(), 'teaches no concept'),
-    ('improved without mapping', lambda d: d.update(origin='improved', original={'title': 'x'},
-                                                   promise={'goal': 1, 'audience': 1, 'level': 1, 'sequence': 1}),
-     'sources_original empty'),
-    ('too much new content', lambda d: d.update(origin='improved', original={'title': 'x'}, new_content_pct=35,
-                                                promise={'goal': 1, 'audience': 1, 'level': 1, 'sequence': 1}),
-     'above the ~20% limit'),
+    (
+        'improved without mapping',
+        lambda d: d.update(
+            origin='improved', original={'title': 'x'}, promise={'goal': 1, 'audience': 1, 'level': 1, 'sequence': 1}
+        ),
+        'sources_original empty',
+    ),
+    (
+        'too much new content',
+        lambda d: d.update(
+            origin='improved',
+            original={'title': 'x'},
+            new_content_pct=35,
+            promise={'goal': 1, 'audience': 1, 'level': 1, 'sequence': 1},
+        ),
+        'above the ~20% limit',
+    ),
 ]
 
 
-@pytest.mark.parametrize('url', ['https://www.notion.so/Livro-0a1b2c3d4e5f60718293a4b5c6d7e8f9',
-                                 'https://app.notion.com/p/d7e93f537cfa49d6a160aeff28cccc5b'])
+@pytest.mark.parametrize(
+    'url',
+    [
+        'https://www.notion.so/Livro-0a1b2c3d4e5f60718293a4b5c6d7e8f9',
+        'https://app.notion.com/p/d7e93f537cfa49d6a160aeff28cccc5b',
+    ],
+)
 def test_the_notion_copy_link_is_kept(cli, tmp_path, url):
     code, r = validate_with(cli, tmp_path, lambda d: d.update(notion_url=url))
     assert code == 0 and r['ok'], r
@@ -115,10 +154,15 @@ def test_image_choices_real_images_by_context_or_diagrams_only(cli, tmp_path, im
     assert code == 0 and r['ok'], r
 
 
-@pytest.mark.parametrize('goal', ['Calcular a média de uma lista e explicar o resultado',
-                                  'Resolver um conflito de merge e evitar os mais comuns',
-                                  'Tocar a batida do samba a 80 bpm, sabendo onde cai o tempo forte',
-                                  'Explain what a commit records, then make three'])
+@pytest.mark.parametrize(
+    'goal',
+    [
+        'Calcular a média de uma lista e explicar o resultado',
+        'Resolver um conflito de merge e evitar os mais comuns',
+        'Tocar a batida do samba a 80 bpm, sabendo onde cai o tempo forte',
+        'Explain what a commit records, then make three',
+    ],
+)
 def test_checkable_goals_get_no_warning(cli, tmp_path, goal):
     code, r = validate_with(cli, tmp_path, lambda d: d['chapters'][0].update(goal=goal))
     assert code == 0 and not any('cannot be checked' in w for w in r['warnings']), r['warnings']
@@ -137,8 +181,15 @@ def test_brief_creates_a_skeleton_in_the_book_language(cli, book):
     assert r['concepts_you_may_use'] == ['lista'] and r['concepts_to_teach'] == ['laço for']
     assert r['previous']['title'] == 'Listas' and r['next'] is None and r['warm_up_from'] == [1]
     text = read(book / r['file'])
-    for heading in ('# 2. O laço for', '## De onde paramos', '## O laço for', '## 🏋️ Pratique',
-                    '## 🧠 Revisão rápida', '## 📚 Fontes', '🔁 **Revise hoje:** <!-- TODO'):
+    for heading in (
+        '# 2. O laço for',
+        '## De onde paramos',
+        '## O laço for',
+        '## 🏋️ Pratique',
+        '## 🧠 Revisão rápida',
+        '## 📚 Fontes',
+        '🔁 **Revise hoje:** <!-- TODO',
+    ):
         assert heading in text, heading
     # the brief suggests chapter numbers; the writer turns them into a sentence, as a TODO done refuses
     # (the English book's chapters 8 to 11 went out with a bare "Revise hoje: 1, 5, 7")
@@ -160,8 +211,9 @@ def test_brief_never_overwrites_a_chapter(cli, book):
 
 def test_brief_spaced_review_and_previous_summary(cli, book):
     data = load(book / 'book.yaml')
-    data['chapters'] = [{'n': n, 'title': f'Capítulo {n}', 'goal': 'Fazer algo', 'topics': ['t'], 'minutes': 10}
-                        for n in range(1, 9)]
+    data['chapters'] = [
+        {'n': n, 'title': f'Capítulo {n}', 'goal': 'Fazer algo', 'topics': ['t'], 'minutes': 10} for n in range(1, 9)
+    ]
     data['concepts'] = [{'id': f'c{n}', 'name': f'c{n}', 'chapter': n, 'depends': []} for n in range(1, 9)]
     data['progress'] = [{'n': 7, 'done': '2026-11-20', 'summary': 'Ensinou c7.'}]
     save(book / 'book.yaml', data)
@@ -181,6 +233,7 @@ def test_brief_for_an_improved_book_lists_the_original_sections(cli, book):
 
 def test_brief_for_a_translation_points_to_the_original_chapter(cli, book, tmp_path):
     import shutil
+
     shutil.copytree(book, tmp_path / 'python-do-zero')
     data = load(book / 'book.yaml')
     data.update(translation_of='python-do-zero', glossary=[{'source': 'lista', 'target': 'list'}])
@@ -194,8 +247,11 @@ def from_a_file(book, **original):
     (book / 'original').mkdir()
     (book / 'original' / '01-listas.md').write_text('# Listas\n', encoding='utf-8')
     data = load(book / 'book.yaml')
-    data.update(translation_of='python-from-scratch', glossary=[{'source': 'lista', 'target': 'list'}],
-                original={'title': 'Python from scratch', 'where': 'original', 'rights': 'own', **original})
+    data.update(
+        translation_of='python-from-scratch',
+        glossary=[{'source': 'lista', 'target': 'list'}],
+        original={'title': 'Python from scratch', 'where': 'original', 'rights': 'own', **original},
+    )
     for ch in data['chapters']:
         ch['sources_original'] = ['01-listas.md']
     save(book / 'book.yaml', data)
@@ -233,12 +289,16 @@ def test_status_of_a_faithful_translation_asks_for_no_fixed_parts(cli, book):
     assert code == 0 and r['fixed_parts'] == {} and r['next_step'].startswith('audit.py'), r
 
 
-@pytest.mark.parametrize('change, message', [
-    (lambda d: d.pop('original'), 'original needs title, where, rights'),
-    (lambda d: d['original'].pop('rights'), 'original needs rights'),
-    (lambda d: d['original'].update(where='nao-existe'), 'is not a folder of the book'),
-    (lambda d: d['chapters'][1].pop('sources_original'), 'chapter 2: missing sources_original'),
-], ids=['no original', 'no rights', 'no ingested folder', 'chapter without its sections'])
+@pytest.mark.parametrize(
+    'change, message',
+    [
+        (lambda d: d.pop('original'), 'original needs title, where, rights'),
+        (lambda d: d['original'].pop('rights'), 'original needs rights'),
+        (lambda d: d['original'].update(where='nao-existe'), 'is not a folder of the book'),
+        (lambda d: d['chapters'][1].pop('sources_original'), 'chapter 2: missing sources_original'),
+    ],
+    ids=['no original', 'no rights', 'no ingested folder', 'chapter without its sections'],
+)
 def test_a_translation_of_a_file_says_what_it_translates_and_by_what_right(cli, book, change, message):
     data = from_a_file(book)
     change(data)
@@ -258,6 +318,7 @@ REREAD_CODE = re.compile(r'^>>> reread code: ([0-9a-f]{6}) <<<$', re.M)
 @pytest.fixture
 def reread(monkeypatch, capsys):
     """`book.py reread` prints plain text, not JSON: returns (exit code, text, the code among the lines)."""
+
     def run(book, n):
         monkeypatch.setattr(sys, 'argv', ['book.py', 'reread', str(n), '--book', str(book)])
         code = 0
@@ -268,6 +329,7 @@ def reread(monkeypatch, capsys):
         text = capsys.readouterr().out
         found = REREAD_CODE.findall(text)
         return code, text, found[0] if len(found) == 1 else None
+
     return run
 
 
@@ -353,10 +415,13 @@ def test_done_uses_up_the_reread(cli, reread, book):
     assert code == 1 and 'reread' in r['error']
 
 
-@pytest.mark.parametrize('setup, message', [
-    (lambda b: os.remove(b / 'chapters' / '01-listas.md'), 'has no file yet'),
-    (lambda b: edit(b / 'chapters' / '01-listas.md', '## Listas', '## Listas\n\n<!-- TODO: x -->'), 'TODO'),
-])
+@pytest.mark.parametrize(
+    'setup, message',
+    [
+        (lambda b: os.remove(b / 'chapters' / '01-listas.md'), 'has no file yet'),
+        (lambda b: edit(b / 'chapters' / '01-listas.md', '## Listas', '## Listas\n\n<!-- TODO: x -->'), 'TODO'),
+    ],
+)
 def test_done_refuses_an_unfinished_chapter(cli, book, setup, message):
     setup(book)
     code, r = cli('book', 'done', 1, '--summary', 'x', '--book', book)
@@ -368,14 +433,22 @@ def test_done_requires_a_summary(cli, book):
     assert code == 1 and '--summary is required' in r['error']
 
 
-@pytest.mark.parametrize('change, step', [
-    (lambda d, b: d.update(approved_on=''), 'syllabus not approved yet'),
-    (lambda d, b: d.pop('choices'), 'ask the choices'),
-    (lambda d, b: None, 'book.py brief 1'),
-    (lambda d, b: (d.update(progress=[{'n': 1, 'summary': 'a'}, {'n': 2, 'summary': 'b'}]),
-                   os.remove(b / 'chapters' / 'glossario.md')), 'write the fixed parts: glossary'),
-    (lambda d, b: d.update(progress=[{'n': 1, 'summary': 'a'}, {'n': 2, 'summary': 'b'}]), 'audit.py'),
-])
+@pytest.mark.parametrize(
+    'change, step',
+    [
+        (lambda d, b: d.update(approved_on=''), 'syllabus not approved yet'),
+        (lambda d, b: d.pop('choices'), 'ask the choices'),
+        (lambda d, b: None, 'book.py brief 1'),
+        (
+            lambda d, b: (
+                d.update(progress=[{'n': 1, 'summary': 'a'}, {'n': 2, 'summary': 'b'}]),
+                os.remove(b / 'chapters' / 'glossario.md'),
+            ),
+            'write the fixed parts: glossary',
+        ),
+        (lambda d, b: d.update(progress=[{'n': 1, 'summary': 'a'}, {'n': 2, 'summary': 'b'}]), 'audit.py'),
+    ],
+)
 def test_status_next_step(cli, book, change, step):
     data = load(book / 'book.yaml')
     change(data, book)
@@ -411,6 +484,7 @@ def test_brief_refuses_without_the_topic_guide(cli, book):
 
 def test_a_translation_needs_no_research_of_its_own(cli, book, tmp_path):
     import shutil
+
     shutil.copytree(book, tmp_path / 'python-do-zero')
     shutil.rmtree(book / 'research')
     data = load(book / 'book.yaml')
@@ -452,6 +526,7 @@ def test_handoff_without_items_clears_it(cli, book):
 
 def test_a_translation_of_a_book_next_to_it_needs_no_original_fields(cli, book, tmp_path):
     import shutil
+
     shutil.copytree(book, tmp_path / 'python-do-zero')
     data = load(book / 'book.yaml')
     data.update(translation_of='python-do-zero', glossary=[{'source': 'lista', 'target': 'list'}])
@@ -505,6 +580,7 @@ def test_link_to_a_book_not_in_the_library(cli, library):
 def test_review_reports_an_audit_that_did_not_print_json(cli, book, monkeypatch):
     import subprocess
     import types
+
     monkeypatch.setattr(subprocess, 'run', lambda *a, **k: types.SimpleNamespace(stdout='Traceback', stderr='boom'))
     code, r = cli('book', 'review', '--book', book)
     assert r['audit']['errors'] == ['audit.py failed: boom']

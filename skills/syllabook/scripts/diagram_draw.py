@@ -1,4 +1,5 @@
 """Drawing base of diagram.py: colors, reading profiles, the SVG canvas and boxes with text."""
+
 import os
 import sys
 from xml.sax.saxutils import escape
@@ -23,11 +24,26 @@ PALETTE = {
 GRADIENT = ('blue', 'purple', 'red', 'orange')
 KIND_COLOR = {'start': 'gray', 'step': 'blue', 'decision': 'orange', 'end': 'green'}
 # sizes per reading profile: width, body, title, small text; a 6" screen needs bigger letters
-PROFILES = {'large': {'width': 960, 'body': 20, 'title': 26, 'small': 16},
-            'small': {'width': 480, 'body': 14, 'title': 17, 'small': 12.5}}
+PROFILES = {
+    'large': {'width': 960, 'body': 20, 'title': 26, 'small': 16},
+    'small': {'width': 480, 'body': 14, 'title': 17, 'small': 12.5},
+}
 MAX_ELEMENTS = 7  # references/VISUALS.md: more than ~7 main elements overloads the reader
-TYPES = ('flow', 'timeline', 'compare', 'boxes', 'layers', 'tree', 'sequence', 'bars', 'cards', 'scene', 'chord',
-         'fretboard', 'tab')
+TYPES = (
+    'flow',
+    'timeline',
+    'compare',
+    'boxes',
+    'layers',
+    'tree',
+    'sequence',
+    'bars',
+    'cards',
+    'scene',
+    'chord',
+    'fretboard',
+    'tab',
+)
 SCENE_OPS = ('→', '+', '=', '↔')
 
 
@@ -63,11 +79,14 @@ class Canvas:
         fill, border, _, strong_fill = PALETTE[color]
         fill = strong_fill if tint else fill
         if shadow:
-            self.parts.append(f'<rect x="{x}" y="{y + 4}" width="{w}" height="{h}" rx="{rx}" '
-                              f'fill="#3A3226" opacity="0.07"/>')
+            self.parts.append(
+                f'<rect x="{x}" y="{y + 4}" width="{w}" height="{h}" rx="{rx}" fill="#3A3226" opacity="0.07"/>'
+            )
         dash = ' stroke-dasharray="9 6"' if dashed else ''
-        self.parts.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{fill}" '
-                          f'stroke="{border}" stroke-width="2"{dash}/>')
+        self.parts.append(
+            f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{fill}" '
+            f'stroke="{border}" stroke-width="2"{dash}/>'
+        )
 
     def diamond(self, cx, y, w, h, color='orange'):
         _, border, _, fill = PALETTE[color]
@@ -78,9 +97,11 @@ class Canvas:
         size = size or self.p['body']
         family = "'Courier New', Menlo, monospace" if mono else 'system-ui, -apple-system, sans-serif'
         style = ' font-style="italic"' if italic else ''
-        self.parts.append(f'<text x="{x}" y="{y}" font-family="{family}" font-size="{size}" '
-                          f'font-weight="{weight}" text-anchor="{anchor}" fill="{fill}"{style}>'
-                          f'{escape(str(value))}</text>')
+        self.parts.append(
+            f'<text x="{x}" y="{y}" font-family="{family}" font-size="{size}" '
+            f'font-weight="{weight}" text-anchor="{anchor}" fill="{fill}"{style}>'
+            f'{escape(str(value))}</text>'
+        )
 
     def lines(self, x, y, lines, size=None, **kw):
         size = size or self.p['body']
@@ -109,30 +130,47 @@ class Canvas:
         strong = PALETTE[color][2]
         dash = ' stroke-dasharray="9 6"' if dashed else ''
         start = f' marker-start="url(#arrow-{color})"' if both else ''
-        self.parts.append(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{strong}" stroke-width="2.5"'
-                          f'{dash}{start} marker-end="url(#arrow-{color})"/>')
+        self.parts.append(
+            f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{strong}" stroke-width="2.5"'
+            f'{dash}{start} marker-end="url(#arrow-{color})"/>'
+        )
         if label:
             mx, my = (x1 + x2) / 2, (y1 + y2) / 2
             side = 10 if x1 == x2 else 0
-            self.text(mx + side, my - (6 if y1 == y2 else -5), label, size=self.p['small'],
-                      anchor='start' if x1 == x2 else 'middle', fill=strong, weight=600)
+            self.text(
+                mx + side,
+                my - (6 if y1 == y2 else -5),
+                label,
+                size=self.p['small'],
+                anchor='start' if x1 == x2 else 'middle',
+                fill=strong,
+                weight=600,
+            )
 
     def svg(self, title, caption, alt):
         height = round(self.y + self.pad)
-        markers = ''.join(f'<marker id="arrow-{c}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" '
-                          f'markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" '
-                          f'fill="{v[2]}"/></marker>' for c, v in PALETTE.items())
-        stops = ''.join(f'<stop offset="{i / (len(GRADIENT) - 1):g}" stop-color="{PALETTE[c][1]}"/>'
-                        for i, c in enumerate(GRADIENT))
+        markers = ''.join(
+            f'<marker id="arrow-{c}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" '
+            f'markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" '
+            f'fill="{v[2]}"/></marker>'
+            for c, v in PALETTE.items()
+        )
+        stops = ''.join(
+            f'<stop offset="{i / (len(GRADIENT) - 1):g}" stop-color="{PALETTE[c][1]}"/>' for i, c in enumerate(GRADIENT)
+        )
         gradient = f'<linearGradient id="underline" x1="0" y1="0" x2="1" y2="0">{stops}</linearGradient>'
-        return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.w}" height="{height}" '
-                f'viewBox="0 0 {self.w} {height}" role="img">'
-                f'<title>{escape(title)}</title><desc>{escape(alt or caption or title)}</desc>'
-                f'<defs>{markers}{gradient}</defs><rect width="100%" height="100%" fill="{BG}"/>'
-                + ''.join(self.parts) + '</svg>\n'), height
+        return (
+            f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.w}" height="{height}" '
+            f'viewBox="0 0 {self.w} {height}" role="img">'
+            f'<title>{escape(title)}</title><desc>{escape(alt or caption or title)}</desc>'
+            f'<defs>{markers}{gradient}</defs><rect width="100%" height="100%" fill="{BG}"/>'
+            + ''.join(self.parts)
+            + '</svg>\n'
+        ), height
 
 
 # ---------- layouts ----------
+
 
 def header(c, spec):
     lines = c.wrap(spec['title'], c.p['title'], c.w - 2 * c.pad)
@@ -142,8 +180,10 @@ def header(c, spec):
         sub = c.wrap(spec['subtitle'], c.p['small'], c.w - 2 * c.pad)
         c.y += c.p['small'] * 0.3 + c.lines(c.w / 2, c.y, sub, size=c.p['small'], fill=SOFT)
     # the underline in the theme's gradient colors marks the title
-    c.parts.append(f'<rect x="{c.w / 2 - c.w * 0.12}" y="{c.y + 8}" width="{c.w * 0.24}" height="5" rx="2.5" '
-                   f'fill="url(#underline)"/>')
+    c.parts.append(
+        f'<rect x="{c.w / 2 - c.w * 0.12}" y="{c.y + 8}" width="{c.w * 0.24}" height="5" rx="2.5" '
+        f'fill="url(#underline)"/>'
+    )
     c.y += c.pad
 
 

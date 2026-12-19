@@ -250,6 +250,16 @@ def test_the_ci_checks_the_coverage_of_the_new_lines_on_every_system_combined():
     assert settings['project']['default'] == {'target': 'auto', 'threshold': '0.5%'}
 
 
+def test_the_ci_validates_the_sample_book_epub_with_a_pinned_epubcheck():
+    steps = [s for s in kit_workflow()['jobs']['tests']['steps'] if 'EPUBCheck' in s.get('name', '')]
+    assert len(steps) == 1
+    step = steps[0]
+    assert re.fullmatch(r'\d+\.\d+\.\d+', step['env']['EPUBCHECK_VERSION'])
+    assert re.fullmatch(r'[0-9a-f]{64}', step['env']['EPUBCHECK_SHA256'])
+    assert 'sha256sum --check' in step['run'] and '--failonwarnings' in step['run']
+    assert 'build.py --book' in step['run'] and 'tests/fixtures/sample-book' in step['run']
+
+
 def test_the_ci_checks_that_agents_md_matches_claude_md():
     workflow = yaml.safe_load(read(os.path.join(ROOT, '.github', 'workflows', 'tests.yml')))
     lint = workflow['jobs']['lint']

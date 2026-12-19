@@ -71,6 +71,20 @@ jobs:
         run: >-
           coverage report --skip-covered --fail-under=100
           --include=skills/syllabook/scripts/audit.py,skills/syllabook/scripts/book.py,skills/syllabook/scripts/facts.py,skills/syllabook/scripts/common.py
+      - name: The sample book's EPUB passes EPUBCheck
+        # the file the reader opens, checked by the W3C validator; ubuntu-latest already has Java
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        env:
+          EPUBCHECK_VERSION: 5.4.0
+          EPUBCHECK_SHA256: 33350c61038e71dfb3d45a76aed04bf5481e6d5500cb780f6e98db8bbd15a28c
+        run: |
+          cp -r tests/fixtures/sample-book "$RUNNER_TEMP/sample-book"
+          python skills/syllabook/scripts/build.py --book "$RUNNER_TEMP/sample-book" --out "$RUNNER_TEMP/dist" --no-zip
+          curl -fsSL -o "$RUNNER_TEMP/epubcheck.zip" \
+            "https://github.com/w3c/epubcheck/releases/download/v$EPUBCHECK_VERSION/epubcheck-$EPUBCHECK_VERSION.zip"
+          echo "$EPUBCHECK_SHA256  $RUNNER_TEMP/epubcheck.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/epubcheck.zip" -d "$RUNNER_TEMP"
+          java -jar "$RUNNER_TEMP/epubcheck-$EPUBCHECK_VERSION/epubcheck.jar" --failonwarnings "$RUNNER_TEMP"/dist/*.epub
       - name: Keep the coverage data for the job that combines every system
         # some lines run only on Windows, others only on Linux: each job alone would miss them
         shell: bash

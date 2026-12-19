@@ -2,19 +2,17 @@
 
 - [ ] Feito
 
-> **Ajuste (18/12/2026, decisão 1 da [descoberta](contexto/descoberta-2026-12-18.md)):** a descoberta é insumo deste prompt. Atualizar os números do "Contexto" (medição de 18/12: 673 testes, 6 pulados, 97,94%, mínimo de 97%), partir dos itens 1 a 11 dela em vez de redescobri-los e rodar o `cartographer:map --readonly` (passo 3). Pré-condição: o G1 mesclado. Incorporar este bloco ao corpo antes de executar (contrato, item 3).
-
 ```txt
 Escopo: entender o projeto real antes de qualquer decisão. Só leitura: o único arquivo que este prompt grava é prompts/planejamento/saidas/01-diagnostico.md. Fica para depois: as decisões (planejamento 02) e qualquer mudança na skill, nos scripts, na documentação ou no Notion (fila).
 
-Contexto: Projeto Syllabook, versão 0.4.3-dev na main. A reconstrução de nov/2026 terminou com 8 livros publicados na biblioteca real; o roteiro até a v1.0 (plano/V1.md, fases A a E) foi reescrito como a fila do prompts/README.md em 13/12/2026, junto com o CLAUDE.md e a Decisão 12. Este prompt substitui os prompts 1 e 2 de auditoria do Notion (contexto/originais/), sem o que eles tinham de execução: decidir é do 02, executar é da fila. Medição de 13/12/2026 (WSL, Python 3.12, e a CI de 28/11): 648 testes, 646 passam e 2 são pulados no Linux (Pillow não está no requirements-dev.txt), cobertura de ramos 96,26% (mínimo 95%).
+Contexto: Projeto Syllabook, versão 0.4.3-dev na main. A reconstrução de nov/2026 terminou com 8 livros publicados na biblioteca real; o roteiro até a v1.0 (plano/V1.md, fases A a E) foi reescrito como a fila do prompts/README.md em 13/12/2026, junto com o CLAUDE.md e a Decisão 12. Este prompt substitui os prompts 1 e 2 de auditoria do Notion (contexto/originais/), sem o que eles tinham de execução: decidir é do 02, executar é da fila. Medição de 18/12/2026 (Windows, Python 3.12, descoberta): 673 testes, 6 pulados (zensical, shellcheck e 4 de workflow, que precisam de bash), cobertura total de 97,94% (mínimo 97%). A descoberta de 18/12/2026 (contexto/descoberta-2026-12-18.md, decisão 1) é insumo: partir dos itens 1 a 11 dela em vez de redescobri-los. A decisão do dono de 19/12/2026 sobre dois repositórios (contexto/repositorios-2026-12-19.md, prompt R1) também é insumo. Pré-condição: o G1 mesclado.
 
 Tarefa: Fazer a auditoria do repositório, da skill, dos testes e da biblioteca, cruzar com as ideias do Notion, e gravar o relatório que o 02 usa para as decisões.
 
 ## 1. Ler antes
 - CLAUDE.md, prompts/README.md (contrato e "Ordem"), prompts/planejamento/README.md ("Fontes e confiabilidade"), docs/decisions/README.md e os 12 registros, docs/testing.md, evals/README.md, CONTRIBUTING.md.
 - plano/V1.md inteiro (o roteiro que virou a fila) e, em plano/PLANO.md, só as seções 2 (decisões), 17 (fases), 19 (fora do escopo) e 22 (idiomas).
-- contexto/notion-syllabook-2026-12-13.md e contexto/originais/.
+- contexto/notion-syllabook-2026-12-13.md, contexto/originais/, contexto/descoberta-2026-12-18.md e contexto/repositorios-2026-12-19.md.
 - skills/syllabook/SKILL.md inteiro; dos modes/ e references/, só o índice (títulos) e o que o passo 4 pedir. Não ler os pilotos um por um.
 
 ## 2. Estado do repositório (sem alterar nada)
@@ -47,7 +45,7 @@ Em no máximo uma página: a fila nova (prompts 01 a 08) cobre tudo o que o plan
 Gravar prompts/planejamento/saidas/01-diagnostico.md com: estado do repositório e números dos testes; fontes consultadas e limitações de acesso; mapa (com o caminho dos diagramas do cartographer); diagnóstico das instruções da skill; cobertura por script; lacunas de qualidade com risco e custo; tabela dos livros; tabela das ideias do Notion; avaliação do processo; riscos; perguntas para o dono (insumo do 02), cada uma com opções e uma recomendação. Marcar o que é fato confirmado, inferência e recomendação.
 
 ## Validação
-O relatório responde aos oito passos, cita arquivos e diferencia fato de hipótese. `git status` mostra só o arquivo novo em saidas/.
+O relatório responde aos oito passos, cita arquivos e diferencia fato de hipótese. `git status` mostra só o arquivo novo em saidas/ e este prompt, com o ajuste de 18/12 incorporado (contrato, item 3).
 
 ## Git
 Não commitar ainda: o 02 continua na mesma branch, `docs/planejamento-diagnostico-e-decisoes`, criada aqui a partir da main atualizada.

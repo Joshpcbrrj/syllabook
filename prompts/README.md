@@ -49,7 +49,7 @@ Todo prompt segue o modelo [\_modelo.md](_modelo.md): **Escopo** (o que entra e 
 ### Bloco A: até a v1.0
 
 - [x] [01 — Defeitos que as traduções revelaram (antiga fase A)](feitos/01-defeitos-das-traducoes.md)
-- [ ] [02 — Conferir a biblioteca real (antiga fase B)](02-conferir-a-biblioteca-real.md) (preparado pelo ciclo 01 em 19/12/2026, [diário](planejamento/saidas/diario.md); inclui a âncora com emoji e as datas de livro en-GB)
+- [x] [02 — Conferir a biblioteca real (antiga fase B)](feitos/02-conferir-a-biblioteca-real.md) (preparado pelo ciclo 01 em 19/12/2026, [diário](planejamento/saidas/diario.md); inclui a âncora com emoji e as datas de livro en-GB)
 - [x] [03 — Base de qualidade da CI: versões fixas, cobertura por módulo e segurança](feitos/03-base-de-qualidade-da-ci.md) (adiantado: feito antes do planejamento)
 - Q1 — Qualidade (1/2), CI: `tools/patch_coverage.py` (local e na CI) e Codecov (o dono instala o app), `epubcheck` no EPUB do livro de exemplo, Python 3.14 no Linux (a regra "Proteger a main" atualizada no dia do merge) e `ruff format --check` na CI e no pre-commit, com a reformatação num commit separado (decisão 6 da descoberta; perguntas 9, 11, 16 e 17 do P02; a escrever)
 - Q2 — Qualidade (2/2), testes: `report.py` nos 100% e na lista da CI, as regras do `images.py` sem teste (286, 290-291: repositório inválido ou sem licença) e revisão do `tests/` com o `test-suite-reviewer` (decisão 6 da descoberta; perguntas 10 e 17 do P02; a escrever)
@@ -64,7 +64,7 @@ Todo prompt segue o modelo [\_modelo.md](_modelo.md): **Escopo** (o que entra e 
 
 ### Horizonte (sem prompt pronto)
 
-Depois da v1.0, na ordem do `plano/V1.md` ("Depois da v1.0"), com as ideias aprovadas no planejamento 02 encaixadas pelo ciclo 05: refazer os livros antigos com o modo 5; Violão do zero; Docker Compose na prática para o Compose 5.8; cópia no Notion pela API; livros sugeridos. Situação de cada ideia do Notion: [planejamento/saidas/02-decisoes.md](planejamento/saidas/02-decisoes.md).
+Depois da v1.0, na ordem do `plano/V1.md` ("Depois da v1.0"), com as ideias aprovadas no planejamento 02 encaixadas pelo ciclo 05: refazer os livros antigos com o modo 5 (o que cada um precisa: [planejamento/saidas/02-achados-para-o-modo-5.md](planejamento/saidas/02-achados-para-o-modo-5.md)); Violão do zero; Docker Compose na prática para o Compose 5.8; cópia no Notion pela API; livros sugeridos. Situação de cada ideia do Notion: [planejamento/saidas/02-decisoes.md](planejamento/saidas/02-decisoes.md).
 
 - Cópia no Notion: a pessoa escolhe o formato (sem as questões, ideia 1, ou com as questões num módulo final em subpáginas, ideia 5), junto com a cópia pela API.
 - "Conceitos primeiro, projeto testado no fim" e "só conceitual" como opções da ementa; o projeto contínuo continua o padrão (ideia 4; avaliação 12).

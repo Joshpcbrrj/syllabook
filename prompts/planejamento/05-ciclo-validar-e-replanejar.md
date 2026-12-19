@@ -36,5 +36,5 @@ Os mesmos comandos do passo 1. O diário tem a entrada nova e o próximo prompt 
 - PR com o template. Não fazer push sem autorização.
 
 ## Relatório final
-Resultado da validação (com números), aprendizado em três linhas, o que mudou no próximo prompt, se o Notion foi atualizado (ou o que ficou desatualizado nele) e qual prompt executar em seguida.
+Resultado da validação (com números), aprendizado em três linhas, o que mudou no próximo prompt, se o Notion foi atualizado (ou o que ficou desatualizado nele) e qual prompt executar em seguida. O comando dele só vem depois do merge conferido do PR do ciclo (contrato, item 10).
 ```

@@ -69,3 +69,14 @@ def test_each_session_ends_with_the_command_for_the_next_one():
     assert '10. **Uma sessão por prompt' in contract and 'Execute o prompt prompts/' in contract
     assert 'contrato, item 10' in read(os.path.join(PROMPTS, '_modelo.md'))
     assert 'Uma sessão por prompt' in read(os.path.join(ROOT, 'CLAUDE.md'))
+
+
+def test_with_a_pull_request_the_next_command_waits_for_the_checked_merge():
+    """Owner's decision 7 (18/12/2026): after a PR, the next command comes only once the merge is checked."""
+    contract = read(os.path.join(PROMPTS, 'README.md'))
+    checks = ('gh pr view <PR> --json state,mergeCommit,statusCheckRollup', 'gh run list --branch main --commit <SHA>')
+    for check in checks:
+        assert check in contract
+    assert 'depois do merge conferido' in contract
+    assert 'depois do merge conferido' in read(os.path.join(PROMPTS, '_modelo.md'))
+    assert 'depois do merge conferido' in read(os.path.join(ROOT, 'CLAUDE.md'))

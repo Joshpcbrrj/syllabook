@@ -42,5 +42,5 @@ Tarefa: uma frase com o resultado esperado.
 - Commit: `tipo: descrição em inglês`.
 
 ## Relatório final (além do contrato)
-O que o próximo prompt precisa saber. Última linha: o comando da próxima sessão (contrato, item 10).
+O que o próximo prompt precisa saber. Última linha: o comando da próxima sessão, que, se a sessão abriu um PR, só vem depois do merge conferido (contrato, item 10).
 ```

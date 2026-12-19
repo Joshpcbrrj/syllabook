@@ -53,6 +53,7 @@ Todo prompt segue o modelo [\_modelo.md](_modelo.md): **Escopo** (o que entra e 
 - [x] [03 — Base de qualidade da CI: versões fixas, cobertura por módulo e segurança](feitos/03-base-de-qualidade-da-ci.md) (adiantado: feito antes do planejamento)
 - Q1 — Qualidade dos testes: `tools/patch_coverage.py`, Codecov, `report.py` nos 100% e revisão do `tests/` (decisão 6 da descoberta; a escrever)
 - S1 — Skill no padrão dos guias: `compatibility`, `references/TROUBLESHOOTING.md`, texto neutro e `agents/openai.yaml` (decisões 3 e 4); GitHub Pages como entrega principal, com EPUB e Notion opcionais e, no Notion, acesso conferido e link da página raiz pedido (decisão 9; o P02 decide se fica no S1 ou vira prompt próprio, antes do 04; a escrever)
+- R1 — Dois repositórios: a biblioteca nasce de `assets/library/` (ou do zip da release), sem o `syllabook-library` (decisão do dono de 19/12/2026, [contexto/repositorios-2026-12-19.md](planejamento/contexto/repositorios-2026-12-19.md); o P02 decide a posição, antes do 04; a escrever)
 - [ ] [04 — Avaliações finais e skill congelada (antiga fase C)](04-avaliacoes-finais-e-skill-congelada.md)
 - [ ] [05 — Vídeo demonstrativo com o reshoot](05-video-demonstrativo-com-reshoot.md)
 - [ ] [06 — Documentação (1/2): `plano/` fora do git, README e mapa do repositório (antiga fase D)](06-documentacao-1-2-readme-e-mapa.md)

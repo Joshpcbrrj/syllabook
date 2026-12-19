@@ -1,38 +1,27 @@
-## What changes
+<!-- Título: `tipo: descrição (Prompt NN · versão)`, por exemplo `fix: links das traduções (Prompt 01 · 0.4.3)`. Sem prompt ou sem versão nova, só a parte que existe. -->
 
-<!-- One or two sentences. Link the issue: "Closes #123". If it runs a prompt of the queue, name it: "Prompt 03". -->
+## O que muda
 
-## Why
+<!-- Um item por mudança, com o motivo. Cite a issue ("Fecha #123"), o prompt e as decisões (docs/decisions/, decisões do dono). Se contraria um registro de docs/decisions/, explique por quê. -->
 
-<!-- The problem the change solves. -->
+## Como testar
 
-## How I checked it
+<!-- Passos que o revisor repete: comandos, um livro de exemplo, o site ou o EPUB gerado. -->
 
-<!-- The commands and their numbers: tests passed and skipped, coverage, a sample book built, image previews, evals run (case, model, cost, result). -->
+### Evidências locais
 
-## Before sending
+<!-- Os números: testes aprovados e pulados (e por quê), cobertura total e dos arquivos mexidos, lint, actionlint, traduções, AGENTS.md, testes vistos falhando antes da correção, avaliações (caso, modelo, votos, custo). O que só se confere na CI ou numa sessão de livro de verdade fica dito aqui. -->
 
-**Tests and CI**
+## Checklist
 
-- [ ] `pytest --cov -rs` passes, with coverage at the minimum in `pyproject.toml` or more and no test skipped for a missing tool of `requirements-dev.txt`.
-- [ ] `audit.py`, `book.py`, `facts.py` and `common.py` still at 100% (`coverage report --include=...` as in the CI).
-- [ ] `ruff check .` and `actionlint` pass; `python tools/translation.py check` reports nothing.
-- [ ] A new rule in a script came with its test case (a line in `ERRORS` or `WARNINGS`), written first and seen failing.
-
-**The skill**
-
-- [ ] If I changed the skill's instructions (`SKILL.md`, `modes/`, `references/`), I ran the eval that covers that part (`evals/README.md`) with a cost cap, and recorded it in `evals/RESULTADOS.md`; or I said here why not.
-- [ ] Skill and code in English; short sentences; one term per concept.
-- [ ] If `skills/syllabook/assets/library/` changed, I said here that `syllabook-library` needs `tools/sync_template.py` after the merge.
-
-**Docs, version and queue**
-
-- [ ] If I changed an English documentation page, I updated the `.pt-BR.md` version and ran `stamp` (or said here that it needs translating).
-- [ ] `CHANGELOG.md` updated under "Unreleased" ("Development" for prompts, CI and `CLAUDE.md`); while it has notes, the version ends in `-dev` in `common.py` and `SKILL.md`.
-- [ ] If this PR runs a prompt, its "Feito" box is checked, the file moved to `prompts/feitos/` and the links updated.
-- [ ] If it goes against a decision in `docs/decisions/`, I explained why above.
-
-**Safety**
-
-- [ ] Nothing copied from third parties beyond short quotations with their source.
-- [ ] No personal data, passwords or tokens.
+- [ ] `pytest --cov -rs` passa, com a cobertura no mínimo do `pyproject.toml` ou acima, e nenhum teste pulado por falta de uma ferramenta do `requirements-dev.txt`
+- [ ] `audit.py`, `book.py`, `facts.py` e `common.py` continuam em 100% (`coverage report --include=...`, como na CI)
+- [ ] `ruff check .` e `actionlint` passam; `python tools/translation.py check` e `python tools/instructions.py --check` não acusam nada
+- [ ] Regra nova num script veio com o caso de teste (uma linha em `ERRORS` ou `WARNINGS`), escrito antes e visto falhando
+- [ ] Mudança nas instruções da skill (`SKILL.md`, `modes/`, `references/`) rodou a avaliação da parte mudada, com teto de custo, registrada em `evals/RESULTADOS.md`; ou está dito acima por que não
+- [ ] Página em inglês mudada tem a `.pt-BR.md` atualizada e o `stamp`
+- [ ] `CHANGELOG.md` atualizado em "Unreleased" ("Development" para prompts, CI e `CLAUDE.md`); com notas lá, a versão termina em `-dev` em `common.py` e no `SKILL.md`
+- [ ] Mudança no `CLAUDE.md` veio com o `AGENTS.md` sincronizado (`python tools/instructions.py --sync`)
+- [ ] Se mudou `skills/syllabook/assets/library/`, está dito acima que o `syllabook-library` precisa do `tools/sync_template.py` depois do merge
+- [ ] Se executa um prompt, a caixa "Feito" está marcada, o arquivo foi para `prompts/feitos/` e os links foram atualizados
+- [ ] Nada copiado de terceiros além de citações curtas com a fonte; nenhum dado pessoal, senha ou token

@@ -49,7 +49,7 @@ Todo prompt segue o modelo [\_modelo.md](_modelo.md): **Escopo** (o que entra e 
 ### Bloco A: até a v1.0
 
 - [x] [01 — Defeitos que as traduções revelaram (antiga fase A)](feitos/01-defeitos-das-traducoes.md)
-- [ ] [02 — Conferir a biblioteca real (antiga fase B)](02-conferir-a-biblioteca-real.md)
+- [ ] [02 — Conferir a biblioteca real (antiga fase B)](02-conferir-a-biblioteca-real.md) (preparado pelo ciclo 01 em 19/12/2026, [diário](planejamento/saidas/diario.md); inclui a âncora com emoji e as datas de livro en-GB)
 - [x] [03 — Base de qualidade da CI: versões fixas, cobertura por módulo e segurança](feitos/03-base-de-qualidade-da-ci.md) (adiantado: feito antes do planejamento)
 - Q1 — Qualidade (1/2), CI: `tools/patch_coverage.py` (local e na CI) e Codecov (o dono instala o app), `epubcheck` no EPUB do livro de exemplo, Python 3.14 no Linux (a regra "Proteger a main" atualizada no dia do merge) e `ruff format --check` na CI e no pre-commit, com a reformatação num commit separado (decisão 6 da descoberta; perguntas 9, 11, 16 e 17 do P02; a escrever)
 - Q2 — Qualidade (2/2), testes: `report.py` nos 100% e na lista da CI, as regras do `images.py` sem teste (286, 290-291: repositório inválido ou sem licença) e revisão do `tests/` com o `test-suite-reviewer` (decisão 6 da descoberta; perguntas 10 e 17 do P02; a escrever)

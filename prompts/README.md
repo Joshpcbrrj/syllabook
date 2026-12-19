@@ -34,7 +34,12 @@ Todo prompt segue o modelo [\_modelo.md](_modelo.md): **Escopo** (o que entra e 
 
 ## Ordem
 
-**Antes de tudo:** a rodada de [planejamento](planejamento/README.md). A fila abaixo vem do roteiro até a v1.0 (`plano/V1.md`, fases A a E, decididas com o dono em 28/11/2026), reescrito como prompts em 13/12/2026, com dois prompts novos: a base de qualidade da CI (03) e o vídeo demonstrativo (05). As ideias do Notion entram na fila só depois de decididas no planejamento 02.
+**Antes de tudo:** a governança (G1) e a rodada de [planejamento](planejamento/README.md). A fila abaixo vem do roteiro até a v1.0 (`plano/V1.md`, fases A a E, decididas com o dono em 28/11/2026), reescrito como prompts em 13/12/2026, com dois prompts novos: a base de qualidade da CI (03) e o vídeo demonstrativo (05). A [descoberta de 18/12/2026](planejamento/contexto/descoberta-2026-12-18.md) acrescentou G1, Q1 e S1 e fixou a ordem: PR #9 → G1 → P01 → P02 → 01 → 02 → Q1 → S1 → 04 → 05 a 08. As ideias do Notion entram na fila só depois de decididas no planejamento 02. Itens sem caixa ainda não têm arquivo: ganham caixa e link quando o prompt for escrito.
+
+### Bloco G: governança
+
+- PR #9 — uma sessão por prompt, com o comando da próxima só depois do merge conferido (ajustado pela decisão 7; mesclar antes do G1)
+- [ ] [G1 — Governança para dois agentes: AGENTS.md, conferência após o merge e Notion](G1-governanca-para-dois-agentes.md)
 
 ### Bloco P: planejamento
 
@@ -46,6 +51,8 @@ Todo prompt segue o modelo [\_modelo.md](_modelo.md): **Escopo** (o que entra e 
 - [ ] [01 — Defeitos que as traduções revelaram (antiga fase A)](01-defeitos-das-traducoes.md)
 - [ ] [02 — Conferir a biblioteca real (antiga fase B)](02-conferir-a-biblioteca-real.md)
 - [x] [03 — Base de qualidade da CI: versões fixas, cobertura por módulo e segurança](feitos/03-base-de-qualidade-da-ci.md) (adiantado: feito antes do planejamento)
+- Q1 — Qualidade dos testes: `tools/patch_coverage.py`, Codecov, `report.py` nos 100% e revisão do `tests/` (decisão 6 da descoberta; a escrever)
+- S1 — Skill no padrão dos guias: `compatibility`, `references/TROUBLESHOOTING.md`, texto neutro e `agents/openai.yaml` (decisões 3 e 4); GitHub Pages como entrega principal, com EPUB e Notion opcionais e, no Notion, acesso conferido e link da página raiz pedido (decisão 9; o P02 decide se fica no S1 ou vira prompt próprio, antes do 04; a escrever)
 - [ ] [04 — Avaliações finais e skill congelada (antiga fase C)](04-avaliacoes-finais-e-skill-congelada.md)
 - [ ] [05 — Vídeo demonstrativo com o reshoot](05-video-demonstrativo-com-reshoot.md)
 - [ ] [06 — Documentação (1/2): `plano/` fora do git, README e mapa do repositório (antiga fase D)](06-documentacao-1-2-readme-e-mapa.md)

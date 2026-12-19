@@ -3,8 +3,10 @@
 # Turn it on once per clone: git config core.hooksPath .githooks
 if command -v ruff >/dev/null 2>&1; then
     ruff check . || exit 1
+    ruff format --check . || exit 1
 else
     python -m ruff check . || exit 1
+    python -m ruff format --check . || exit 1
 fi
 python tools/translation.py check || exit 1
 # AGENTS.md (read by Codex) must go in the commit identical to CLAUDE.md

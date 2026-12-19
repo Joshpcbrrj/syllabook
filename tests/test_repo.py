@@ -220,6 +220,20 @@ def test_the_pre_commit_hook_runs_the_lint():
     assert 'tools/instructions.py --staged' in read(hook)
 
 
+def kit_workflow():
+    return yaml.safe_load(read(os.path.join(ROOT, '.github', 'workflows', 'tests.yml')))
+
+
+def test_the_ci_and_the_pre_commit_hook_check_the_format():
+    lint = kit_workflow()['jobs']['lint']
+    assert any(step.get('run') == 'ruff format --check .' for step in lint['steps'])
+    hook = read(os.path.join(ROOT, '.githooks', 'pre-commit'))
+    assert 'ruff format --check .' in hook and 'python -m ruff format --check .' in hook
+    # the reformatting commit is hidden from git blame
+    revs = read(os.path.join(ROOT, '.git-blame-ignore-revs'))
+    assert re.search(r'^[0-9a-f]{40}$', revs, re.M)
+
+
 def test_the_ci_checks_that_agents_md_matches_claude_md():
     workflow = yaml.safe_load(read(os.path.join(ROOT, '.github', 'workflows', 'tests.yml')))
     lint = workflow['jobs']['lint']

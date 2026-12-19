@@ -29,6 +29,8 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - name: Lint the code
         run: ruff check .
+      - name: Check the code format
+        run: ruff format --check .
       - name: Lint the workflows
         run: actionlint .github/workflows/*.yml skills/syllabook/assets/library/.github/workflows/*.yml
       - name: AGENTS.md (read by Codex) is identical to CLAUDE.md

@@ -22,6 +22,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import unicodedata
 import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -41,6 +42,8 @@ def collection(data):
         return COLLECTIONS['translated']
     return COLLECTIONS.get(data.get('origin'), 'created-books')
 GITHUB_UPLOAD_LIMIT = 100  # files per upload on GitHub's website
+# a link to a heading of the book: "](#id)" or "](file.md#id)", never another site's page
+HEADING_LINK = re.compile(r'(\]\((?![a-z][a-z0-9+.-]*:)[^)\s#]*#)([^)\s]+)\)', re.I)
 LINK_MD = re.compile(r'\]\((?!https?:)([^)#\s]+\.md)(#[^)\s]+)?\)')
 DETAILS_OPEN = re.compile(r'^\s*<details>\s*$')
 SUMMARY = re.compile(r'^\s*<summary>(.*?)</summary>\s*$')
@@ -229,7 +232,7 @@ def epub_markdown(files, lab):
         # explicit ids on the chapter titles, so links between chapters survive the merge
         anchor = file_id(path)
         text = re.sub(r'^# (.+)$', lambda m, a=anchor: f'# {m.group(1)} {{#{a}}}', text, count=1, flags=re.M)
-        text = LINK_MD.sub(lambda m: f']({m.group(2) or "#" + file_id(m.group(1))})', text)
+        text = LINK_MD.sub(lambda m: f']({m.group(2) or "#" + file_id(m.group(1))})', epub_anchors(text))
         text, found = split_answers(text, len(answers) + 1)
         answers += [(k, h1(path), s, b) for k, s, b in found]
         parts.append(text)
@@ -461,10 +464,26 @@ def cmd_lists(args):
     out({'books': len(books), 'updated': updated})
 
 
+def heading_links(text, fix):
+    """The Markdown links to headings as GitHub writes their ids: "## 🧠 Revisão rápida" is #-revisão-rápida,
+    the emoji's space kept as a "-", the accents kept. The website and the EPUB write them their own way: each
+    link to a heading of the book (not to another site) gets its fragment through fix."""
+    return HEADING_LINK.sub(lambda m: m.group(1) + (fix(m.group(2)) or m.group(2)) + ')', text)
+
+
 def site_anchors(text):
-    """Links to a heading with an emoji: GitHub's anchor keeps a leading "-" ("## 🎯 Teste" -> #-teste), the
-    website's drops it (#teste). The Markdown follows GitHub; the website copy loses the "-"."""
-    return re.sub(r'(\]\([^)\s]*#)-+(?=\w)', r'\1', text)
+    """Zensical (Python-Markdown) drops the accents and the "-" left at either end or doubled by an emoji:
+    #-revisão-rápida -> #revisao-rapida."""
+    def fix(fragment):
+        plain = unicodedata.normalize('NFKD', fragment).encode('ascii', 'ignore').decode()
+        return re.sub(r'-{2,}', '-', plain).strip('-')
+    return heading_links(text, fix)
+
+
+def epub_anchors(text):
+    """Pandoc drops everything up to a heading's first letter and keeps the accents: #-revisão-rápida ->
+    #revisão-rápida."""
+    return heading_links(text, lambda fragment: re.sub(r'^[\W\d_]+', '', fragment))
 
 
 def collapsible(text):

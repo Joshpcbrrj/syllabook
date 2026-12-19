@@ -1,4 +1,5 @@
 """install/: the Docling installers and the helper that edits the Claude app's settings."""
+
 import json
 import os
 import shutil
@@ -14,8 +15,10 @@ import add_docling_to_claude as helper  # noqa: E402
 
 def test_adds_docling_at_the_top_level_and_keeps_everything_else(tmp_path):
     config = tmp_path / 'claude_desktop_config.json'
-    config.write_text(json.dumps({'preferences': {'sidebarMode': 'chat'},
-                                  'mcpServers': {'other': {'command': 'x'}}}), encoding='utf-8')
+    config.write_text(
+        json.dumps({'preferences': {'sidebarMode': 'chat'}, 'mcpServers': {'other': {'command': 'x'}}}),
+        encoding='utf-8',
+    )
     helper.add(str(config), '/home/me/.local/bin/uvx')
     data = json.loads(config.read_text(encoding='utf-8'))
     assert data['preferences'] == {'sidebarMode': 'chat'} and data['mcpServers']['other'] == {'command': 'x'}
@@ -74,8 +77,9 @@ def test_command_line(tmp_path, monkeypatch, capsys):
 
 @pytest.mark.skipif(not shutil.which('shellcheck'), reason='shellcheck not installed')
 def test_the_shell_installer_passes_shellcheck():
-    r = subprocess.run(['shellcheck', os.path.join(ROOT, 'install', 'install-docling.sh')],
-                       capture_output=True, text=True)
+    r = subprocess.run(
+        ['shellcheck', os.path.join(ROOT, 'install', 'install-docling.sh')], capture_output=True, text=True
+    )
     assert r.returncode == 0, r.stdout
 
 
@@ -83,7 +87,9 @@ def test_the_shell_installer_passes_shellcheck():
 def test_the_powershell_installer_parses():
     shell = shutil.which('pwsh') or shutil.which('powershell')
     path = os.path.join(ROOT, 'install', 'install-docling.ps1')
-    command = ('$e = $null; [System.Management.Automation.Language.Parser]::ParseFile('
-               f"'{path}', [ref]$null, [ref]$e) | Out-Null; if ($e.Count) {{ $e; exit 1 }}")
+    command = (
+        '$e = $null; [System.Management.Automation.Language.Parser]::ParseFile('
+        f"'{path}', [ref]$null, [ref]$e) | Out-Null; if ($e.Count) {{ $e; exit 1 }}"
+    )
     r = subprocess.run([shell, '-NoProfile', '-Command', command], capture_output=True, text=True)
     assert r.returncode == 0, r.stdout + r.stderr

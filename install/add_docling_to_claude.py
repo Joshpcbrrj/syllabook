@@ -8,6 +8,7 @@ Linux), saves a backup next to it (.bak), and puts the "docling" entry under "mc
 at the top level of the file, never inside "preferences". Running it again only updates
 the entry. Restart the Claude app afterwards. See docs/integrations/docling.md.
 """
+
 import argparse
 import glob
 import json
@@ -28,8 +29,9 @@ def candidates():
         appdata, local = os.environ.get('APPDATA', ''), os.environ.get('LOCALAPPDATA', '')
         found = [os.path.join(appdata, 'Claude', 'claude_desktop_config.json')]
         # the Microsoft Store install and newer app versions keep it under LOCALAPPDATA
-        found += glob.glob(os.path.join(local, 'Packages', 'Claude_*', 'LocalCache', 'Roaming', 'Claude',
-                                        'claude_desktop_config.json'))
+        found += glob.glob(
+            os.path.join(local, 'Packages', 'Claude_*', 'LocalCache', 'Roaming', 'Claude', 'claude_desktop_config.json')
+        )
         found += glob.glob(os.path.join(local, 'Claude-Data', '*', 'claude_desktop_config.json'))
         return found
     if sys.platform == 'darwin':
@@ -49,8 +51,9 @@ def add(config_path, uvx):
         try:
             settings = json.loads(text) if text.strip() else {}
         except json.JSONDecodeError as e:
-            sys.exit(f'{config_path} is not valid JSON ({e}); fix it or remove it, then run this again. '
-                     'Nothing was changed.')
+            sys.exit(
+                f'{config_path} is not valid JSON ({e}); fix it or remove it, then run this again. Nothing was changed.'
+            )
         shutil.copyfile(config_path, config_path + '.bak')
     settings.setdefault('mcpServers', {})['docling'] = {'command': uvx, **SERVER}
     os.makedirs(os.path.dirname(config_path), exist_ok=True)

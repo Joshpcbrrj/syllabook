@@ -16,6 +16,7 @@ folder, the user name, e-mail addresses and anything that looks like a token or 
 replaced before anything is printed or sent. Never pass passages of the book or of the user's
 materials.
 """
+
 import argparse
 import getpass
 import os
@@ -36,8 +37,12 @@ MAX_URL = 8000  # GitHub refuses longer links; browsers and proxies too
 MAX_ERROR_LINES = 40  # the end of a traceback is what matters; fewer lines if the link gets too long
 
 SECRETS = [
-    r'\bgh[pousr]_[A-Za-z0-9]{20,}', r'\bgithub_pat_\w{20,}', r'\bsk-[A-Za-z0-9_-]{20,}',
-    r'\b(?:secret|ntn)_[A-Za-z0-9]{20,}', r'\bxox[abprs]-[A-Za-z0-9-]{10,}', r'\bAKIA[0-9A-Z]{16}\b',
+    r'\bgh[pousr]_[A-Za-z0-9]{20,}',
+    r'\bgithub_pat_\w{20,}',
+    r'\bsk-[A-Za-z0-9_-]{20,}',
+    r'\b(?:secret|ntn)_[A-Za-z0-9]{20,}',
+    r'\bxox[abprs]-[A-Za-z0-9-]{10,}',
+    r'\bAKIA[0-9A-Z]{16}\b',
     r'\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}',  # JWT
 ]
 KEY_VALUE = re.compile(r'(?i)\b(token|password|passwd|pwd|secret|api[_-]?key|authorization)(\s*[=:]\s*)("[^"]*"|\S+)')
@@ -113,10 +118,12 @@ def build(what, location, command='', error='', expected=''):
         lines //= 2
     if len(url) > MAX_URL:
         fail('the report is too long for a link: shorten --what and --expected')
-    body = (f'### Where is the error? (Onde está o erro?)\n\n{WHERE}\n\n'
-            f'### Book and chapter, or file (Livro e capítulo, ou arquivo)\n\n{location}\n\n'
-            f'### What is wrong? (O que está errado?)\n\n{text}\n\n'
-            f'### What would be correct? (Qual seria o certo?) — optional\n\n{expected or "_No response_"}\n')
+    body = (
+        f'### Where is the error? (Onde está o erro?)\n\n{WHERE}\n\n'
+        f'### Book and chapter, or file (Livro e capítulo, ou arquivo)\n\n{location}\n\n'
+        f'### What is wrong? (O que está errado?)\n\n{text}\n\n'
+        f'### What would be correct? (Qual seria o certo?) — optional\n\n{expected or "_No response_"}\n'
+    )
     return title, body, url
 
 
@@ -127,8 +134,13 @@ def send(title, body):
         return None, 'GitHub CLI (gh) not found'
     if subprocess.run([gh, 'auth', 'status'], capture_output=True).returncode != 0:
         return None, 'gh is not logged in (gh auth login)'
-    done = subprocess.run([gh, 'issue', 'create', '--repo', REPO, '--title', title, '--body-file', '-'],
-                          input=body, capture_output=True, text=True, encoding='utf-8')
+    done = subprocess.run(
+        [gh, 'issue', 'create', '--repo', REPO, '--title', title, '--body-file', '-'],
+        input=body,
+        capture_output=True,
+        text=True,
+        encoding='utf-8',
+    )
     if done.returncode != 0:
         return None, scrub(done.stderr.strip().splitlines()[-1] if done.stderr.strip() else 'gh issue create failed')
     return done.stdout.strip().splitlines()[-1], None

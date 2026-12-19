@@ -1,4 +1,5 @@
 """projects.py: assembling projects from code blocks, evolving them, running and checking them."""
+
 import os
 import sys
 
@@ -14,10 +15,16 @@ def add(book, chapter_file, text):
 
 
 def project_block(name, run=None, expect=None):
-    marker = f'<!-- project: {name}' + (f' | run: "{PY}" main.py' if run else '') + \
-             (f' | expect: {expect}' if expect else '') + ' -->'
-    return (f'{marker}\n\n**main.py**\n\n```python\nfrom util import dobro\n# mostra o dobro de 21\n'
-            f'print(dobro(21))\n```\n\n**util.py**\n\n```python\ndef dobro(n):\n    return n * 2\n```')
+    marker = (
+        f'<!-- project: {name}'
+        + (f' | run: "{PY}" main.py' if run else '')
+        + (f' | expect: {expect}' if expect else '')
+        + ' -->'
+    )
+    return (
+        f'{marker}\n\n**main.py**\n\n```python\nfrom util import dobro\n# mostra o dobro de 21\n'
+        f'print(dobro(21))\n```\n\n**util.py**\n\n```python\ndef dobro(n):\n    return n * 2\n```'
+    )
 
 
 def test_a_project_is_assembled_and_runs(cli, book):
@@ -33,8 +40,12 @@ def test_a_project_is_assembled_and_runs(cli, book):
 def test_one_chapter_of_a_running_project_uses_the_files_of_the_earlier_chapters(cli, book):
     # chapter 1 writes main.py and util.py; chapter 2 changes only util.py: the project must still run
     add(book, '01-listas.md', project_block('calc', run=True, expect='42'))
-    add(book, '02-o-laco-for.md', f'<!-- project: calc | run: "{PY}" main.py | expect: 63 -->\n\n**util.py**\n\n'
-                                  '```python\ndef dobro(n):\n    # agora é o triplo\n    return n * 3\n```')
+    add(
+        book,
+        '02-o-laco-for.md',
+        f'<!-- project: calc | run: "{PY}" main.py | expect: 63 -->\n\n**util.py**\n\n'
+        '```python\ndef dobro(n):\n    # agora é o triplo\n    return n * 3\n```',
+    )
     code, r = cli('projects', '--book', book, '--chapter', 2)
     assert code == 0 and r['ok'], r
     assert r['projects'][0]['files'] == ['main.py', 'util.py'] and '63' in r['projects'][0]['output']
@@ -57,15 +68,22 @@ def test_a_project_name_that_is_a_path_never_deletes_the_book(cli, book, name):
 
 def test_a_later_chapter_evolves_the_same_project(cli, book):
     add(book, '01-listas.md', project_block('calc', run=True, expect='63'))
-    add(book, '02-o-laco-for.md', '<!-- project: calc -->\n\n**util.py**\n\n```python\ndef dobro(n):\n'
-                                  '    # agora é o triplo: o livro evoluiu o projeto\n    return n * 3\n```')
+    add(
+        book,
+        '02-o-laco-for.md',
+        '<!-- project: calc -->\n\n**util.py**\n\n```python\ndef dobro(n):\n'
+        '    # agora é o triplo: o livro evoluiu o projeto\n    return n * 3\n```',
+    )
     code, r = cli('projects', '--book', book)
     assert code == 0 and r['projects'][0]['chapters'] == [1, 2] and '63' in r['projects'][0]['output']
 
 
-@pytest.mark.parametrize('run, expect, message', [
-    (True, '99', 'does not contain "99"'),
-])
+@pytest.mark.parametrize(
+    'run, expect, message',
+    [
+        (True, '99', 'does not contain "99"'),
+    ],
+)
 def test_a_wrong_output_fails(cli, book, run, expect, message):
     add(book, '01-listas.md', project_block('calc', run=run, expect=expect))
     code, r = cli('projects', '--book', book)
@@ -73,48 +91,72 @@ def test_a_wrong_output_fails(cli, book, run, expect, message):
 
 
 def test_a_crashing_project_fails_with_its_exit_code(cli, book):
-    add(book, '01-listas.md', f'<!-- project: quebra | run: "{PY}" main.py -->\n\n**main.py**\n\n'
-                              '```python\n# erro de propósito\nraise SystemExit(3)\n```')
+    add(
+        book,
+        '01-listas.md',
+        f'<!-- project: quebra | run: "{PY}" main.py -->\n\n**main.py**\n\n'
+        '```python\n# erro de propósito\nraise SystemExit(3)\n```',
+    )
     code, r = cli('projects', '--book', book)
     assert code == 1 and 'exit code 3' in r['projects'][0]['output']
 
 
 def test_a_project_that_hangs_times_out(cli, book):
-    add(book, '01-listas.md', f'<!-- project: lento | run: "{PY}" main.py -->\n\n**main.py**\n\n'
-                              '```python\n# espera mais que o limite\nimport time\ntime.sleep(5)\n```')
+    add(
+        book,
+        '01-listas.md',
+        f'<!-- project: lento | run: "{PY}" main.py -->\n\n**main.py**\n\n'
+        '```python\n# espera mais que o limite\nimport time\ntime.sleep(5)\n```',
+    )
     code, r = cli('projects', '--book', book, '--timeout', 1)
     assert code == 1 and 'timed out' in r['projects'][0]['output']
 
 
 def test_a_server_passes_once_its_output_shows_the_expected_text(cli, book):
     # a server never ends by itself: it is stopped when the output shows "expect", well before the timeout
-    add(book, '01-listas.md', f'<!-- project: servidor | run: "{PY}" -u main.py | expect: Servidor pronto -->\n\n'
-                              '**main.py**\n\n```python\n# sobe e fica no ar\nimport time\nprint("Servidor pronto")\n'
-                              'time.sleep(60)\n```')
+    add(
+        book,
+        '01-listas.md',
+        f'<!-- project: servidor | run: "{PY}" -u main.py | expect: Servidor pronto -->\n\n'
+        '**main.py**\n\n```python\n# sobe e fica no ar\nimport time\nprint("Servidor pronto")\n'
+        'time.sleep(60)\n```',
+    )
     code, r = cli('projects', '--book', book, '--timeout', 20)
     assert code == 0 and r['projects'][0]['status'] == 'ok', r
     assert 'Servidor pronto' in r['projects'][0]['output']
 
 
 def test_a_server_that_never_shows_the_expected_text_times_out(cli, book):
-    add(book, '01-listas.md', f'<!-- project: mudo | run: "{PY}" -u main.py | expect: pronto -->\n\n'
-                              '**main.py**\n\n```python\n# nunca avisa\nimport time\nprint("subindo")\n'
-                              'time.sleep(60)\n```')
+    add(
+        book,
+        '01-listas.md',
+        f'<!-- project: mudo | run: "{PY}" -u main.py | expect: pronto -->\n\n'
+        '**main.py**\n\n```python\n# nunca avisa\nimport time\nprint("subindo")\n'
+        'time.sleep(60)\n```',
+    )
     code, r = cli('projects', '--book', book, '--timeout', 2)
     assert code == 1 and 'timed out' in r['projects'][0]['output'] and 'subindo' in r['projects'][0]['output']
 
 
 def test_files_without_an_extension_and_dotfiles_belong_to_the_project(cli, book):
-    add(book, '01-listas.md', '<!-- project: api -->\n\n**Dockerfile**\n\n```dockerfile\nFROM python:3.14-slim\n```\n\n'
-                              '**.dockerignore**\n\n```text\n.venv\n```\n\n**app/Makefile**\n\n```make\nall:\n```\n\n'
-                              '**Resultado**\n\n```text\nnão é um arquivo\n```')
+    add(
+        book,
+        '01-listas.md',
+        '<!-- project: api -->\n\n**Dockerfile**\n\n```dockerfile\nFROM python:3.14-slim\n```\n\n'
+        '**.dockerignore**\n\n```text\n.venv\n```\n\n**app/Makefile**\n\n```make\nall:\n```\n\n'
+        '**Resultado**\n\n```text\nnão é um arquivo\n```',
+    )
     code, r = cli('projects', '--book', book)
     assert code == 0 and r['projects'][0]['files'] == ['.dockerignore', 'Dockerfile', 'app/Makefile'], r
 
 
 def test_blocks_before_the_marker_of_a_chapter_are_loose_examples(cli, book):
-    add(book, '01-listas.md', '**~/.bashrc**\n\n```bash\n# exemplo solto\nalias ll="ls -l"\n```\n\n'
-                              + project_block('calc', run=True, expect='42'))
+    add(
+        book,
+        '01-listas.md',
+        '**~/.bashrc**\n\n```bash\n# exemplo solto\nalias ll="ls -l"\n```\n\n'
+        + project_block('calc', run=True, expect='42'),
+    )
     code, r = cli('projects', '--book', book)
     assert code == 0 and [p['name'] for p in r['projects']] == ['calc'], r
 
@@ -134,8 +176,11 @@ def test_no_run_and_chapter_filter(cli, book):
 
 
 def test_blocks_inside_quotes_and_answers_count(cli, book):
-    add(book, '01-listas.md', '> <!-- project: citado -->\n>\n> **a.py**\n>\n> ```python\n> # dentro de citação\n'
-                              '> print(1)\n> ```')
+    add(
+        book,
+        '01-listas.md',
+        '> <!-- project: citado -->\n>\n> **a.py**\n>\n> ```python\n> # dentro de citação\n> print(1)\n> ```',
+    )
     code, r = cli('projects', '--book', book)
     assert r['projects'][0]['name'] == 'citado' and r['projects'][0]['files'] == ['a.py']
 
@@ -166,8 +211,9 @@ def test_the_project_folder_follows_the_chapters(cli, book):
     assert code == 0 and read(book / 'projects' / 'calc' / 'util.py') == 'def dobro(n):\n    return n * 3\n'
 
 
-@pytest.mark.parametrize('file, content', [('util.py', 'def dobro(n):\n    return n + n\n'),
-                                           ('sobra.txt', 'não está no livro\n')])
+@pytest.mark.parametrize(
+    'file, content', [('util.py', 'def dobro(n):\n    return n + n\n'), ('sobra.txt', 'não está no livro\n')]
+)
 def test_a_file_changed_by_hand_is_never_lost(cli, book, file, content):
     add(book, '01-listas.md', project_block('calc'))
     cli('projects', '--book', book)
@@ -182,8 +228,11 @@ def test_a_file_changed_by_hand_is_never_lost(cli, book, file, content):
 
 def test_a_file_title_with_markdown_escapes_is_read(cli, book):
     # GitHub shows **pacote/\_\_init\_\_.py** as pacote/__init__.py: the reader sees the file, so it counts
-    add(book, '01-listas.md', project_block('calc') +
-        '\n\n**pacote/\\_\\_init\\_\\_.py**\n\n```python\n"""Um pacote."""\n```')
+    add(
+        book,
+        '01-listas.md',
+        project_block('calc') + '\n\n**pacote/\\_\\_init\\_\\_.py**\n\n```python\n"""Um pacote."""\n```',
+    )
     code, r = cli('projects', '--book', book)
     assert code == 0 and 'pacote/__init__.py' in r['projects'][0]['files'], r
 

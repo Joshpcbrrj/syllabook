@@ -3,6 +3,7 @@
 Scripts run in-process (their main() with a patched argv), so coverage sees them and a
 failure shows a normal Python traceback.
 """
+
 import datetime
 import importlib
 import json
@@ -26,6 +27,7 @@ def isolated(tmp_path, monkeypatch):
     """No test touches the user's home folder, the real repository or another test's book."""
     import audit
     import common
+
     monkeypatch.setattr(common, 'STATE', str(tmp_path / 'state' / 'current'))
     # the sample book's sources were checked on this day: audit.py reads it as the session's date
     monkeypatch.setattr(audit, 'today', lambda: SAMPLE_CHECKED)
@@ -56,6 +58,7 @@ def library(tmp_path):
 @pytest.fixture
 def cli(monkeypatch, capsys):
     """Runs a script's main() like the command line does; returns (exit code, JSON output)."""
+
     def run(script, *args):
         module = importlib.import_module(script)
         monkeypatch.setattr(sys, 'argv', [f'{script}.py', *map(str, args)])
@@ -69,6 +72,7 @@ def cli(monkeypatch, capsys):
             return code, json.loads(printed)
         except json.JSONDecodeError:
             pytest.fail(f'{script} {" ".join(map(str, args))} did not print JSON:\n{printed}')
+
     return run
 
 

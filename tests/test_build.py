@@ -1,4 +1,5 @@
 """build.py: the pure transformations first, then the book, the library lists and the website."""
+
 import os
 import re
 import shutil
@@ -18,6 +19,7 @@ def has_pandoc():
         return True
     try:
         import pypandoc  # noqa: F401
+
         return True
     except ImportError:
         return False
@@ -28,6 +30,7 @@ needs_pandoc = pytest.mark.skipif(not has_pandoc(), reason='pandoc not available
 
 # ---------- pure transformations ----------
 
+
 def test_set_block_appends_then_replaces():
     once = build.set_block('texto\n', 'nav', 'A')
     assert once == 'texto\n\n<!-- nav:start -->\nA\n<!-- nav:end -->\n'
@@ -37,8 +40,10 @@ def test_set_block_appends_then_replaces():
 
 
 def test_split_answers_keeps_quote_prefixes_and_numbers_from_a_start():
-    text = ('Pergunta?\n\n> <details>\n> <summary>Ver resposta</summary>\n>\n> **3**\n>\n> </details>\n\n'
-            '<details>\n<summary>Ver resposta</summary>\n\nQuatro.\n\n</details>\n')
+    text = (
+        'Pergunta?\n\n> <details>\n> <summary>Ver resposta</summary>\n>\n> **3**\n>\n> </details>\n\n'
+        '<details>\n<summary>Ver resposta</summary>\n\nQuatro.\n\n</details>\n'
+    )
     kept, answers = build.split_answers(text, 5)
     assert '<details>' not in kept
     assert '> [Ver resposta ↓](#ans-5){#q-5 .answer-link}' in kept
@@ -67,37 +72,51 @@ def test_a_one_line_answer_that_looks_like_a_list_is_escaped(book):
 
 def test_the_epub_text_has_no_comments_or_bare_placeholders(book):
     # both made invalid XHTML in published books: "--" inside a project marker, and <minha resposta>
-    edit(book / 'chapters' / '01-listas.md', '## Listas',
-         '<!-- project: calc | run: docker compose config --services | expect: db -->\n\n'
-         'Cole aqui: <minha resposta>.\n\n```html\n<!-- comentário do exemplo -->\n```\n\n## Listas')
+    edit(
+        book / 'chapters' / '01-listas.md',
+        '## Listas',
+        '<!-- project: calc | run: docker compose config --services | expect: db -->\n\n'
+        'Cole aqui: <minha resposta>.\n\n```html\n<!-- comentário do exemplo -->\n```\n\n## Listas',
+    )
     text, _ = build.epub_markdown([str(book / 'chapters' / '01-listas.md')], build.labels('pt-BR'))
     assert 'project: calc' not in text and '&lt;minha resposta&gt;' in text
     assert '<!-- comentário do exemplo -->' in text  # code is never touched
 
 
 def test_the_website_drops_the_dash_github_puts_on_emoji_anchors():
-    text = ('[Teste](chapters/00-como-estudar.md#-teste-de-nivelamento) · [Fontes](#-fontes) · '
-            '[Sem emoji](#teste) · [Externo](https://x.org/a-b)')
-    assert build.site_anchors(text) == ('[Teste](chapters/00-como-estudar.md#teste-de-nivelamento) · '
-                                        '[Fontes](#fontes) · [Sem emoji](#teste) · [Externo](https://x.org/a-b)')
+    text = (
+        '[Teste](chapters/00-como-estudar.md#-teste-de-nivelamento) · [Fontes](#-fontes) · '
+        '[Sem emoji](#teste) · [Externo](https://x.org/a-b)'
+    )
+    assert build.site_anchors(text) == (
+        '[Teste](chapters/00-como-estudar.md#teste-de-nivelamento) · '
+        '[Fontes](#fontes) · [Sem emoji](#teste) · [Externo](https://x.org/a-b)'
+    )
 
 
 def test_the_website_links_to_headings_as_zensical_writes_their_ids():
     """GitHub keeps accents in a heading's id (#revisão-rápida); Zensical drops them (#revisao-rapida), so a link
     written for GitHub found no heading on the website. Another site's anchors are left as they are."""
-    text = ('[Revisão](#-revisão-rápida) · [Pratique](01-listas.md#-pratique) · [Meio](#teste--final) · '
-            '[Fim](#revisão-) · [MS](https://learn.microsoft.com/wsl#-instalação)')
-    assert build.site_anchors(text) == ('[Revisão](#revisao-rapida) · [Pratique](01-listas.md#pratique) · '
-                                        '[Meio](#teste-final) · [Fim](#revisao) · '
-                                        '[MS](https://learn.microsoft.com/wsl#-instalação)')
+    text = (
+        '[Revisão](#-revisão-rápida) · [Pratique](01-listas.md#-pratique) · [Meio](#teste--final) · '
+        '[Fim](#revisão-) · [MS](https://learn.microsoft.com/wsl#-instalação)'
+    )
+    assert build.site_anchors(text) == (
+        '[Revisão](#revisao-rapida) · [Pratique](01-listas.md#pratique) · '
+        '[Meio](#teste-final) · [Fim](#revisao) · '
+        '[MS](https://learn.microsoft.com/wsl#-instalação)'
+    )
 
 
 def test_the_epub_links_to_headings_as_pandoc_writes_their_ids(book):
     """Pandoc drops everything up to a heading's first letter (the emoji, GitHub's leading "-") and keeps the
     accents: "## 🧠 Revisão rápida" is #revisão-rápida, and a link to #-revisão-rápida found nothing."""
-    edit(book / 'chapters' / '01-listas.md', '## Listas',
-         '## Listas\n\nVeja a [revisão](#-revisão-rápida), o [teste](00-como-estudar-este-livro.md'
-         '#-teste-de-nivelamento) e o [site](https://x.org/#-a).')
+    edit(
+        book / 'chapters' / '01-listas.md',
+        '## Listas',
+        '## Listas\n\nVeja a [revisão](#-revisão-rápida), o [teste](00-como-estudar-este-livro.md'
+        '#-teste-de-nivelamento) e o [site](https://x.org/#-a).',
+    )
     text, _ = build.epub_markdown([str(book / 'chapters' / '01-listas.md')], build.labels('pt-BR'))
     assert '[revisão](#revisão-rápida)' in text and '[teste](#teste-de-nivelamento)' in text
     assert '[site](https://x.org/#-a)' in text
@@ -128,6 +147,7 @@ def test_library_settings_found_upwards_or_empty(library, tmp_path):
 
 
 # ---------- the book ----------
+
 
 @needs_pandoc
 @pytest.mark.slow
@@ -174,6 +194,7 @@ def test_a_split_build_says_how_to_upload(cli, book, tmp_path, monkeypatch):
 def test_the_book_ends_with_the_skill_credit_in_its_language(cli, book, tmp_path):
     import build
     import common
+
     data = load(book / 'book.yaml')
     last = build.book_files(str(book), data, common.labels('pt-BR'))[-1]  # the glossary, last in reading order
     cli('build', '--book', book, '--out', tmp_path / 'd', '--no-epub', '--no-zip')
@@ -208,6 +229,7 @@ def test_a_pandoc_failure_is_reported(cli, book, tmp_path, monkeypatch):
 
 
 # ---------- library lists and website ----------
+
 
 def test_lists_in_both_languages_for_both_collections(cli, library):
     improved = library / 'improved-materials' / 'notas-de-aula'
@@ -259,19 +281,31 @@ def test_site_never_builds_into_the_library_itself(cli, library):
 
 def test_site_source(cli, library):
     import yaml
+
     code, r = cli('build', 'site', '--library', library, '--out', library / '_site')
     assert code == 0 and r['books'] == 1
     config = yaml.safe_load(read(library / '_site' / 'mkdocs.yml'))
-    assert config['theme']['language'] == 'pt-BR' and config['site_url'] == 'https://exemplo.github.io/minha-biblioteca/'
+    assert (
+        config['theme']['language'] == 'pt-BR' and config['site_url'] == 'https://exemplo.github.io/minha-biblioteca/'
+    )
     # "# 📚 " is four characters: the real library's website lost its first letter ("iblioteca-syllabook")
     assert config['site_name'] == 'minha-biblioteca'
-    assert config['nav'][1] == {'Livros criados': [{'Python do zero (exemplo de teste)': [
-        {'Mapa do livro': 'created-books/python-do-zero-teste/README.md'},
-        {'0. Como estudar este livro': 'created-books/python-do-zero-teste/chapters/00-como-estudar-este-livro.md'},
-        {'1. Listas': 'created-books/python-do-zero-teste/chapters/01-listas.md'},
-        {'2. O laço for': 'created-books/python-do-zero-teste/chapters/02-o-laco-for.md'},
-        {'Simulado final': 'created-books/python-do-zero-teste/chapters/03-simulado-final.md'},
-        {'Glossário': 'created-books/python-do-zero-teste/chapters/glossario.md'}]}]}
+    assert config['nav'][1] == {
+        'Livros criados': [
+            {
+                'Python do zero (exemplo de teste)': [
+                    {'Mapa do livro': 'created-books/python-do-zero-teste/README.md'},
+                    {
+                        '0. Como estudar este livro': 'created-books/python-do-zero-teste/chapters/00-como-estudar-este-livro.md'  # noqa: E501
+                    },
+                    {'1. Listas': 'created-books/python-do-zero-teste/chapters/01-listas.md'},
+                    {'2. O laço for': 'created-books/python-do-zero-teste/chapters/02-o-laco-for.md'},
+                    {'Simulado final': 'created-books/python-do-zero-teste/chapters/03-simulado-final.md'},
+                    {'Glossário': 'created-books/python-do-zero-teste/chapters/glossario.md'},
+                ]
+            }
+        ]
+    }
     docs = library / '_site' / 'docs'
     assert not (docs / BOOK_IN_LIB / 'book.yaml').exists()
     assert '??? success "Ver resposta"' in read(docs / BOOK_IN_LIB / 'chapters' / '01-listas.md')
@@ -281,6 +315,7 @@ def test_site_source(cli, library):
 
 def test_site_language_auto_falls_back_to_english(cli, library):
     import yaml
+
     settings = load(library / 'library.yaml')
     settings.update(default_language='auto', repository='')
     save(library / 'library.yaml', settings)
@@ -313,13 +348,19 @@ def test_a_chapter_title_without_h1_uses_the_file_name(book):
 
 # ---------- translations live in their own folder ----------
 
+
 def add_translation(library):
     """An English translation of the sample book, in translated-books/."""
     folder = library / 'translated-books' / 'python-do-zero-teste-en'
     shutil.copytree(library / BOOK_IN_LIB, folder)
     data = load(folder / 'book.yaml')
-    data.update(slug='python-do-zero-teste-en', title='Python from scratch (test)', language='en',
-                translation_of='python-do-zero-teste', glossary=[{'source': 'lista', 'target': 'list'}])
+    data.update(
+        slug='python-do-zero-teste-en',
+        title='Python from scratch (test)',
+        language='en',
+        translation_of='python-do-zero-teste',
+        glossary=[{'source': 'lista', 'target': 'list'}],
+    )
     save(folder / 'book.yaml', data)
     return folder
 
@@ -348,7 +389,8 @@ def test_the_brief_finds_the_original_in_another_collection(cli, library):
     folder = add_translation(library)
     code, r = cli('book', 'brief', 1, '--book', folder)
     assert code == 0 and r['original_chapter'].replace('\\', '/').endswith(
-        'created-books/python-do-zero-teste/chapters/01-listas.md'), r
+        'created-books/python-do-zero-teste/chapters/01-listas.md'
+    ), r
 
 
 def test_the_library_skeleton_has_the_three_collections():

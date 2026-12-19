@@ -1,4 +1,5 @@
 """The library's index by track, and the audit that keeps the original of an improved book out of it."""
+
 import re
 import shutil
 
@@ -23,11 +24,24 @@ def tracked(library):
     data = load(first / 'book.yaml')
     data['track'] = {'name': 'python', 'order': 1}
     save(first / 'book.yaml', data)
-    add_book(library, 'improved-materials', 'funcoes-em-python', 'Funções em Python',
-             origin='improved', track={'name': 'python', 'order': 2})
+    add_book(
+        library,
+        'improved-materials',
+        'funcoes-em-python',
+        'Funções em Python',
+        origin='improved',
+        track={'name': 'python', 'order': 2},
+    )
     add_book(library, 'created-books', 'violao-basico', 'Violão básico')
-    add_book(library, 'translated-books', f'{FIRST}-en', 'Python from scratch', language='en',
-             translation_of=FIRST, track={'name': 'python', 'order': 1})
+    add_book(
+        library,
+        'translated-books',
+        f'{FIRST}-en',
+        'Python from scratch',
+        language='en',
+        translation_of=FIRST,
+        track={'name': 'python', 'order': 1},
+    )
     return library
 
 
@@ -39,8 +53,10 @@ def test_lists_write_the_tracks_on_the_front_page(cli, tracked):
     assert '## 🧭 Trilhas' in block
     # without the website and EPUB links next to each book, the track reads in order
     plain = re.sub(r' \(\[Ler no site\]\([^)]*\) · \[EPUB\]\([^)]*\)\)', '', block)
-    assert (f'- **Python:** [Python do zero (exemplo de teste)](created-books/{FIRST}/) → '
-            '[Funções em Python](improved-materials/funcoes-em-python/)') in plain
+    assert (
+        f'- **Python:** [Python do zero (exemplo de teste)](created-books/{FIRST}/) → '
+        '[Funções em Python](improved-materials/funcoes-em-python/)'
+    ) in plain
     assert '- **Outros livros:** [Violão básico](created-books/violao-basico/)' in plain
     assert 'Python from scratch' not in block  # a translation is listed with its own collection, not in the track
     assert '## 🧭 Tracks' in read(tracked / 'README.md')
@@ -68,10 +84,11 @@ def test_no_tracks_still_lists_every_book_with_its_site_and_epub(cli, library):
     cli('build', 'lists', '--library', library)
     home = read(library / 'README.pt-BR.md')
     assert '## 🧭 Trilhas' not in home and '## 📚 Livros' in home
-    assert ('- [Python do zero (exemplo de teste)](created-books/python-do-zero-teste/) '
-            '([Ler no site](https://exemplo.github.io/minha-biblioteca/created-books/python-do-zero-teste/) · '
-            '[EPUB](https://github.com/exemplo/minha-biblioteca/releases/download/epubs/python-do-zero-teste.epub))'
-            ) in home
+    assert (
+        '- [Python do zero (exemplo de teste)](created-books/python-do-zero-teste/) '
+        '([Ler no site](https://exemplo.github.io/minha-biblioteca/created-books/python-do-zero-teste/) · '
+        '[EPUB](https://github.com/exemplo/minha-biblioteca/releases/download/epubs/python-do-zero-teste.epub))'
+    ) in home
 
 
 def test_tracks_on_the_front_page_have_the_site_and_epub_next_to_each_book(cli, tracked):
@@ -89,23 +106,30 @@ def test_the_website_home_shows_the_tracks(cli, tracked):
 
 # ---------- nothing of the original in an improved book ----------
 
-ORIGINAL = ('Neste curso você vai aprender que o controle de versão guarda cada mudança do projeto '
-            'e permite voltar no tempo sempre que algo der errado no seu código.')
+ORIGINAL = (
+    'Neste curso você vai aprender que o controle de versão guarda cada mudança do projeto '
+    'e permite voltar no tempo sempre que algo der errado no seu código.'
+)
 
 
 @pytest.fixture
 def improved(book, tmp_path):
     data = load(book / 'book.yaml')
-    data.update(origin='improved', original={'title': 'Curso X', 'kind': 'notion', 'where': 'notion'},
-                promise={'goal': 1, 'audience': 1, 'level': 1, 'sequence': 1})
+    data.update(
+        origin='improved',
+        original={'title': 'Curso X', 'kind': 'notion', 'where': 'notion'},
+        promise={'goal': 1, 'audience': 1, 'level': 1, 'sequence': 1},
+    )
     for ch in data['chapters']:
         ch['sources_original'] = ['Aula 1']
     save(book / 'book.yaml', data)
     source = tmp_path / 'sources'
     source.mkdir()
-    (source / '01-aula-1.md').write_text(f'# Aula 1\n\n{ORIGINAL}\n\n```bash\ngit init\ngit add .\n'
-                                         'git commit -m "primeiro commit do projeto de receitas da ana"\n```\n',
-                                         encoding='utf-8')
+    (source / '01-aula-1.md').write_text(
+        f'# Aula 1\n\n{ORIGINAL}\n\n```bash\ngit init\ngit add .\n'
+        'git commit -m "primeiro commit do projeto de receitas da ana"\n```\n',
+        encoding='utf-8',
+    )
     return book, source
 
 
@@ -119,9 +143,12 @@ def test_text_copied_from_the_original_is_an_error(cli, improved):
 
 def test_code_and_short_overlaps_are_not_copies(cli, improved):
     book, source = improved
-    edit(book / 'chapters' / '01-listas.md', '## Listas',
-         '## Listas\n\nO controle de versão guarda cada mudança.\n\n```bash\ngit init\ngit add .\n'
-         'git commit -m "primeiro commit do projeto de receitas da ana"\n```')
+    edit(
+        book / 'chapters' / '01-listas.md',
+        '## Listas',
+        '## Listas\n\nO controle de versão guarda cada mudança.\n\n```bash\ngit init\ngit add .\n'
+        'git commit -m "primeiro commit do projeto de receitas da ana"\n```',
+    )
     code, r = cli('audit', '--book', book, '--original', source)
     assert not any('copied from the original' in e for e in r['errors']), r
 
@@ -136,8 +163,10 @@ def test_the_same_source_link_is_not_a_copy(cli, improved):
     assert not any('copied from the original' in e for e in r['errors']), r
 
 
-SECOND = ('Um repositório remoto é uma cópia do projeto guardada em outro computador, que todos da equipe '
-          'podem usar para trocar as suas mudanças.')
+SECOND = (
+    'Um repositório remoto é uma cópia do projeto guardada em outro computador, que todos da equipe '
+    'podem usar para trocar as suas mudanças.'
+)
 
 
 def test_every_copied_passage_is_reported_once(cli, improved):

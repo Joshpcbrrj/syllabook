@@ -1,4 +1,5 @@
 """The repository as a whole: the skill's structure, the documentation and the library skeleton."""
+
 import filecmp
 import glob
 import os
@@ -16,7 +17,8 @@ PENDING_SCRIPTS = set()
 def skill_docs():
     return [os.path.join(SKILL, 'SKILL.md')] + sorted(
         glob.glob(os.path.join(SKILL, 'modes', '*.md'))
-        + glob.glob(os.path.join(SKILL, 'references', '**', '*.md'), recursive=True))
+        + glob.glob(os.path.join(SKILL, 'references', '**', '*.md'), recursive=True)
+    )
 
 
 def rel(path, base=SKILL):
@@ -29,8 +31,14 @@ def test_skill_frontmatter_follows_the_agent_skills_rules():
     assert m, 'frontmatter not found'
     # parsed as YAML, like the validators do: an unquoted ": " inside the description breaks it
     front = yaml.safe_load(m.group(1))
-    assert isinstance(front, dict) and set(front) <= {'name', 'description', 'license', 'compatibility',
-                                                     'metadata', 'allowed-tools'}, front
+    assert isinstance(front, dict) and set(front) <= {
+        'name',
+        'description',
+        'license',
+        'compatibility',
+        'metadata',
+        'allowed-tools',
+    }, front
     name, desc = front['name'], front['description']
     assert name == os.path.basename(SKILL)
     assert re.fullmatch(r'[a-z0-9-]{1,64}', name) and not re.search(r'anthropic|claude', name)
@@ -119,8 +127,13 @@ def test_hidden_answers_in_the_skill_use_the_exact_details_format():
 
 def test_every_documentation_page_has_the_language_switcher():
     import translation
-    missing = [page for r in translation.english_pages() for page in (r, translation.translation_of(r))
-               if os.path.exists(os.path.join(ROOT, page)) and 'English' not in read(os.path.join(ROOT, page))[:600]]
+
+    missing = [
+        page
+        for r in translation.english_pages()
+        for page in (r, translation.translation_of(r))
+        if os.path.exists(os.path.join(ROOT, page)) and 'English' not in read(os.path.join(ROOT, page))[:600]
+    ]
     assert not missing
 
 
@@ -146,14 +159,30 @@ def test_root_licenses_match_the_library_skeleton(relpath):
 
 def test_the_kit_repository_holds_no_library_folders():
     # books live in each user's own library (the syllabook-library template), never here
-    leftovers = ['created-books', 'improved-materials', 'site', 'library.yaml',
-                 '.github/workflows/epub.yml', '.github/workflows/site.yml']
+    leftovers = [
+        'created-books',
+        'improved-materials',
+        'site',
+        'library.yaml',
+        '.github/workflows/epub.yml',
+        '.github/workflows/site.yml',
+    ]
     assert not [p for p in leftovers if os.path.exists(os.path.join(ROOT, p))]
 
 
 def test_yaml_files_are_valid_and_library_yaml_has_every_key():
-    keys = {'author', 'repository', 'branch', 'commit_name', 'commit_email', 'default_language',
-            'content_license', 'code_license', 'epub_release', 'notion_page'}
+    keys = {
+        'author',
+        'repository',
+        'branch',
+        'commit_name',
+        'commit_email',
+        'default_language',
+        'content_license',
+        'code_license',
+        'epub_release',
+        'notion_page',
+    }
     files = glob.glob(os.path.join(ROOT, '.github', '**', '*.yml'), recursive=True)
     files += glob.glob(os.path.join(SKILL, 'assets', '**', '*.yml'), recursive=True)
     for path in files:
@@ -173,6 +202,7 @@ CONTROL = re.compile(r'[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]')
 def test_text_files_have_no_control_characters():
     # a stray backspace once turned "\b" in a regex into an invisible character; only tests caught it
     import subprocess
+
     files = subprocess.run(['git', 'ls-files'], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()
     found = []
     for rel_path in files:
@@ -201,5 +231,6 @@ def test_the_ci_checks_that_agents_md_matches_claude_md():
 
 def test_images_does_not_hard_code_a_version():
     import importlib
+
     images = importlib.import_module('images')
     assert not re.search(r'/\d', images.AGENT), images.AGENT

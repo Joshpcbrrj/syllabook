@@ -1,5 +1,6 @@
 """The general diagram types of diagram.py: flow, timeline, compare, boxes, layers, tree,
 sequence, bars, scenes and cards."""
+
 import os
 import re
 import sys
@@ -40,14 +41,32 @@ def flow(c, spec):
                 c.lines(x + col / 2, y0 + used, notes, size=c.p['small'], fill=SOFT)
             right_edge = x + col / 2 + dw / 2
         else:
-            h = box_with_text(c, x, top, col, s['text'], color, weight=700 if kind != 'step' else 600,
-                              note=s.get('note'), icon=s.get('icon'))
+            h = box_with_text(
+                c,
+                x,
+                top,
+                col,
+                s['text'],
+                color,
+                weight=700 if kind != 'step' else 600,
+                note=s.get('note'),
+                icon=s.get('icon'),
+            )
             right_edge = x + col
         if s.get('side'):
             side_color = s.get('side_color', 'red')
             start = len(c.parts)
-            side_h = box_with_text(c, side_x, top, side_w, s['side'], side_color, weight=700,
-                                   note=s.get('side_note'), icon=s.get('side_icon'))
+            side_h = box_with_text(
+                c,
+                side_x,
+                top,
+                side_w,
+                s['side'],
+                side_color,
+                weight=700,
+                note=s.get('side_note'),
+                icon=s.get('side_icon'),
+            )
             # drawn at the top, then moved so it is centered on the decision
             c.shift(start, h / 2 - side_h / 2)
             c.arrow(right_edge, top + h / 2, side_x, top + h / 2, s.get('side_label', ''), side_color)
@@ -69,8 +88,10 @@ def timeline(c, spec):
         color = 'purple' if e.get('highlight') else 'blue'
         r = c.p['body'] * (0.75 if e.get('icon') else 0.45)
         cy = c.y + c.p['body'] * 0.7
-        c.parts.append(f'<circle cx="{line_x}" cy="{cy}" r="{r}" '
-                       f'fill="{PALETTE[color][3]}" stroke="{PALETTE[color][2]}" stroke-width="2.5"/>')
+        c.parts.append(
+            f'<circle cx="{line_x}" cy="{cy}" r="{r}" '
+            f'fill="{PALETTE[color][3]}" stroke="{PALETTE[color][2]}" stroke-width="2.5"/>'
+        )
         if e.get('icon'):
             c.icon(e['icon'], line_x - r * 0.65, cy - r * 0.65, r * 1.3, color)
         # the date on its own line, the event below it
@@ -78,8 +99,11 @@ def timeline(c, spec):
         lines = c.wrap(e['text'], c.p['body'], c.w - text_x - c.pad)
         c.y += c.p['body'] * 1.45
         c.y += c.lines(text_x, c.y, lines, anchor='start') + c.p['body'] * 1.1
-    c.parts.insert(0, f'<line x1="{line_x}" y1="{start}" x2="{line_x}" y2="{c.y - c.p["body"]}" '
-                      f'stroke="{PALETTE["gray"][1]}" stroke-width="3"/>')
+    c.parts.insert(
+        0,
+        f'<line x1="{line_x}" y1="{start}" x2="{line_x}" y2="{c.y - c.p["body"]}" '
+        f'stroke="{PALETTE["gray"][1]}" stroke-width="3"/>',
+    )
     c.y += c.pad / 2
     return len(events)
 
@@ -123,8 +147,10 @@ def boxes(c, spec):
         c.rect(x0 + i * size, c.y, size, size, color, rx=6, shadow=False, tint=True)
         if cell.get('highlight'):
             # the focus: a thicker border in the strong tone
-            c.parts.append(f'<rect x="{x0 + i * size + 1.5}" y="{c.y + 1.5}" width="{size - 3}" height="{size - 3}" '
-                           f'rx="5" fill="none" stroke="{PALETTE[color][2]}" stroke-width="3"/>')
+            c.parts.append(
+                f'<rect x="{x0 + i * size + 1.5}" y="{c.y + 1.5}" width="{size - 3}" height="{size - 3}" '
+                f'rx="5" fill="none" stroke="{PALETTE[color][2]}" stroke-width="3"/>'
+            )
         value = str(cell['value'])
         if c.width_of(value, c.p['body'], mono=True) > size - 8:
             c.problems.append(f'value "{value}" does not fit in its box ({round(size)} px)')
@@ -134,8 +160,10 @@ def boxes(c, spec):
             label = str(cell['label'])
             bw = max(c.width_of(label, c.p['small']) + 14, c.p['small'] * 1.8)
             cx = x0 + i * size + size / 2
-            c.parts.append(f'<rect x="{cx - bw / 2}" y="{c.y + size + 6}" width="{bw}" height="{c.p["small"] * 1.5}" '
-                           f'rx="{c.p["small"] * 0.75}" fill="{PALETTE["gray"][3]}"/>')
+            c.parts.append(
+                f'<rect x="{cx - bw / 2}" y="{c.y + size + 6}" width="{bw}" height="{c.p["small"] * 1.5}" '
+                f'rx="{c.p["small"] * 0.75}" fill="{PALETTE["gray"][3]}"/>'
+            )
             c.text(cx, c.y + size + 6 + c.p['small'] * 1.1, label, size=c.p['small'], fill=INK, weight=600)
     c.y += size + c.p['small'] * 2.4 + c.pad / 2
     return 1
@@ -144,8 +172,20 @@ def boxes(c, spec):
 def layers(c, spec):
     for i, layer in enumerate(spec['layers']):
         color = layer.get('color') or ('purple', 'blue', 'teal', 'green', 'orange', 'gray')[i % 6]
-        c.y += box_with_text(c, c.pad, c.y, c.w - 2 * c.pad, layer['text'], color, weight=700,
-                             note=layer.get('note'), icon=layer.get('icon')) + c.p['body'] * 0.5
+        c.y += (
+            box_with_text(
+                c,
+                c.pad,
+                c.y,
+                c.w - 2 * c.pad,
+                layer['text'],
+                color,
+                weight=700,
+                note=layer.get('note'),
+                icon=layer.get('icon'),
+            )
+            + c.p['body'] * 0.5
+        )
     c.y += c.pad / 2
     return len(spec['layers'])
 
@@ -160,15 +200,19 @@ def tree(c, spec):
         w = c.w - x - c.pad
         top = c.y
         color = n.get('color') or ('purple' if depth == 0 else ('blue', 'teal', 'green', 'orange')[(depth - 1) % 4])
-        h = box_with_text(c, x, top, w, n['text'], color, weight=700 if depth == 0 else 600, note=n.get('note'),
-                          icon=n.get('icon'))
+        h = box_with_text(
+            c, x, top, w, n['text'], color, weight=700 if depth == 0 else 600, note=n.get('note'), icon=n.get('icon')
+        )
         if parent_mid is not None:
             px = x - indent / 2
-            c.parts.append(f'<path d="M{px},{parent_mid} V{top + h / 2} H{x}" fill="none" '
-                           f'stroke="{PALETTE["gray"][1]}" stroke-width="2"/>')
+            c.parts.append(
+                f'<path d="M{px},{parent_mid} V{top + h / 2} H{x}" fill="none" '
+                f'stroke="{PALETTE["gray"][1]}" stroke-width="2"/>'
+            )
         c.y = top + h + c.p['body'] * 0.5
         for child in n.get('children') or []:
             node(child, depth + 1, top + h)
+
     node(spec['root'], 0, None)
     c.y += c.pad / 2
     return count[0]
@@ -182,8 +226,10 @@ def sequence(c, spec):
         c.problems.append(f'{len(names)} participants: at most 4 fit side by side')
     col = (c.w - 2 * c.pad) / len(names)
     centers = {name: c.pad + col * i + col / 2 for i, name in enumerate(names)}
-    head_h = max(box_with_text(c, c.pad + col * i + 6, c.y, col - 12, p['name'], 'purple', weight=700,
-                               icon=p.get('icon')) for i, p in enumerate(people))
+    head_h = max(
+        box_with_text(c, c.pad + col * i + 6, c.y, col - 12, p['name'], 'purple', weight=700, icon=p.get('icon'))
+        for i, p in enumerate(people)
+    )
     c.y += head_h
     top = c.y
     c.y += c.p['body'] * 1.6
@@ -196,8 +242,11 @@ def sequence(c, spec):
         c.arrow(x1, c.y, x2, c.y, '', 'gray', dashed=m.get('dashed', False))
         c.y += c.p['body'] * 2.2
     for x in centers.values():
-        c.parts.insert(0, f'<line x1="{x}" y1="{top}" x2="{x}" y2="{c.y}" stroke="{PALETTE["gray"][1]}" '
-                          f'stroke-width="2" stroke-dasharray="6 6"/>')
+        c.parts.insert(
+            0,
+            f'<line x1="{x}" y1="{top}" x2="{x}" y2="{c.y}" stroke="{PALETTE["gray"][1]}" '
+            f'stroke-width="2" stroke-dasharray="6 6"/>',
+        )
     c.y += c.pad / 2
     return len(spec['messages'])
 
@@ -215,8 +264,14 @@ def bars(c, spec):
             c.problems.append(f'bar label "{b["label"]}" is too long')
         length = max(2, bar_w * float(b['value']) / top)
         c.rect(c.pad + label_w, c.y, length, h, color, rx=6, shadow=False)
-        c.text(c.pad + label_w + length + 8, c.y + h * 0.7, f'{b["value"]}{spec.get("unit", "")}', anchor='start',
-               weight=700, fill=PALETTE[color][2])
+        c.text(
+            c.pad + label_w + length + 8,
+            c.y + h * 0.7,
+            f'{b["value"]}{spec.get("unit", "")}',
+            anchor='start',
+            weight=700,
+            fill=PALETTE[color][2],
+        )
         c.y += h + c.p['body'] * 0.6
     c.y += c.pad / 2
     return len(items)
@@ -261,13 +316,25 @@ def scene_block(c, x, y, w, scene, color=None):
             op = ops[i] if i < len(ops) else '→'
             mid, left, right = y + tile / 2, tx + tile + gap * 0.18, tx + tile + gap * 0.82
             if op in ('+', '='):
-                c.text((left + right) / 2, mid + c.p['title'] * 0.36, op, size=c.p['title'] * 1.1, weight=800,
-                       fill=PALETTE[color or 'gray'][2])
+                c.text(
+                    (left + right) / 2,
+                    mid + c.p['title'] * 0.36,
+                    op,
+                    size=c.p['title'] * 1.1,
+                    weight=800,
+                    fill=PALETTE[color or 'gray'][2],
+                )
             else:
                 c.arrow(left, mid, right, mid, color=color or 'gray', both=op == '↔')
     if scene.get('label'):
-        c.lines(x + w / 2, y + tile + c.p['small'] * 0.4, c.wrap(scene['label'], c.p['small'], w), size=c.p['small'],
-                fill=SOFT, weight=600)
+        c.lines(
+            x + w / 2,
+            y + tile + c.p['small'] * 0.4,
+            c.wrap(scene['label'], c.p['small'], w),
+            size=c.p['small'],
+            fill=SOFT,
+            weight=600,
+        )
     return height
 
 
@@ -292,9 +359,11 @@ def card_layout(c, card, number, w, size, small):
     inner = w - 2 * 14
     # `number` replaces the automatic one: "1-2" for a card that sums up two chapters
     if re.match(r'\d+(-\d+)?\.\s', str(card['title'])):
-        c.problems.append(f'card {number}: the title starts with a number, which diagram.py already writes '
-                          '(drop it; for a card of several chapters, give number: "1-2")')
-    title =c.wrap(f'{card.get("number", number)}. {card["title"]}', size, inner - (badge + 10 if badge else 0))
+        c.problems.append(
+            f'card {number}: the title starts with a number, which diagram.py already writes '
+            '(drop it; for a card of several chapters, give number: "1-2")'
+        )
+    title = c.wrap(f'{card.get("number", number)}. {card["title"]}', size, inner - (badge + 10 if badge else 0))
     items = []
     for item in card.get('items', []):
         text, mark = (item.get('text', ''), item.get('icon')) if isinstance(item, dict) else (item, None)
@@ -307,8 +376,17 @@ def card_layout(c, card, number, w, size, small):
     body = sum(len(lines) for _, lines in items) * small * 1.45 + (len(code) * small * 1.3 + 14 if code else 0)
     scene_h = scene_size(c, inner, scene)[2] + small if scene else 0
     h = 14 + head + small * 0.6 + body + scene_h + 14
-    return {'icon': icon, 'badge': badge, 'inner': inner, 'title': title, 'items': items,
-            'code': code, 'head': head, 'h': h, 'scene': scene}
+    return {
+        'icon': icon,
+        'badge': badge,
+        'inner': inner,
+        'title': title,
+        'items': items,
+        'code': code,
+        'head': head,
+        'h': h,
+        'scene': scene,
+    }
 
 
 def draw_card(c, card, lay, x, y, w, h, color, size, small):
@@ -316,18 +394,34 @@ def draw_card(c, card, lay, x, y, w, h, color, size, small):
     strong = PALETTE[color][2]
     if lay['badge']:
         b = lay['badge']
-        c.parts.append(f'<rect x="{x + 14}" y="{y + 14}" width="{b}" height="{b}" rx="{b * 0.22}" '
-                       f'fill="{PALETTE[color][0]}" stroke="{PALETTE[color][1]}" stroke-width="1.5"/>')
+        c.parts.append(
+            f'<rect x="{x + 14}" y="{y + 14}" width="{b}" height="{b}" rx="{b * 0.22}" '
+            f'fill="{PALETTE[color][0]}" stroke="{PALETTE[color][1]}" stroke-width="1.5"/>'
+        )
         if icons.known(lay['icon']):
             c.icon(lay['icon'], x + 14 + b * 0.2, y + 14 + b * 0.2, b * 0.6, color)
         else:
             # a short text mark (e.g. "for", "[ ]"), as in specs written before the icon library
-            c.text(x + 14 + b / 2, y + 14 + b / 2 + small * 0.36, lay['icon'][:4], size=small, mono=True,
-                   weight=700, fill=strong)
+            c.text(
+                x + 14 + b / 2,
+                y + 14 + b / 2 + small * 0.36,
+                lay['icon'][:4],
+                size=small,
+                mono=True,
+                weight=700,
+                fill=strong,
+            )
     tx = x + 14 + (lay['badge'] + 10 if lay['badge'] else 0)
     title_h = len(lay['title']) * size * 1.3
-    c.lines(tx, y + 14 + lay['head'] / 2 - title_h / 2 - size * 0.2, lay['title'], size=size, anchor='start',
-            weight=800, fill=strong)
+    c.lines(
+        tx,
+        y + 14 + lay['head'] / 2 - title_h / 2 - size * 0.2,
+        lay['title'],
+        size=size,
+        anchor='start',
+        weight=800,
+        fill=strong,
+    )
     cy = y + 14 + lay['head'] + small * 0.6
     for mark, lines in lay['items']:
         c.icon(mark, x + 14, cy + small * 0.12, small * 1.15, color)
@@ -336,8 +430,10 @@ def draw_card(c, card, lay, x, y, w, h, color, size, small):
         cy += len(lines) * small * 1.45
     if lay['code']:
         code_h = len(lay['code']) * small * 1.3 + 8
-        c.parts.append(f'<rect x="{x + 12}" y="{cy + 4}" width="{lay["inner"] + 4}" height="{code_h}" rx="6" '
-                       f'fill="#FFFFFF" opacity="0.75"/>')
+        c.parts.append(
+            f'<rect x="{x + 12}" y="{cy + 4}" width="{lay["inner"] + 4}" height="{code_h}" rx="6" '
+            f'fill="#FFFFFF" opacity="0.75"/>'
+        )
         c.lines(x + 20, cy + 4, lay['code'], size=small, anchor='start', mono=True)
         cy += code_h + 10
     if lay['scene']:
@@ -351,10 +447,9 @@ def cards(c, spec, profile):
     w = (c.w - 2 * c.pad - (columns - 1) * gap) / columns
     size, small = c.p['body'] * 0.85, c.p['small'] * 0.95
     colors = ('blue', 'purple', 'teal', 'green', 'orange', 'red')
-    rows = [items[i:i + columns] for i in range(0, len(items), columns)]
+    rows = [items[i : i + columns] for i in range(0, len(items), columns)]
     for r, row in enumerate(rows):
-        layouts = [card_layout(c, card, r * columns + k + 1, w, size, small)
-                   for k, card in enumerate(row)]
+        layouts = [card_layout(c, card, r * columns + k + 1, w, size, small) for k, card in enumerate(row)]
         h = max(lay['h'] for lay in layouts)
         for k, (card, lay) in enumerate(zip(row, layouts, strict=True)):
             color = colors[(r * columns + k) % len(colors)]

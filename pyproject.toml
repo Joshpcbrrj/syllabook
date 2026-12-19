@@ -22,5 +22,9 @@ exclude_also = ["if __name__ == .__main__.:"]
 line-length = 120
 extend-exclude = ["tests/fixtures"]
 
+[tool.ruff.format]
+# the code already used single quotes: the smallest reformatting
+quote-style = "single"
+
 [tool.ruff.lint]
 select = ["E", "F", "W", "B"]

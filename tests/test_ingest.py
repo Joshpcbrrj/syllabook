@@ -1,4 +1,5 @@
 """ingest.py: every input type, the section split, Docling and its fallbacks."""
+
 import json
 import os
 import subprocess
@@ -16,14 +17,19 @@ def run(cli, source, out, *args):
 
 def make_pdf(path, pages):
     """A minimal valid PDF with one line of text per page, written byte by byte."""
-    objs = ['<< /Type /Catalog /Pages 2 0 R >>',
-            '<< /Type /Pages /Kids [' + ' '.join(f'{3 + 2 * i} 0 R' for i in range(len(pages)))
-            + f'] /Count {len(pages)} >>']
+    objs = [
+        '<< /Type /Catalog /Pages 2 0 R >>',
+        '<< /Type /Pages /Kids ['
+        + ' '.join(f'{3 + 2 * i} 0 R' for i in range(len(pages)))
+        + f'] /Count {len(pages)} >>',
+    ]
     font = 3 + 2 * len(pages)
     for i, text in enumerate(pages):
         stream = f'BT /F1 12 Tf 20 100 Td ({text}) Tj ET'
-        objs.append(f'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 200] /Contents {4 + 2 * i} 0 R '
-                    f'/Resources << /Font << /F1 {font} 0 R >> >> >>')
+        objs.append(
+            f'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 200] /Contents {4 + 2 * i} 0 R '
+            f'/Resources << /Font << /F1 {font} 0 R >> >> >>'
+        )
         objs.append(f'<< /Length {len(stream)} >>\nstream\n{stream}\nendstream')
     objs.append('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>')
     body, offsets = '%PDF-1.4\n', []
@@ -39,20 +45,29 @@ def make_pdf(path, pages):
 def make_epub(path):
     with zipfile.ZipFile(path, 'w') as z:
         z.writestr('mimetype', 'application/epub+zip')
-        z.writestr('META-INF/container.xml', '<?xml version="1.0"?><container xmlns="urn:oasis:names:tc:opendocument:'
-                   'xmlns:container" version="1.0"><rootfiles><rootfile full-path="OEBPS/content.opf" '
-                   'media-type="application/oebps-package+xml"/></rootfiles></container>')
-        z.writestr('OEBPS/content.opf', '<?xml version="1.0"?><package xmlns="http://www.idpf.org/2007/opf" '
-                   'version="3.0"><manifest><item id="b" href="b.xhtml"/><item id="a" href="a.xhtml"/></manifest>'
-                   '<spine><itemref idref="a"/><itemref idref="b"/></spine></package>')
+        z.writestr(
+            'META-INF/container.xml',
+            '<?xml version="1.0"?><container xmlns="urn:oasis:names:tc:opendocument:'
+            'xmlns:container" version="1.0"><rootfiles><rootfile full-path="OEBPS/content.opf" '
+            'media-type="application/oebps-package+xml"/></rootfiles></container>',
+        )
+        z.writestr(
+            'OEBPS/content.opf',
+            '<?xml version="1.0"?><package xmlns="http://www.idpf.org/2007/opf" '
+            'version="3.0"><manifest><item id="b" href="b.xhtml"/><item id="a" href="a.xhtml"/></manifest>'
+            '<spine><itemref idref="a"/><itemref idref="b"/></spine></package>',
+        )
         z.writestr('OEBPS/a.xhtml', '<html><body><h1>Capítulo Um</h1><p>Primeiro.</p></body></html>')
         z.writestr('OEBPS/b.xhtml', '<html><body><h1>Capítulo Dois</h1><p>Segundo.</p></body></html>')
 
 
 def test_markdown_is_split_at_headings_up_to_the_level(cli, tmp_path):
     src = tmp_path / 'aula.md'
-    src.write_text('Prefácio curto.\n\n# Parte 1\n\nTexto.\n\n## Seção 1.1\n\nMais.\n\n```bash\n# não é título\n```\n'
-                   '\n# Parte 2\n\nFim.\n', encoding='utf-8')
+    src.write_text(
+        'Prefácio curto.\n\n# Parte 1\n\nTexto.\n\n## Seção 1.1\n\nMais.\n\n```bash\n# não é título\n```\n'
+        '\n# Parte 2\n\nFim.\n',
+        encoding='utf-8',
+    )
     code, r = run(cli, src, tmp_path / 'out')
     assert code == 0 and r['engine'] == 'text'
     assert [s['title'] for s in r['sections']] == ['(intro)', 'Parte 1', 'Seção 1.1', 'Parte 2']
@@ -69,9 +84,11 @@ def test_plain_text_without_headings_is_one_section(cli, tmp_path):
     assert [s['title'] for s in r['sections']] == ['(intro)']
 
 
-NOVEL = ('1\n\nA MÃO E A LUVA\n\nMachado de Assis\n\nI\n\nO fim da carta\n\n- Mas que pretendes fazer?\n\n2\n\n'
-         'Texto do primeiro.\n\nII\n\nUm roupão\n\nTexto do segundo.\n\n3\n\nIII\n\n11\n\nNa chácara\n\n'
-         'Texto do terceiro.\n')
+NOVEL = (
+    '1\n\nA MÃO E A LUVA\n\nMachado de Assis\n\nI\n\nO fim da carta\n\n- Mas que pretendes fazer?\n\n2\n\n'
+    'Texto do primeiro.\n\nII\n\nUm roupão\n\nTexto do segundo.\n\n3\n\nIII\n\n11\n\nNa chácara\n\n'
+    'Texto do terceiro.\n'
+)
 
 
 def test_chapters_marked_only_by_roman_numerals_become_sections(cli, tmp_path):
@@ -107,10 +124,12 @@ def test_an_empty_folder_is_reported(cli, tmp_path):
 
 
 def test_html_keeps_headings_lists_code_emphasis_and_links():
-    md = ingest.html_to_md('<html><head><style>x{}</style></head><body><h2>Título</h2><p>Um <b>forte</b> e '
-                           '<i>leve</i> com <code>len()</code> e <a href="https://ex.org">link</a>.</p>'
-                           '<ul><li>um</li><li>dois</li></ul><pre>print(1)\nprint(2)</pre>'
-                           '<script>alert(1)</script></body></html>')
+    md = ingest.html_to_md(
+        '<html><head><style>x{}</style></head><body><h2>Título</h2><p>Um <b>forte</b> e '
+        '<i>leve</i> com <code>len()</code> e <a href="https://ex.org">link</a>.</p>'
+        '<ul><li>um</li><li>dois</li></ul><pre>print(1)\nprint(2)</pre>'
+        '<script>alert(1)</script></body></html>'
+    )
     assert '## Título' in md and '**forte**' in md and '*leve*' in md and '`len()`' in md
     assert '[link](https://ex.org)' in md and '- um' in md and '```\nprint(1)\nprint(2)\n```' in md
     assert 'alert' not in md and 'x{}' not in md
@@ -130,6 +149,7 @@ def test_an_epub_in_reading_order(cli, tmp_path):
 
 def test_a_docx_through_pandoc(cli, tmp_path):
     from common import pandoc_path
+
     (tmp_path / 'a.md').write_text('# Apostila\n\nTexto da apostila.\n', encoding='utf-8')
     subprocess.run([pandoc_path(), str(tmp_path / 'a.md'), '-o', str(tmp_path / 'a.docx')], check=True)
     code, r = run(cli, tmp_path / 'a.docx', tmp_path / 'out', '--engine', 'basic')
@@ -156,8 +176,10 @@ def test_a_pdf_without_docling_falls_back_to_plain_text_with_a_warning(cli, tmp_
 def fake_docling(tmp_path, monkeypatch):
     """A stand-in for the Docling command line: writes a Markdown file to the --output folder."""
     script = tmp_path / 'fake_docling.py'
-    script.write_text('import sys, os\nout = sys.argv[sys.argv.index("--output") + 1]\n'
-                      'open(os.path.join(out, "doc.md"), "w").write("# Pela Docling\\n\\nTabela preservada.\\n")\n')
+    script.write_text(
+        'import sys, os\nout = sys.argv[sys.argv.index("--output") + 1]\n'
+        'open(os.path.join(out, "doc.md"), "w").write("# Pela Docling\\n\\nTabela preservada.\\n")\n'
+    )
     monkeypatch.setattr(ingest, 'docling_command', lambda: [sys.executable, str(script)])
 
 
@@ -180,11 +202,14 @@ def test_docling_failure_is_reported(cli, tmp_path, monkeypatch):
     assert code == 1 and 'Docling could not convert' in r['error']
 
 
-@pytest.mark.parametrize('name, args, message', [
-    ('slides.pptx', [], 'need Docling'),
-    ('a.pdf', ['--engine', 'docling'], 'Docling is not installed'),
-    ('a.xyz', [], 'unsupported file type'),
-])
+@pytest.mark.parametrize(
+    'name, args, message',
+    [
+        ('slides.pptx', [], 'need Docling'),
+        ('a.pdf', ['--engine', 'docling'], 'Docling is not installed'),
+        ('a.xyz', [], 'unsupported file type'),
+    ],
+)
 def test_what_cannot_be_read_without_docling(cli, tmp_path, monkeypatch, name, args, message):
     monkeypatch.setattr(ingest, 'docling_command', lambda: None)
     (tmp_path / name).write_bytes(b'x')
@@ -253,6 +278,7 @@ def test_a_huge_download_is_refused(monkeypatch, capsys):
 
         def read(self, size=-1):
             return b'x' * 20
+
     monkeypatch.setattr(ingest, 'MAX_DOWNLOAD', 10)
     monkeypatch.setattr(ingest.urllib.request, 'urlopen', lambda request, timeout: Response())
     with pytest.raises(SystemExit):

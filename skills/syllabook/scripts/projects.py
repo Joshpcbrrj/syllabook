@@ -29,6 +29,7 @@ without `run` is only assembled ("not run"), e.g. when it needs a service the se
 A file path may also be a name without an extension (Dockerfile, Makefile) or a dotfile (.dockerignore).
 Prints JSON; exit code 1 when a project fails or a path tries to leave the project folder.
 """
+
 import argparse
 import hashlib
 import json
@@ -46,8 +47,10 @@ from common import chapter_numbers, chapter_path, fail, find_book, load_yaml, ou
 
 MARKER = re.compile(r'<!--\s*project:\s*(.+?)\s*-->')
 # ':' is accepted here only so that a drive path (C:/...) is seen and refused, not silently ignored
-FILE_LINE = re.compile(r'^\*\*`?([\w./:-]+\.[\w]+|[\w./:-]*/[\w.-]+|\.[\w.-]+|'
-                       r'(?:Docker|Container|Make|Proc|Gem|Rake|Jenkins|Vagrant)file)`?\*\*\s*$')
+FILE_LINE = re.compile(
+    r'^\*\*`?([\w./:-]+\.[\w]+|[\w./:-]*/[\w.-]+|\.[\w.-]+|'
+    r'(?:Docker|Container|Make|Proc|Gem|Rake|Jenkins|Vagrant)file)`?\*\*\s*$'
+)
 QUOTE = re.compile(r'^(?:>\s?)+')
 # **pacote/\_\_init\_\_.py** shows as pacote/__init__.py: read the title as the reader sees it
 ESCAPED = re.compile(r'\\([_*.\-])')
@@ -84,8 +87,10 @@ def collect(text, default_name, projects, errors, chapter):
             spec = parse_marker(marker.group(1))
             if not PROJECT_NAME.match(spec['name']):
                 # the name becomes a folder that is deleted and rebuilt: "../chapters" would erase the book
-                errors.append(f'chapter {chapter}: project name "{spec["name"]}" must be letters, digits, '
-                              '"-", "_" or "." (no folders)')
+                errors.append(
+                    f'chapter {chapter}: project name "{spec["name"]}" must be letters, digits, '
+                    '"-", "_" or "." (no folders)'
+                )
                 current = None  # its files are left out until the next valid marker
                 i += 1
                 continue
@@ -106,7 +111,7 @@ def collect(text, default_name, projects, errors, chapter):
                     errors.append(f'chapter {chapter}: path "{path}" leaves the project folder')
                 elif current is not None:
                     project = projects.setdefault(current, {'files': {}, 'chapters': []})
-                    project['files'][path] = '\n'.join(lines[j + 1:end]) + '\n'
+                    project['files'][path] = '\n'.join(lines[j + 1 : end]) + '\n'
                     if chapter not in project['chapters']:
                         project['chapters'].append(chapter)
                 i = end
@@ -132,13 +137,23 @@ def run_project(folder, spec, timeout):
     """Runs the project's command. A server never ends by itself: once its output shows `expect`, it is
     stopped and passes."""
     group = {'creationflags': subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == 'nt' else {'start_new_session': True}
-    process = subprocess.Popen(spec['run'], shell=True, cwd=folder, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                               text=True, encoding='utf-8', errors='replace', **group)
+    process = subprocess.Popen(
+        spec['run'],
+        shell=True,
+        cwd=folder,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        encoding='utf-8',
+        errors='replace',
+        **group,
+    )
     lines = []
 
     def read():
         for line in process.stdout:
             lines.append(line)
+
     reader = threading.Thread(target=read, daemon=True)
     reader.start()
     expect, deadline = spec.get('expect'), time.monotonic() + timeout
@@ -220,11 +235,13 @@ def main():
         if os.path.isdir(folder):
             changed = [] if args.discard else by_hand(folder, spec['files'], record.get(name, {}))
             if changed:
-                errors.append(f'{name}: files changed by hand in projects/{name}/: {", ".join(changed)}. '
-                              'The chapters are the source: carry each change into the chapter that shows '
-                              'the file (or add the file to it), then run again; --discard drops them. If a '
-                              'chapter already shows one of them, its title is not read: write the path alone '
-                              'in bold, **folder/file.ext**, on the line before the code block')
+                errors.append(
+                    f'{name}: files changed by hand in projects/{name}/: {", ".join(changed)}. '
+                    'The chapters are the source: carry each change into the chapter that shows '
+                    'the file (or add the file to it), then run again; --discard drops them. If a '
+                    'chapter already shows one of them, its title is not read: write the path alone '
+                    'in bold, **folder/file.ext**, on the line before the code block'
+                )
                 continue
             shutil.rmtree(folder)  # rebuilt from the book every time, so it never drifts from the text
         for rel, content in spec['files'].items():
@@ -241,14 +258,15 @@ def main():
             ok, output = run_project(folder, spec, args.timeout)
             result.update({'status': 'ok' if ok else 'failed', 'output': output})
         results.append(result)
-        record[name] = {'files': {rel: digest(c.encode('utf-8')) for rel, c in sorted(spec['files'].items())},
-                        'generated': sorted(set(on_disk(folder)) - set(spec['files']))}
+        record[name] = {
+            'files': {rel: digest(c.encode('utf-8')) for rel, c in sorted(spec['files'].items())},
+            'generated': sorted(set(on_disk(folder)) - set(spec['files'])),
+        }
         with open(record_path, 'w', encoding='utf-8', newline='\n') as f:
             json.dump(record, f, indent=1, sort_keys=True)
             f.write('\n')
     failed = [r['name'] for r in results if r['status'] == 'failed']
-    out({'projects': results, 'errors': errors, 'ok': not failed and not errors},
-        1 if failed or errors else 0)
+    out({'projects': results, 'errors': errors, 'ok': not failed and not errors}, 1 if failed or errors else 0)
 
 
 if __name__ == '__main__':

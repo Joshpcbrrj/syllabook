@@ -1,4 +1,5 @@
 """diagram.py: every diagram type, every fit problem, the reading profiles and the contact sheet."""
+
 import copy
 import re
 import xml.etree.ElementTree as ET
@@ -10,39 +11,81 @@ from conftest import load, save
 NS = '{http://www.w3.org/2000/svg}'
 
 SPECS = {
-    'flow': {'steps': [{'kind': 'start', 'text': 'notas = [7.5, 8.0]'},
-                       {'kind': 'decision', 'text': 'Há item?', 'label': 'sim', 'side': 'Mostra a média',
-                        'side_label': 'não'},
-                       {'kind': 'end', 'text': 'Média: 7.75'}]},
-    'timeline': {'events': [{'when': '1947', 'text': 'Mariposa no relé', 'highlight': True},
-                            {'when': '1948', 'text': 'Transistor'}]},
-    'compare': {'style': 'wrong-right', 'left': {'title': 'Errado'}, 'right': {'title': 'Certo'},
-                'rows': [['PI = 3', 'const PI = 3.14']]},
-    'boxes': {'name': 'notas', 'cells': [{'value': '7.5', 'label': '0'}, {'value': '8.0', 'label': '1',
-                                                                          'highlight': True}]},
+    'flow': {
+        'steps': [
+            {'kind': 'start', 'text': 'notas = [7.5, 8.0]'},
+            {'kind': 'decision', 'text': 'Há item?', 'label': 'sim', 'side': 'Mostra a média', 'side_label': 'não'},
+            {'kind': 'end', 'text': 'Média: 7.75'},
+        ]
+    },
+    'timeline': {
+        'events': [
+            {'when': '1947', 'text': 'Mariposa no relé', 'highlight': True},
+            {'when': '1948', 'text': 'Transistor'},
+        ]
+    },
+    'compare': {
+        'style': 'wrong-right',
+        'left': {'title': 'Errado'},
+        'right': {'title': 'Certo'},
+        'rows': [['PI = 3', 'const PI = 3.14']],
+    },
+    'boxes': {
+        'name': 'notas',
+        'cells': [{'value': '7.5', 'label': '0'}, {'value': '8.0', 'label': '1', 'highlight': True}],
+    },
     'layers': {'layers': [{'text': 'Código', 'note': 'COPY'}, {'text': 'Python 3.12'}]},
     'tree': {'root': {'text': 'compose.yaml', 'children': [{'text': 'api', 'children': [{'text': 'build'}]}]}},
-    'sequence': {'participants': ['api', 'db'], 'messages': [{'from': 'api', 'to': 'db', 'text': 'conecta'},
-                                                             {'from': 'db', 'to': 'api', 'text': 'ok',
-                                                              'dashed': True}]},
-    'bars': {'unit': ' MB', 'bars': [{'label': 'slim', 'value': 130, 'highlight': True},
-                                     {'label': 'alpine', 'value': 55}]},
-    'cards': {'cards': [{'icon': '[]', 'title': 'Lista', 'items': ['índice começa em 0'], 'code': ['n = [1]']},
-                        {'icon': 'for', 'title': 'Laço', 'items': ['um item por volta']}]},
+    'sequence': {
+        'participants': ['api', 'db'],
+        'messages': [
+            {'from': 'api', 'to': 'db', 'text': 'conecta'},
+            {'from': 'db', 'to': 'api', 'text': 'ok', 'dashed': True},
+        ],
+    },
+    'bars': {
+        'unit': ' MB',
+        'bars': [{'label': 'slim', 'value': 130, 'highlight': True}, {'label': 'alpine', 'value': 55}],
+    },
+    'cards': {
+        'cards': [
+            {'icon': '[]', 'title': 'Lista', 'items': ['índice começa em 0'], 'code': ['n = [1]']},
+            {'icon': 'for', 'title': 'Laço', 'items': ['um item por volta']},
+        ]
+    },
     'scene': {'steps': [['user'], ['list'], ['sparkles']], 'ops': ['+', '='], 'label': 'Melhor saída'},
-    'chord': {'chords': [{'name': 'Em', 'frets': '022000', 'fingers': '023000'},
-                         {'name': 'F', 'frets': '133211', 'fingers': '134211',
-                          'barre': {'fret': 1, 'from': 6, 'to': 1}},
-                         {'name': 'D7', 'frets': ['x', 'x', 0, 2, 1, 2]}]},
-    'fretboard': {'frets': [5, 8], 'notes': [{'string': 6, 'fret': 5, 'label': 'A', 'root': True},
-                                              {'string': 6, 'fret': 8, 'label': 'C'},
-                                              {'string': 1, 'fret': 5, 'label': 'A',
-                                               'root': True}]},
+    'chord': {
+        'chords': [
+            {'name': 'Em', 'frets': '022000', 'fingers': '023000'},
+            {'name': 'F', 'frets': '133211', 'fingers': '134211', 'barre': {'fret': 1, 'from': 6, 'to': 1}},
+            {'name': 'D7', 'frets': ['x', 'x', 0, 2, 1, 2]},
+        ]
+    },
+    'fretboard': {
+        'frets': [5, 8],
+        'notes': [
+            {'string': 6, 'fret': 5, 'label': 'A', 'root': True},
+            {'string': 6, 'fret': 8, 'label': 'C'},
+            {'string': 1, 'fret': 5, 'label': 'A', 'root': True},
+        ],
+    },
     'tab': {'steps': ['6:0', '4:2', '3:0', '|', '6:0 3:0']},
 }
-TEXTS = {'flow': 'Mostra a média', 'timeline': '1947', 'compare': 'Certo', 'boxes': 'notas', 'layers': 'COPY',
-         'tree': 'build', 'sequence': '2. ok', 'bars': '130 MB', 'cards': '2. Laço', 'scene': 'Melhor saída',
-         'chord': 'Em', 'fretboard': 'A', 'tab': '2'}
+TEXTS = {
+    'flow': 'Mostra a média',
+    'timeline': '1947',
+    'compare': 'Certo',
+    'boxes': 'notas',
+    'layers': 'COPY',
+    'tree': 'build',
+    'sequence': '2. ok',
+    'bars': '130 MB',
+    'cards': '2. Laço',
+    'scene': 'Melhor saída',
+    'chord': 'Em',
+    'fretboard': 'A',
+    'tab': '2',
+}
 
 
 def spec(kind, **extra):
@@ -66,31 +109,47 @@ def test_alt_text_goes_to_the_description():
     assert ET.fromstring(text).find(f'{NS}desc').text == 'Barras com o tamanho de cada imagem.'
 
 
-@pytest.mark.parametrize('bad, message', [
-    ({'type': 'pie', 'title': 'x'}, 'type must be one of'),
-    ({'type': 'flow', 'steps': [{'text': 'a'}]}, 'needs "title"'),
-    ({'type': 'flow', 'title': 'x'}, 'needs "steps"'),
-    ({'type': 'flow', 'title': 'x', 'steps': [{'text': 'a', False: 'lost'}]}, 'yes/no/on/off'),
-    ({'type': 'compare', 'title': 'x', 'rows': [['a', 'b', 'c']]}, 'exactly 2 values'),
-])
+@pytest.mark.parametrize(
+    'bad, message',
+    [
+        ({'type': 'pie', 'title': 'x'}, 'type must be one of'),
+        ({'type': 'flow', 'steps': [{'text': 'a'}]}, 'needs "title"'),
+        ({'type': 'flow', 'title': 'x'}, 'needs "steps"'),
+        ({'type': 'flow', 'title': 'x', 'steps': [{'text': 'a', False: 'lost'}]}, 'yes/no/on/off'),
+        ({'type': 'compare', 'title': 'x', 'rows': [['a', 'b', 'c']]}, 'exactly 2 values'),
+    ],
+)
 def test_invalid_specs_are_refused(bad, message):
     with pytest.raises(ValueError, match=message):
         diagram.render(bad)
 
 
-@pytest.mark.parametrize('kind, change, problem', [
-    ('layers', lambda s: s['layers'].append({'text': 'x' * 120}), 'does not fit'),
-    ('boxes', lambda s: s['cells'].append({'value': '1234567890123'}), 'does not fit in its box'),
-    ('sequence', lambda s: s.update(participants=['a', 'b', 'c', 'd', 'e'],
-                                     messages=[{'from': 'a', 'to': 'b', 'text': 'oi'}]), 'at most 4'),
-    ('sequence', lambda s: s['messages'].append({'from': 'api', 'to': 'db', 'text': 'palavra ' * 30}),
-     'longer than the space'),
-    ('bars', lambda s: s['bars'].append({'label': 'um rótulo comprido demais para caber', 'value': 1}),
-     'too long'),
-    ('cards', lambda s: s['cards'].extend([{'title': f'c{i}'} for i in range(12)]), 'at most 12'),
-    ('cards', lambda s: s['cards'][0].update(code=['x = "uma linha de código longa demais para o card"']),
-     'does not fit in a card'),
-])
+@pytest.mark.parametrize(
+    'kind, change, problem',
+    [
+        ('layers', lambda s: s['layers'].append({'text': 'x' * 120}), 'does not fit'),
+        ('boxes', lambda s: s['cells'].append({'value': '1234567890123'}), 'does not fit in its box'),
+        (
+            'sequence',
+            lambda s: s.update(
+                participants=['a', 'b', 'c', 'd', 'e'], messages=[{'from': 'a', 'to': 'b', 'text': 'oi'}]
+            ),
+            'at most 4',
+        ),
+        (
+            'sequence',
+            lambda s: s['messages'].append({'from': 'api', 'to': 'db', 'text': 'palavra ' * 30}),
+            'longer than the space',
+        ),
+        ('bars', lambda s: s['bars'].append({'label': 'um rótulo comprido demais para caber', 'value': 1}), 'too long'),
+        ('cards', lambda s: s['cards'].extend([{'title': f'c{i}'} for i in range(12)]), 'at most 12'),
+        (
+            'cards',
+            lambda s: s['cards'][0].update(code=['x = "uma linha de código longa demais para o card"']),
+            'does not fit in a card',
+        ),
+    ],
+)
 def test_each_fit_problem_is_reported(kind, change, problem):
     s = spec(kind)
     change(s)
@@ -125,9 +184,12 @@ def test_command_reports_problems_with_exit_code_1(cli, tmp_path):
     assert code == 1 and not r['fits'] and (tmp_path / 'c.svg').exists()
 
 
-@pytest.mark.parametrize('args, message', [
-    (['nope.yaml'], 'spec not found'),
-])
+@pytest.mark.parametrize(
+    'args, message',
+    [
+        (['nope.yaml'], 'spec not found'),
+    ],
+)
 def test_command_errors(cli, args, message):
     code, r = cli('diagram', *args)
     assert code == 1 and message in r['error']
@@ -141,6 +203,7 @@ def test_command_reports_an_invalid_spec(cli, tmp_path):
 
 def test_help_lists_every_type(capsys, monkeypatch):
     import sys
+
     monkeypatch.setattr(sys, 'argv', ['diagram.py', '--help'])
     with pytest.raises(SystemExit):
         diagram.main()
@@ -156,6 +219,7 @@ def test_contact_sheet_of_a_chapter(cli, book):
 
 def test_png_of_an_svg_such_as_the_cover(cli, book, monkeypatch):
     import diagram
+
     monkeypatch.setattr(diagram, 'to_png', lambda svg, png: open(png, 'wb').write(b'\x89PNG') > 0)
     code, r = cli('diagram', '--png', book / 'img' / 'c01-lista.svg')
     assert code == 0 and r['png'].endswith('c01-lista.png') and (book / 'img' / 'c01-lista.png').exists()
@@ -178,10 +242,12 @@ def test_contact_sheet_of_a_missing_chapter(cli, book):
 
 def contrast(a, b):
     """WCAG contrast ratio between two #RRGGBB colors."""
+
     def lum(c):
-        rgb = [int(c[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        rgb = [int(c[i : i + 2], 16) / 255 for i in (1, 3, 5)]
         r, g, b_ = (v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4 for v in rgb)
         return 0.2126 * r + 0.7152 * g + 0.0722 * b_
+
     hi, lo = sorted((lum(a), lum(b)), reverse=True)
     return (hi + 0.05) / (lo + 0.05)
 
@@ -217,17 +283,23 @@ def test_unknown_icon_is_a_problem_with_suggestions():
     assert any('unknown icon "foldr"' in p and 'folder' in p for p in diagram.render(s)[2])
 
 
-@pytest.mark.parametrize('kind, change, expect', [
-    ('flow', lambda s: s['steps'][0].update(icon='play', note='lê as notas'), 'lê as notas'),
-    ('flow', lambda s: s['steps'][1].update(side_note='nada a fazer', side_color='teal', side_icon='info'),
-     'nada a fazer'),
-    ('flow', lambda s: s['steps'][1].update(note='a lista pode estar vazia'), 'a lista pode estar vazia'),
-    ('tree', lambda s: s['root'].update(icon='file-code'), 'scale('),
-    ('timeline', lambda s: s['events'][0].update(icon='bug'), 'scale('),
-    ('sequence', lambda s: s.update(participants=[{'name': 'api', 'icon': 'server'}, 'db']), 'scale('),
-    ('compare', lambda s: s['right'].update(icon='rocket'), 'scale('),
-    ('boxes', lambda s: None, 'stroke-width="3"'),
-])
+@pytest.mark.parametrize(
+    'kind, change, expect',
+    [
+        ('flow', lambda s: s['steps'][0].update(icon='play', note='lê as notas'), 'lê as notas'),
+        (
+            'flow',
+            lambda s: s['steps'][1].update(side_note='nada a fazer', side_color='teal', side_icon='info'),
+            'nada a fazer',
+        ),
+        ('flow', lambda s: s['steps'][1].update(note='a lista pode estar vazia'), 'a lista pode estar vazia'),
+        ('tree', lambda s: s['root'].update(icon='file-code'), 'scale('),
+        ('timeline', lambda s: s['events'][0].update(icon='bug'), 'scale('),
+        ('sequence', lambda s: s.update(participants=[{'name': 'api', 'icon': 'server'}, 'db']), 'scale('),
+        ('compare', lambda s: s['right'].update(icon='rocket'), 'scale('),
+        ('boxes', lambda s: None, 'stroke-width="3"'),
+    ],
+)
 def test_new_optional_fields(kind, change, expect):
     s = spec(kind)
     change(s)
@@ -243,31 +315,42 @@ def test_compare_wrong_right_uses_drawn_icons_not_emoji():
 @pytest.mark.parametrize('kind', sorted(SPECS))
 def test_no_emoji_left_in_any_type(kind):
     text, *_ = diagram.render(spec(kind))
-    assert not re.search('[✀-➿\U0001F300-\U0001FAFF]', text), kind
+    assert not re.search('[✀-➿\U0001f300-\U0001faff]', text), kind
 
 
 def test_scene_type_draws_steps_ops_and_label():
-    s = {'type': 'scene', 'title': 'Prompt', 'steps': [['user'], ['list'], ['sparkles']],
-         'ops': ['+', '='], 'label': 'Melhor saída'}
+    s = {
+        'type': 'scene',
+        'title': 'Prompt',
+        'steps': [['user'], ['list'], ['sparkles']],
+        'ops': ['+', '='],
+        'label': 'Melhor saída',
+    }
     text, _, problems, _ = diagram.render(s)
     assert 'Melhor saída' in text and '>+<' in text and '>=<' in text and not problems
 
 
-@pytest.mark.parametrize('scene, problem', [
-    ({'steps': [['file']] * 5}, 'at most 4 steps'),
-    ({'steps': [[]]}, '1 to 3 icons'),
-    ({'steps': [['file'] * 4]}, '1 to 3 icons'),
-    ({'steps': [['file'], ['file']], 'ops': ['*']}, 'must be one of'),
-    ({'steps': [['file'], ['foldr']]}, 'unknown icon "foldr"'),
-])
+@pytest.mark.parametrize(
+    'scene, problem',
+    [
+        ({'steps': [['file']] * 5}, 'at most 4 steps'),
+        ({'steps': [[]]}, '1 to 3 icons'),
+        ({'steps': [['file'] * 4]}, '1 to 3 icons'),
+        ({'steps': [['file'], ['file']], 'ops': ['*']}, 'must be one of'),
+        ({'steps': [['file'], ['foldr']]}, 'unknown icon "foldr"'),
+    ],
+)
 def test_scene_limits(scene, problem):
     assert any(problem in p for p in diagram.render({'type': 'scene', 'title': 'x', **scene})[2])
 
 
 def test_card_with_icon_name_items_with_icons_and_a_scene():
     s = spec('cards')
-    s['cards'][0].update(icon='folder', items=[{'text': 'juntos', 'icon': 'files'}, 'instruções'],
-                         scene={'steps': [['folder'], ['file', 'file']], 'label': 'Memória'})
+    s['cards'][0].update(
+        icon='folder',
+        items=[{'text': 'juntos', 'icon': 'files'}, 'instruções'],
+        scene={'steps': [['folder'], ['file', 'file']], 'label': 'Memória'},
+    )
     for profile in ('large', 'small'):
         text, _, problems, _ = diagram.render(s, profile)
         assert 'Memória' in text and 'instruções' in text and not problems
@@ -327,24 +410,30 @@ def test_a_card_scene_in_another_shape_is_an_invalid_spec():
         diagram.render(s)
 
 
-@pytest.mark.parametrize('change, problem', [
-    (lambda s: s['chords'][0].update(frets='02200'), 'one position per string'),
-    (lambda s: s['chords'][0].update(frets='0220z0'), 'one position per string'),
-    (lambda s: s['chords'][0].update(fingers='025000'), 'fingers go from 1 to 4'),
-    (lambda s: s['chords'][1].update(barre={'fret': 0, 'from': 6, 'to': 1}), 'barre'),
-    (lambda s: s['chords'][1].update(barre={'fret': 1, 'from': 7, 'to': 1}), 'barre'),
-    (lambda s: s['chords'].extend([{'name': 'E', 'frets': '022100'}] * 5), 'at most 6 chords'),
-])
+@pytest.mark.parametrize(
+    'change, problem',
+    [
+        (lambda s: s['chords'][0].update(frets='02200'), 'one position per string'),
+        (lambda s: s['chords'][0].update(frets='0220z0'), 'one position per string'),
+        (lambda s: s['chords'][0].update(fingers='025000'), 'fingers go from 1 to 4'),
+        (lambda s: s['chords'][1].update(barre={'fret': 0, 'from': 6, 'to': 1}), 'barre'),
+        (lambda s: s['chords'][1].update(barre={'fret': 1, 'from': 7, 'to': 1}), 'barre'),
+        (lambda s: s['chords'].extend([{'name': 'E', 'frets': '022100'}] * 5), 'at most 6 chords'),
+    ],
+)
 def test_chord_problems(change, problem):
     s = spec('chord')
     change(s)
     assert any(problem in p for p in diagram.render(s)[2]), diagram.render(s)[2]
 
 
-@pytest.mark.parametrize('change, problem', [
-    (lambda s: s['notes'].append({'string': 6, 'fret': 12, 'label': 'E'}), 'outside frets 5-8'),
-    (lambda s: s['notes'].append({'string': 7, 'fret': 5, 'label': 'x'}), 'no string 7'),
-])
+@pytest.mark.parametrize(
+    'change, problem',
+    [
+        (lambda s: s['notes'].append({'string': 6, 'fret': 12, 'label': 'E'}), 'outside frets 5-8'),
+        (lambda s: s['notes'].append({'string': 7, 'fret': 5, 'label': 'x'}), 'no string 7'),
+    ],
+)
 def test_fretboard_problems(change, problem):
     s = spec('fretboard')
     change(s)

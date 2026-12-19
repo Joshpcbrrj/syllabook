@@ -1,4 +1,5 @@
 """icons.py: the embedded Lucide icons used by diagram.py."""
+
 import xml.etree.ElementTree as ET
 
 import icons

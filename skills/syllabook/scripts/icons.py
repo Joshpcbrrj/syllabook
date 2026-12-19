@@ -3,6 +3,7 @@
 Each icon is the markup of a 24×24, stroke-only drawing; draw() places it at any size and color.
 `python scripts/diagram.py --icons` lists the names.
 """
+
 import difflib
 import json
 import os
@@ -35,5 +36,7 @@ def suggest(name):
 def draw(name, x, y, size, color, width=2):
     """The icon as an SVG group with its top-left corner at (x, y); KeyError for an unknown name."""
     markup = _library()[name]
-    return (f'<g transform="translate({x:g},{y:g}) scale({size / 24:g})" fill="none" stroke="{color}" '
-            f'stroke-width="{width}" stroke-linecap="round" stroke-linejoin="round">{markup}</g>')
+    return (
+        f'<g transform="translate({x:g},{y:g}) scale({size / 24:g})" fill="none" stroke="{color}" '
+        f'stroke-width="{width}" stroke-linecap="round" stroke-linejoin="round">{markup}</g>'
+    )

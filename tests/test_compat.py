@@ -4,6 +4,7 @@ The fixtures in tests/fixtures/compat/ are real files as they were saved: the sa
 skeleton of 0.4.0, and the book.yaml of a book published with 0.4.1. Never update them to make a test pass:
 a change that breaks one of them is a breaking change (CHANGELOG, and only in a major version).
 """
+
 import os
 import shutil
 

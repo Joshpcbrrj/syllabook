@@ -24,6 +24,7 @@ What changes on the way:
   **file.py** over a code block -> **`file.py`** (Notion turns README.md or db.py into links)
   <!-- comments -->, navigation and the generated map -> removed
 """
+
 import argparse
 import glob
 import json
@@ -42,14 +43,25 @@ COMMENT = re.compile(r'<!--.*?-->', re.S)
 # inline code ending in a backslash: Notion reads "\\`" as an escaped backtick and the code never closes
 TRAILING_BACKSLASH = re.compile(r'`([^`\n]*\\)`')
 # a file name whose extension is also an internet domain: Notion links bootstrap.sh to http://bootstrap.sh
-FILE_NAME = re.compile(r'(?<![\w./\\-])([\w-]+(?:\.[\w-]+)*\.(?:sh|md|py|rs|pl|ps|so|zip|app|dev|mov|io|ai|ml))\b'
-                       r'(?![\w/-])')
+FILE_NAME = re.compile(
+    r'(?<![\w./\\-])([\w-]+(?:\.[\w-]+)*\.(?:sh|md|py|rs|pl|ps|so|zip|app|dev|mov|io|ai|ml))\b'
+    r'(?![\w/-])'
+)
 # what must stay as it is: inline code, link targets and bare addresses
 KEEP = re.compile(r'`[^`\n]*`|\]\([^)\s]*\)|https?://\S+')
 # the emoji a note starts with picks the callout's color
-CALLOUT_COLORS = {'⚠️': 'yellow_bg', '💡': 'blue_bg', '🛠️': 'green_bg', '🔥': 'orange_bg', '❌': 'red_bg',
-                  '✅': 'green_bg', '🔎': 'purple_bg', '🧪': 'blue_bg', '🎯': 'purple_bg',
-                  '⚖️': 'gray_bg'}
+CALLOUT_COLORS = {
+    '⚠️': 'yellow_bg',
+    '💡': 'blue_bg',
+    '🛠️': 'green_bg',
+    '🔥': 'orange_bg',
+    '❌': 'red_bg',
+    '✅': 'green_bg',
+    '🔎': 'purple_bg',
+    '🧪': 'blue_bg',
+    '🎯': 'purple_bg',
+    '⚖️': 'gray_bg',
+}
 EMOJI = re.compile(r'^\s*(?:\*\*)?\s*([\U0001F300-\U0001FAFF☀-➿][️‍\U0001F300-\U0001FAFF]*)')
 
 
@@ -63,7 +75,7 @@ def file_names_as_code(text):
     """bootstrap.sh -> `bootstrap.sh` in prose and captions, leaving inline code, link targets and URLs alone."""
     parts, last = [], 0
     for m in KEEP.finditer(text):
-        parts += [FILE_NAME.sub(r'`\1`', text[last:m.start()]), m.group(0)]
+        parts += [FILE_NAME.sub(r'`\1`', text[last : m.start()]), m.group(0)]
         last = m.end()
     return ''.join(parts + [FILE_NAME.sub(r'`\1`', text[last:])])
 
@@ -80,7 +92,7 @@ def callout(lines):
     m = EMOJI.match(text)
     icon = m.group(1) if m else '💬'
     if m:
-        text = (text[:m.start(1)] + text[m.end(1):]).lstrip()
+        text = (text[: m.start(1)] + text[m.end(1) :]).lstrip()
         text = re.sub(r'^\*\*\s+', '**', text)
     color = CALLOUT_COLORS.get(icon, 'gray_bg')
     # a link to another chapter file means nothing in Notion, inside a callout as anywhere else
@@ -153,13 +165,12 @@ def convert(text, book_dir, page_url='', see_label='See the image on the website
                     result.append(f'🖼️ *{alt}* · [{see_label}]({page_url})')
             else:
                 placeholder = f'UPLOAD:{name}'
-                uploads.append({'placeholder': placeholder, 'file': os.path.join(book_dir, 'img', name),
-                                'kind': 'svg'})
+                uploads.append({'placeholder': placeholder, 'file': os.path.join(book_dir, 'img', name), 'kind': 'svg'})
                 result.append(f'<image source="{placeholder}">{file_names_as_code(alt)}</image>')
             i += 1
             continue
         title = FILE_LINE.match(ESCAPED.sub(r'\1', stripped))
-        nxt = next((n.strip() for n in lines[i + 1:] if n.strip()), '')
+        nxt = next((n.strip() for n in lines[i + 1 :] if n.strip()), '')
         if title and nxt.startswith('```'):
             # the file title of a code block, as code: Notion makes README.md, db.py and verificar.sh links
             # to http://README.md (.md, .py and .sh are internet domains)
@@ -179,6 +190,7 @@ def title_of(text):
 def chapter_url(book_dir, data, file):
     """The chapter's page on the library website, or '' when the book is not in a library on GitHub."""
     from build import collection, library_settings
+
     settings, _ = library_settings(book_dir)
     site = site_url(settings.get('repository', ''))
     if not site:
@@ -190,6 +202,7 @@ def chapter_url(book_dir, data, file):
 def index_page(book_dir, data):
     """The book's index page in Notion: what it is, the links, and the chapter list."""
     from build import collection, epub_url, library_settings
+
     settings, _ = library_settings(book_dir)
     lab = labels(data.get('language', 'en'))
     repo = settings.get('repository', '')
@@ -198,9 +211,11 @@ def index_page(book_dir, data):
     if repo:
         site = site_url(repo)
         tree = f'https://github.com/{repo}/tree/{settings.get("branch", "main")}'
-        links += [f'🌐 [{lab["Book map"]}]({site}{folder}/{data["slug"]}/)',
-                  f'📂 [GitHub]({tree}/{folder}/{data["slug"]})',
-                  f'📥 [{lab["Download EPUB"]}]({epub_url(settings, data["slug"])})']
+        links += [
+            f'🌐 [{lab["Book map"]}]({site}{folder}/{data["slug"]}/)',
+            f'📂 [GitHub]({tree}/{folder}/{data["slug"]})',
+            f'📥 [{lab["Download EPUB"]}]({epub_url(settings, data["slug"])})',
+        ]
     parts = []
     if data.get('subtitle'):
         parts.append(data['subtitle'])
@@ -217,12 +232,16 @@ def index_page(book_dir, data):
 def page(book_dir, data, file):
     """One file of chapters/ as a Notion page: title, content, uploads, left_out."""
     text = open(file, encoding='utf-8').read()
-    content, uploads, left_out = convert(text, book_dir, chapter_url(book_dir, data, file),
-                                         labels(data.get('language', 'en'))['See the image on the website'])
+    content, uploads, left_out = convert(
+        text,
+        book_dir,
+        chapter_url(book_dir, data, file),
+        labels(data.get('language', 'en'))['See the image on the website'],
+    )
     # the title becomes the Notion page title, not a heading inside the page
     title = title_of(text)
     if title and content.startswith(f'# {title}'):
-        content = content[len(f'# {title}'):].lstrip('\n')
+        content = content[len(f'# {title}') :].lstrip('\n')
     return {'title': title, 'content': content, 'uploads': uploads, 'left_out': left_out}
 
 
@@ -257,8 +276,9 @@ def whole_book(book_dir, data, out_dir):
     os.makedirs(out_dir, exist_ok=True)
     files = sorted(glob.glob(os.path.join(book_dir, 'chapters', '*.md')))  # numbered first, then the glossary
     parts, left_out = [], []
-    for k, (name, part) in enumerate([('index', index_page(book_dir, data))] +
-                                     [(os.path.basename(f), page(book_dir, data, f)) for f in files]):
+    for k, (name, part) in enumerate(
+        [('index', index_page(book_dir, data))] + [(os.path.basename(f), page(book_dir, data, f)) for f in files]
+    ):
         target = os.path.join(out_dir, f'{k:02d}-{os.path.splitext(name)[0]}.md')
         with open(target, 'w', encoding='utf-8', newline='\n') as f:
             f.write(part['content'])
@@ -270,9 +290,15 @@ def whole_book(book_dir, data, out_dir):
                 json.dump(lines, f, ensure_ascii=False, indent=1)
         parts.append(entry)
         left_out += part['left_out']
-    out({'parent_first': parts[0]['title'], 'parts': parts, 'left_out': left_out,
-         'note': 'create the index page first, then the other parts under it, in this order; read each file '
-                 'only when you send it, copy it exactly, then check the page with its checks file'})
+    out(
+        {
+            'parent_first': parts[0]['title'],
+            'parts': parts,
+            'left_out': left_out,
+            'note': 'create the index page first, then the other parts under it, in this order; read each file '
+            'only when you send it, copy it exactly, then check the page with its checks file',
+        }
+    )
 
 
 def main():

@@ -45,6 +45,7 @@ Colors: blue (input, structure), green (right, output, end), orange (decision, a
 red (error), purple (central idea), teal, gray (neutral). Prints JSON with the file written,
 its size and any text that does not fit or icon name that does not exist; exit code 1 then.
 """
+
 import argparse
 import base64
 import os
@@ -57,8 +58,7 @@ from xml.sax.saxutils import escape
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import icons
 from common import chapter_path, fail, find_book, load_yaml, out
-from diagram_draw import (BG, INK, MAX_ELEMENTS, PALETTE, PROFILES, SOFT, TYPES, Canvas,  # noqa: E402,F401
-                          footer, header)
+from diagram_draw import BG, INK, MAX_ELEMENTS, PALETTE, PROFILES, SOFT, TYPES, Canvas, footer, header  # noqa: E402,F401
 from diagram_layouts import bars, boxes, cards, compare, flow, layers, scene, sequence, timeline, tree  # noqa: E402
 from diagram_music import chord, chord_shape, fretboard, string_names, tab, tab_steps, tuning_of  # noqa: E402
 
@@ -86,8 +86,9 @@ def text_version(spec):
         return '\n\n'.join(blocks)
     if kind == 'fretboard':
         notes = sorted(spec['notes'], key=lambda m: (-int(m.get('string', 0)), int(m.get('fret', 0))))
-        return ', '.join(f'{m.get("string")}:{m.get("fret")} {m.get("label", "")}{"*" if m.get("root") else ""}'
-                         for m in notes)
+        return ', '.join(
+            f'{m.get("string")}:{m.get("fret")} {m.get("label", "")}{"*" if m.get("root") else ""}' for m in notes
+        )
     rows = [f'{names[s]}|' for s in range(n)]
     for step in tab_steps(scratch, spec, n):
         if step == '|':
@@ -99,12 +100,35 @@ def text_version(spec):
     return '\n'.join(r + '|' for r in rows)
 
 
-LAYOUTS = {'flow': flow, 'timeline': timeline, 'compare': compare, 'boxes': boxes, 'layers': layers,
-           'tree': tree, 'sequence': sequence, 'bars': bars, 'scene': scene,
-           'chord': chord, 'fretboard': fretboard, 'tab': tab}
-REQUIRED = {'flow': 'steps', 'timeline': 'events', 'compare': 'rows', 'boxes': 'cells', 'layers': 'layers',
-            'tree': 'root', 'sequence': 'messages', 'bars': 'bars', 'cards': 'cards', 'scene': 'steps',
-            'chord': 'chords', 'fretboard': 'notes', 'tab': 'steps'}
+LAYOUTS = {
+    'flow': flow,
+    'timeline': timeline,
+    'compare': compare,
+    'boxes': boxes,
+    'layers': layers,
+    'tree': tree,
+    'sequence': sequence,
+    'bars': bars,
+    'scene': scene,
+    'chord': chord,
+    'fretboard': fretboard,
+    'tab': tab,
+}
+REQUIRED = {
+    'flow': 'steps',
+    'timeline': 'events',
+    'compare': 'rows',
+    'boxes': 'cells',
+    'layers': 'layers',
+    'tree': 'root',
+    'sequence': 'messages',
+    'bars': 'bars',
+    'cards': 'cards',
+    'scene': 'steps',
+    'chord': 'chords',
+    'fretboard': 'notes',
+    'tab': 'steps',
+}
 
 
 def boolean_keys(value, path='spec'):
@@ -172,14 +196,18 @@ def contact_sheet(book_dir, n):
     for i, name in enumerate(names):
         data = base64.b64encode(open(os.path.join(book_dir, 'img', name), 'rb').read()).decode()
         x, y = gap + (i % cols) * (tile + gap), gap + (i // cols) * (tile + 2 * gap)
-        parts.append(f'<image x="{x}" y="{y}" width="{tile}" height="{tile}" href="data:image/svg+xml;base64,{data}"/>'
-                     f'<text x="{x}" y="{y + tile + 18}" font-family="sans-serif" font-size="14">{escape(name)}</text>')
+        parts.append(
+            f'<image x="{x}" y="{y}" width="{tile}" height="{tile}" href="data:image/svg+xml;base64,{data}"/>'
+            f'<text x="{x}" y="{y + tile + 18}" font-family="sans-serif" font-size="14">{escape(name)}</text>'
+        )
     w, h = cols * (tile + gap) + gap, rows * (tile + 2 * gap) + gap
     sheet = os.path.join(book_dir, 'img', '_source', f'_sheet-c{n:02d}.svg')
     os.makedirs(os.path.dirname(sheet), exist_ok=True)
     with open(sheet, 'w', encoding='utf-8') as f:
-        f.write(f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}">'
-                f'<rect width="100%" height="100%" fill="white"/>{"".join(parts)}</svg>')
+        f.write(
+            f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}">'
+            f'<rect width="100%" height="100%" fill="white"/>{"".join(parts)}</svg>'
+        )
     result = {'chapter': n, 'images': len(names), 'sheet': sheet}
     png = sheet[:-4] + '.png'
     if to_png(sheet, png):
@@ -195,8 +223,9 @@ def to_png(svg, png):
         import resvg_py
     except ImportError:
         try:
-            subprocess.run([sys.executable, '-m', 'pip', 'install', '--quiet', 'resvg-py'], check=True,
-                           capture_output=True)
+            subprocess.run(
+                [sys.executable, '-m', 'pip', 'install', '--quiet', 'resvg-py'], check=True, capture_output=True
+            )
             import resvg_py
         except (subprocess.CalledProcessError, ImportError):
             resvg_py = None
@@ -246,8 +275,15 @@ def main():
     os.makedirs(os.path.dirname(target) or '.', exist_ok=True)
     with open(target, 'w', encoding='utf-8', newline='\n') as f:
         f.write(text)
-    result = {'svg': target, 'profile': profile, 'width': PROFILES[profile]['width'], 'height': height,
-              'fits': not problems, 'problems': problems, 'warnings': warnings}
+    result = {
+        'svg': target,
+        'profile': profile,
+        'width': PROFILES[profile]['width'],
+        'height': height,
+        'fits': not problems,
+        'problems': problems,
+        'warnings': warnings,
+    }
     text = text_version(spec)
     if text:
         # music diagrams: the same content as copyable text, to put right under the image

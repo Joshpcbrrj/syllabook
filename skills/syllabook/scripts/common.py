@@ -5,6 +5,7 @@ it uses the SYLLABOOK_BOOK environment variable, then the current folder if it
 holds a book.yaml, then the book selected by the last successful
 `book.py validate` (saved in ~/.syllabook/current, or SYLLABOOK_STATE).
 """
+
 import datetime
 import glob
 import json
@@ -42,6 +43,7 @@ def need_yaml():
 def pandoc_path():
     """pandoc on the PATH, or the copy that comes with the pypandoc_binary package."""
     import shutil
+
     found = shutil.which('pandoc')
     if found:
         return found
@@ -83,9 +85,44 @@ def fail(message):
 
 # the HTML a book may hold in its Markdown; any other <word> outside code is a placeholder such as <sua resposta>,
 # which GitHub and the website hide as an unknown tag and which makes the EPUB's XHTML invalid
-HTML_TAGS = {'a', 'abbr', 'b', 'br', 'code', 'details', 'div', 'em', 'figcaption', 'figure', 'hr', 'i', 'img', 'kbd',
-             'li', 'mark', 'ol', 'p', 'picture', 'pre', 's', 'small', 'source', 'span', 'strong', 'sub', 'summary',
-             'sup', 'table', 'tbody', 'td', 'th', 'thead', 'tr', 'u', 'ul'}
+HTML_TAGS = {
+    'a',
+    'abbr',
+    'b',
+    'br',
+    'code',
+    'details',
+    'div',
+    'em',
+    'figcaption',
+    'figure',
+    'hr',
+    'i',
+    'img',
+    'kbd',
+    'li',
+    'mark',
+    'ol',
+    'p',
+    'picture',
+    'pre',
+    's',
+    'small',
+    'source',
+    'span',
+    'strong',
+    'sub',
+    'summary',
+    'sup',
+    'table',
+    'tbody',
+    'td',
+    'th',
+    'thead',
+    'tr',
+    'u',
+    'ul',
+}
 TAG = re.compile(r'<(/?)([^<>\s/!][^<>\n]*?)>')
 INLINE_CODE = re.compile(r'(`+)[^`\n]*?\1')
 
@@ -112,7 +149,7 @@ def outside_code(text, change):
             continue
         parts, last = [], 0
         for code in INLINE_CODE.finditer(line):
-            parts += [change(line[last:code.start()]), code.group(0)]
+            parts += [change(line[last : code.start()]), code.group(0)]
             last = code.end()
         out.append(''.join(parts) + change(line[last:]))
     return '\n'.join(out)
@@ -127,13 +164,51 @@ def placeholders(text):
 
 def escape_placeholders(text):
     """<sua resposta> -> &lt;sua resposta&gt; outside code, so every reader sees it."""
-    return outside_code(text, lambda s: TAG.sub(
-        lambda m: f'&lt;{m.group(1)}{m.group(2)}&gt;' if is_placeholder(m.group(2)) else m.group(0), s))
+    return outside_code(
+        text,
+        lambda s: TAG.sub(
+            lambda m: f'&lt;{m.group(1)}{m.group(2)}&gt;' if is_placeholder(m.group(2)) else m.group(0), s
+        ),
+    )
 
 
-CONNECTORS = {'a', 'o', 'e', 'as', 'os', 'de', 'da', 'do', 'das', 'dos', 'em', 'na', 'no', 'nas', 'nos', 'com',
-              'por', 'para', 'um', 'uma', 'y', 'del', 'la', 'el', 'en', 'con', 'an', 'the', 'of', 'and', 'to',
-              'in', 'on', 'for', 'with'}
+CONNECTORS = {
+    'a',
+    'o',
+    'e',
+    'as',
+    'os',
+    'de',
+    'da',
+    'do',
+    'das',
+    'dos',
+    'em',
+    'na',
+    'no',
+    'nas',
+    'nos',
+    'com',
+    'por',
+    'para',
+    'um',
+    'uma',
+    'y',
+    'del',
+    'la',
+    'el',
+    'en',
+    'con',
+    'an',
+    'the',
+    'of',
+    'and',
+    'to',
+    'in',
+    'on',
+    'for',
+    'with',
+}
 
 
 def slugify(text, limit=48):
@@ -150,6 +225,7 @@ def slugify(text, limit=48):
 
 def labels(language):
     """Fixed labels of a book language, read from references/style/<language>.md."""
+
     def parse(lang):
         path = os.path.join(SKILL, 'references', 'style', f'{lang}.md')
         if not os.path.exists(path):
@@ -157,6 +233,7 @@ def labels(language):
         text = open(path, encoding='utf-8').read().split('## Fixed labels', 1)[-1]
         rows = re.findall(r'^\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*$', text, re.M)
         return {part: label for part, label in rows if part not in ('Part', '---')}
+
     found = parse(language) or parse(language.split('-')[0])
     return found or parse('en')
 
@@ -230,9 +307,13 @@ def library_book(root, slug):
 
 
 def library_slugs(root):
-    return sorted(name for folder in COLLECTION_FOLDERS if os.path.isdir(os.path.join(root, folder))
-                  for name in os.listdir(os.path.join(root, folder))
-                  if os.path.exists(os.path.join(root, folder, name, 'book.yaml')))
+    return sorted(
+        name
+        for folder in COLLECTION_FOLDERS
+        if os.path.isdir(os.path.join(root, folder))
+        for name in os.listdir(os.path.join(root, folder))
+        if os.path.exists(os.path.join(root, folder, name, 'book.yaml'))
+    )
 
 
 def next_steps(data):
@@ -240,8 +321,15 @@ def next_steps(data):
     steps = []
     for i, s in enumerate(data.get('next_steps') or [], 1):
         s = {'title': s} if isinstance(s, str) else dict(s)
-        steps.append({'step': i, 'title': s.get('title', ''), 'why': s.get('why', ''),
-                      'topics': s.get('topics') or [], **({'book': s['book']} if s.get('book') else {})})
+        steps.append(
+            {
+                'step': i,
+                'title': s.get('title', ''),
+                'why': s.get('why', ''),
+                'topics': s.get('topics') or [],
+                **({'book': s['book']} if s.get('book') else {}),
+            }
+        )
     return steps
 
 
@@ -270,4 +358,3 @@ def faithful(data):
     translated as the author wrote it. No study sections or fixed parts are added. Only such a translation
     records the right to translate (original.rights); one of a library book copies the original's sections."""
     return bool(data.get('translation_of') and (data.get('original') or {}).get('rights'))
-

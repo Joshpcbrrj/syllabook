@@ -1,4 +1,5 @@
 """notion.py: the conversion to Notion's Markdown, the uploads and the index page."""
+
 import notion
 import pytest
 from conftest import edit, load, save
@@ -43,18 +44,23 @@ def test_code_passes_through_untouched(book):
 
 
 def test_a_quote_with_an_answer_keeps_the_answer_as_a_toggle(book):
-    text = ('> 🔥 **Aquecimento:** quanto é 2 + 2?\n>\n> <details>\n> <summary>Ver resposta</summary>\n>\n> 4\n>\n'
-            '> </details>\n')
+    text = (
+        '> 🔥 **Aquecimento:** quanto é 2 + 2?\n>\n> <details>\n> <summary>Ver resposta</summary>\n>\n> 4\n>\n'
+        '> </details>\n'
+    )
     content, _, _ = convert(text, book)
     assert content.startswith('<callout icon="🔥" color="orange_bg">\n**Aquecimento:** quanto é 2 + 2?\n</callout>')
     assert '<toggle>\nVer resposta\n\n4\n</toggle>' in content
 
 
-@pytest.mark.parametrize('quote, icon, color', [
-    ('> 💡 **Analogia:** um quadro branco.', '💡', 'blue_bg'),
-    ('> ➡️ **Próximo passo:** laços.', '➡️', 'gray_bg'),
-    ('> Uma nota sem emoji.', '💬', 'gray_bg'),
-])
+@pytest.mark.parametrize(
+    'quote, icon, color',
+    [
+        ('> 💡 **Analogia:** um quadro branco.', '💡', 'blue_bg'),
+        ('> ➡️ **Próximo passo:** laços.', '➡️', 'gray_bg'),
+        ('> Uma nota sem emoji.', '💬', 'gray_bg'),
+    ],
+)
 def test_each_note_becomes_a_callout_with_its_emoji(book, quote, icon, color):
     content, _, _ = convert(quote, book)
     assert content.startswith(f'<callout icon="{icon}" color="{color}">')
@@ -64,33 +70,41 @@ def test_notion_gets_only_svg_diagrams(book):
     # photos, screenshots and illustrations stay in the EPUB and the site; Notion keeps the SVG standard
     (book / 'img' / '_source').mkdir(exist_ok=True)
     (book / 'img' / '_source' / 'c01-cena.yaml').write_text('type: x\n')
-    text = ('![Uma cena](../img/c01-cena.png)\n\n![O Mark II](../img/c01-mark2.jpg)\n\n'
-            '![A lista](../img/c01-lista.svg)\n')
+    text = (
+        '![Uma cena](../img/c01-cena.png)\n\n![O Mark II](../img/c01-mark2.jpg)\n\n![A lista](../img/c01-lista.svg)\n'
+    )
     content, uploads, left_out = convert(text, book)
     assert left_out == ['c01-cena.png', 'c01-mark2.jpg'] and 'c01-mark2' not in content
     assert [u['kind'] for u in uploads] == ['svg'] and '<image source="UPLOAD:c01-lista.svg">A lista</image>' in content
 
 
-@pytest.mark.parametrize('title, shown', [
-    ('**README.md**', '**`README.md`**'),
-    ('**exemplos/tarefas/src/tarefas/db.py**', '**`exemplos/tarefas/src/tarefas/db.py`**'),
-    ('**`exemplos/tarefas/src/tarefas/__init__.py`**', '**`exemplos/tarefas/src/tarefas/__init__.py`**'),
-    ('**tests/test\\_tarefas.py**', '**`tests/test_tarefas.py`**'),
-])
+@pytest.mark.parametrize(
+    'title, shown',
+    [
+        ('**README.md**', '**`README.md`**'),
+        ('**exemplos/tarefas/src/tarefas/db.py**', '**`exemplos/tarefas/src/tarefas/db.py`**'),
+        ('**`exemplos/tarefas/src/tarefas/__init__.py`**', '**`exemplos/tarefas/src/tarefas/__init__.py`**'),
+        ('**tests/test\\_tarefas.py**', '**`tests/test_tarefas.py`**'),
+    ],
+)
 def test_a_file_title_is_code_so_notion_does_not_link_it(book, title, shown):
     # Notion turns README.md, db.py and verificar.sh into links to http://README.md (.md, .py, .sh are domains)
     content, _, _ = convert(f'{title}\n\n```python\nx = 1\n```\n', book)
     assert content.startswith(shown + '\n'), content
 
 
-@pytest.mark.parametrize('text, shown', [
-    ('Rode o bootstrap.sh e depois o verificar.sh.', 'Rode o `bootstrap.sh` e depois o `verificar.sh`.'),
-    ('Abra o README.md da pasta.', 'Abra o `README.md` da pasta.'),
-    ('Já em código: `db.py`.', 'Já em código: `db.py`.'),
-    ('Veja [o guia](https://exemplo.com/setup.sh).', 'Veja [o guia](https://exemplo.com/setup.sh).'),
-    ('Em https://docs.python.org/a.py não muda.', 'Em https://docs.python.org/a.py não muda.'),
-    ('Uma frase.Outra frase sem espaço.', 'Uma frase.Outra frase sem espaço.'),
-], ids=['prose', 'readme', 'inline code', 'link target', 'bare url', 'not a file'])
+@pytest.mark.parametrize(
+    'text, shown',
+    [
+        ('Rode o bootstrap.sh e depois o verificar.sh.', 'Rode o `bootstrap.sh` e depois o `verificar.sh`.'),
+        ('Abra o README.md da pasta.', 'Abra o `README.md` da pasta.'),
+        ('Já em código: `db.py`.', 'Já em código: `db.py`.'),
+        ('Veja [o guia](https://exemplo.com/setup.sh).', 'Veja [o guia](https://exemplo.com/setup.sh).'),
+        ('Em https://docs.python.org/a.py não muda.', 'Em https://docs.python.org/a.py não muda.'),
+        ('Uma frase.Outra frase sem espaço.', 'Uma frase.Outra frase sem espaço.'),
+    ],
+    ids=['prose', 'readme', 'inline code', 'link target', 'bare url', 'not a file'],
+)
 def test_a_file_name_in_the_text_is_code_so_notion_does_not_link_it(book, text, shown):
     """The WSL book's captions had bootstrap.sh and verificar.sh as links to http://bootstrap.sh."""
     content, _, _ = convert(text + '\n', book)
@@ -103,12 +117,16 @@ def test_a_file_name_in_an_image_caption_is_code(book):
 
 
 def test_checks_are_the_last_line_of_each_code_block_and_the_last_source():
-    content = ('Texto.\n\n```bash\n# atualiza a lista\nsudo apt update\n}\n```\n\n```txt\nok\n```\n\n'
-               '## 📚 Fontes\n\n'
-               '- [Comandos do WSL](https://learn.microsoft.com/windows/wsl/basic-commands) (27/11/2026)\n'
-               '- [Usar o systemd](https://learn.microsoft.com/windows/wsl/systemd)\n')
-    assert notion.checks(content) == ['sudo apt update',
-                                      '- [Usar o systemd](https://learn.microsoft.com/windows/wsl/systemd)']
+    content = (
+        'Texto.\n\n```bash\n# atualiza a lista\nsudo apt update\n}\n```\n\n```txt\nok\n```\n\n'
+        '## 📚 Fontes\n\n'
+        '- [Comandos do WSL](https://learn.microsoft.com/windows/wsl/basic-commands) (27/11/2026)\n'
+        '- [Usar o systemd](https://learn.microsoft.com/windows/wsl/systemd)\n'
+    )
+    assert notion.checks(content) == [
+        'sudo apt update',
+        '- [Usar o systemd](https://learn.microsoft.com/windows/wsl/systemd)',
+    ]
 
 
 def test_a_bold_line_that_is_not_a_file_title_stays_as_it_is(book):
@@ -129,8 +147,10 @@ def test_an_image_whose_alt_text_has_brackets_is_uploaded(book):
 
 
 def test_links_comments_and_generated_blocks_are_removed(book):
-    text = ('Veja o [capítulo 2](02-o-laco-for.md#o-laco-for) e a [doc](https://docs.python.org).\n\n'
-            '<!-- project: x | run: y -->\n\n<!-- nav:start -->\n---\n[◀ anterior](00.md)\n<!-- nav:end -->\n')
+    text = (
+        'Veja o [capítulo 2](02-o-laco-for.md#o-laco-for) e a [doc](https://docs.python.org).\n\n'
+        '<!-- project: x | run: y -->\n\n<!-- nav:start -->\n---\n[◀ anterior](00.md)\n<!-- nav:end -->\n'
+    )
     content, _, _ = convert(text, book)
     assert 'Veja o capítulo 2 e a [doc](https://docs.python.org).' in content
     assert '<!--' not in content and 'anterior' not in content
@@ -143,11 +163,14 @@ def test_the_glossary_by_file_name_and_chapter_zero_by_number(cli, book):
     assert code == 0 and r['title'] == '0. Como estudar este livro'
 
 
-@pytest.mark.parametrize('target, message', [
-    (9, 'has no file yet'),
-    ('nada.md', 'not found'),
-    ('capitulo', 'give a chapter number'),
-])
+@pytest.mark.parametrize(
+    'target, message',
+    [
+        (9, 'has no file yet'),
+        ('nada.md', 'not found'),
+        ('capitulo', 'give a chapter number'),
+    ],
+)
 def test_targets_that_do_not_exist(cli, book, target, message):
     code, r = cli('notion', target, '--book', book)
     assert code == 1 and message in r['error']
@@ -185,11 +208,16 @@ def test_a_chapter_without_a_title(book):
     assert notion.title_of(open(book / 'chapters' / '01-listas.md', encoding='utf-8').read()) == ''
 
 
-@pytest.mark.parametrize('line, expected', [
-    (r'termine a linha com uma barra (`\`) ou com dois espaços',
-     r'termine a linha com uma barra (\\) ou com dois espaços'),
-    (r'a pasta `C:\estudos\` do Windows', r'a pasta C:\\estudos\\ do Windows'),
-])
+@pytest.mark.parametrize(
+    'line, expected',
+    [
+        (
+            r'termine a linha com uma barra (`\`) ou com dois espaços',
+            r'termine a linha com uma barra (\\) ou com dois espaços',
+        ),
+        (r'a pasta `C:\estudos\` do Windows', r'a pasta C:\\estudos\\ do Windows'),
+    ],
+)
 def test_inline_code_ending_in_a_backslash_becomes_plain_text(book, line, expected):
     # Notion reads "\`" as an escaped backtick and the code never closes (it refused chapter 10 of the Git book)
     content, _, _ = convert(line, book)
@@ -208,5 +236,7 @@ def test_a_screenshot_left_out_points_to_the_website(cli, library):
     edit(book / 'chapters' / '01-listas.md', '## Listas', '## Listas\n\n![A tela do editor](../img/c01-tela.png)')
     code, r = cli('notion', 1, '--book', book)
     assert r['left_out'] == ['c01-tela.png']
-    assert ('🖼️ *A tela do editor* · [Ver a imagem no site](https://exemplo.github.io/minha-biblioteca/'
-            'created-books/python-do-zero-teste/chapters/01-listas/)') in r['content']
+    assert (
+        '🖼️ *A tela do editor* · [Ver a imagem no site](https://exemplo.github.io/minha-biblioteca/'
+        'created-books/python-do-zero-teste/chapters/01-listas/)'
+    ) in r['content']

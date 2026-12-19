@@ -1,9 +1,10 @@
 """tools/build_icons.py: picks the Lucide icons the diagrams use and keeps their inner markup."""
+
 import json
 
 import build_icons
 
-LUCIDE = '''<!-- @license lucide-static v1.77.0 - ISC -->
+LUCIDE = """<!-- @license lucide-static v1.77.0 - ISC -->
 <svg
   class="lucide lucide-folder"
   xmlns="http://www.w3.org/2000/svg"
@@ -12,7 +13,7 @@ LUCIDE = '''<!-- @license lucide-static v1.77.0 - ISC -->
   <path d="M1 1h2" />
   <circle cx="5" cy="5" r="1" />
 </svg>
-'''
+"""
 
 
 def test_build_keeps_the_inner_markup_and_reports_missing(tmp_path):

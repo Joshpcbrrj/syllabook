@@ -1,4 +1,5 @@
 """tools/instructions.py: AGENTS.md (read by Codex) stays a byte-for-byte copy of CLAUDE.md."""
+
 import os
 import subprocess
 
@@ -107,6 +108,7 @@ def test_command_line(repo, capsys):
 def test_run_as_a_script(monkeypatch, capsys):
     import runpy
     import sys
+
     monkeypatch.setattr(sys, 'argv', ['instructions.py', '--check'])
     with pytest.raises(SystemExit) as e:
         runpy.run_path(instructions.__file__, run_name='__main__')

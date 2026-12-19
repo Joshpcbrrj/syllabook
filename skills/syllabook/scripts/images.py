@@ -23,6 +23,7 @@ editor opens <folder> in VS Code for the web (code-server, clean settings, no ex
 opens the files, runs the palette commands, shows the view and saves img/<name>.png. It uses code-server
 if installed, otherwise the Docker image; it never installs or downloads anything: it says what to ask.
 """
+
 import argparse
 import base64
 import html
@@ -49,8 +50,13 @@ CODE_SERVER_IMAGE = 'codercom/code-server:4.146.0'
 VIEWS = {'explorer': 'View: Show Explorer', 'scm': 'View: Show Source Control', 'search': 'View: Show Search'}
 # Wikimedia asks every client to say who it is
 AGENT = 'Syllabook (https://github.com/Joshpcbrrj/syllabook)'  # no version: it would age with each release
-EXTENSIONS = {'image/jpeg': '.jpg', 'image/png': '.png', 'image/gif': '.gif', 'image/webp': '.webp',
-              'image/svg+xml': '.svg'}
+EXTENSIONS = {
+    'image/jpeg': '.jpg',
+    'image/png': '.png',
+    'image/gif': '.gif',
+    'image/webp': '.webp',
+    'image/svg+xml': '.svg',
+}
 FREE = re.compile(r'^(public domain|pd\b|pd-|cc0|cc[ -]by( |-sa |-sa$|$)|cc[ -]by[ -]\d|cc[ -]by-sa[ -]\d)', re.I)
 
 
@@ -119,11 +125,17 @@ def describe(page):
     info = (page.get('imageinfo') or [{}])[0]
     meta = info.get('extmetadata') or {}
     value = lambda key: (meta.get(key) or {}).get('value', '')  # noqa: E731
-    return {'title': page.get('title'), 'author': author_name(value('Artist')) or 'unknown author',
-            'license': plain(value('LicenseShortName')), 'license_url': value('LicenseUrl'),
-            'source': info.get('descriptionurl'), 'url': info.get('thumburl') or info.get('url'),
-            'mime': info.get('mime'), 'size': f'{info.get("width")}x{info.get("height")}',
-            'free': free_license(plain(value('LicenseShortName'))) and value('NonFree') != 'true'}
+    return {
+        'title': page.get('title'),
+        'author': author_name(value('Artist')) or 'unknown author',
+        'license': plain(value('LicenseShortName')),
+        'license_url': value('LicenseUrl'),
+        'source': info.get('descriptionurl'),
+        'url': info.get('thumburl') or info.get('url'),
+        'mime': info.get('mime'),
+        'size': f'{info.get("width")}x{info.get("height")}',
+        'free': free_license(plain(value('LicenseShortName'))) and value('NonFree') != 'true',
+    }
 
 
 def license_name(code, version):
@@ -137,20 +149,34 @@ def license_name(code, version):
 
 def describe_openverse(item):
     licence = license_name(item.get('license', ''), item.get('license_version') or '')
-    return {'fetch': f'openverse:{item.get("id")}', 'title': item.get('title') or 'untitled',
-            'author': item.get('creator') or 'unknown author', 'license': licence,
-            'license_url': item.get('license_url') or '', 'source': item.get('foreign_landing_url'),
-            'url': item.get('url'), 'size': f'{item.get("width")}x{item.get("height")}',
-            'via': f'Openverse ({item.get("source")})',
-            'free': free_license(licence) and not item.get('mature')}
+    return {
+        'fetch': f'openverse:{item.get("id")}',
+        'title': item.get('title') or 'untitled',
+        'author': item.get('creator') or 'unknown author',
+        'license': licence,
+        'license_url': item.get('license_url') or '',
+        'source': item.get('foreign_landing_url'),
+        'url': item.get('url'),
+        'size': f'{item.get("width")}x{item.get("height")}',
+        'via': f'Openverse ({item.get("source")})',
+        'free': free_license(licence) and not item.get('mature'),
+    }
 
 
 INFO = {'prop': 'imageinfo', 'iiprop': 'url|mime|size|extmetadata', 'iiurlwidth': 1280}
 
 
 def search_commons(query, limit):
-    data = api({'action': 'query', 'generator': 'search', 'gsrsearch': query, 'gsrnamespace': 6,
-                'gsrlimit': max(limit * 3, 10), **INFO})
+    data = api(
+        {
+            'action': 'query',
+            'generator': 'search',
+            'gsrsearch': query,
+            'gsrnamespace': 6,
+            'gsrlimit': max(limit * 3, 10),
+            **INFO,
+        }
+    )
     found = [describe(p) for p in (data.get('query') or {}).get('pages', {}).values()]
     for f in found:
         f['fetch'], f['via'] = f['title'], 'Wikimedia Commons'
@@ -177,8 +203,12 @@ def search(query, limit, source):
         free = [f for f in found if f.pop('free')]
         left_out += len(found) - len(free)
         results += free[:limit]
-    result = {'query': query, 'results': results, 'left_out': left_out,
-              'note': 'only public domain, CC0, CC BY and CC BY-SA images; fetch one with images.py fetch <fetch>'}
+    result = {
+        'query': query,
+        'results': results,
+        'left_out': left_out,
+        'note': 'only public domain, CC0, CC BY and CC BY-SA images; fetch one with images.py fetch <fetch>',
+    }
     if unavailable:
         result['unavailable'] = unavailable
     out(result)
@@ -228,8 +258,7 @@ def shrink(path):
         im.save(path, kind, optimize=True)
         if kind == 'PNG' and os.path.getsize(path) > HEAVY_PNG:  # screenshots keep their look with 256 colors
             im.convert('RGB').quantize(256, dither=Image.Dither.FLOYDSTEINBERG).save(path, 'PNG', optimize=True)
-    return (f'reduced from {size[0]}x{size[1]} ({kb(before)}) to {im.size[0]}x{im.size[1]} '
-            f'({kb(os.path.getsize(path))})')
+    return f'reduced from {size[0]}x{size[1]} ({kb(before)}) to {im.size[0]}x{im.size[1]} ({kb(os.path.getsize(path))})'
 
 
 def save_image(book_dir, name, image, extension, title):
@@ -239,10 +268,13 @@ def save_image(book_dir, name, image, extension, title):
     download(image['url'], path)
     license_text = image['license'] + (f' ({image["license_url"]})' if image['license_url'] else '')
     credit(book_dir, filename, f'{title}, {image["author"]}, {license_text}, {image["source"]}')
-    result = {'file': f'img/{filename}', 'markdown': f'![<alt text>](../img/{filename})',
-              'caption': f'{image["author"]}, {image["license"]}, via {image["via"]}',
-              'note': 'open the image (Read it) and look at it before writing the alt text: describe what it '
-                      'shows, not what the title says; then put the caption credit under the image'}
+    result = {
+        'file': f'img/{filename}',
+        'markdown': f'![<alt text>](../img/{filename})',
+        'caption': f'{image["author"]}, {image["license"]}, via {image["via"]}',
+        'note': 'open the image (Read it) and look at it before writing the alt text: describe what it '
+        'shows, not what the title says; then put the caption credit under the image',
+    }
     size = shrink(path)
     if size:
         result['size'] = size
@@ -264,18 +296,28 @@ def fetch_openverse(ident, name, book_dir):
 
 GITHUB = 'https://api.github.com/'
 # licenses of a documentation repository that let a book reuse its images with credit
-FREE_REPO = {'apache-2.0': 'Apache 2.0', 'mit': 'MIT', 'bsd-2-clause': 'BSD 2-Clause', 'bsd-3-clause': 'BSD 3-Clause',
-             'cc-by-4.0': 'CC BY 4.0', 'cc-by-sa-4.0': 'CC BY-SA 4.0', 'cc0-1.0': 'CC0 1.0'}
+FREE_REPO = {
+    'apache-2.0': 'Apache 2.0',
+    'mit': 'MIT',
+    'bsd-2-clause': 'BSD 2-Clause',
+    'bsd-3-clause': 'BSD 3-Clause',
+    'cc-by-4.0': 'CC BY 4.0',
+    'cc-by-sa-4.0': 'CC BY-SA 4.0',
+    'cc0-1.0': 'CC0 1.0',
+}
 # GitHub answers NOASSERTION for some Creative Commons files (MicrosoftDocs): read the license's own title
-LICENSE_TITLES = (('Attribution-ShareAlike 4.0 International', 'cc-by-sa-4.0'),
-                  ('Attribution 4.0 International', 'cc-by-4.0'))
+LICENSE_TITLES = (
+    ('Attribution-ShareAlike 4.0 International', 'cc-by-sa-4.0'),
+    ('Attribution 4.0 International', 'cc-by-4.0'),
+)
 REPO = re.compile(r'^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$')
 IMAGE_FILE = re.compile(r'\.(png|jpe?g|gif|webp)$', re.I)
 
 
 def github_api(path):
-    request = urllib.request.Request(GITHUB + path, headers={'User-Agent': AGENT,
-                                                             'Accept': 'application/vnd.github+json'})
+    request = urllib.request.Request(
+        GITHUB + path, headers={'User-Agent': AGENT, 'Accept': 'application/vnd.github+json'}
+    )
     with urllib.request.urlopen(request, timeout=30) as response:
         return json.load(response)
 
@@ -300,14 +342,24 @@ def repo_license(repo):
 
 def docs(repo, words, limit):
     branch, licence, _ = repo_license(repo)
-    paths = [t['path'] for t in github_api(f'repos/{repo}/git/trees/{branch}?recursive=1').get('tree', [])
-             if t.get('type') == 'blob' and IMAGE_FILE.search(t['path'])]
+    paths = [
+        t['path']
+        for t in github_api(f'repos/{repo}/git/trees/{branch}?recursive=1').get('tree', [])
+        if t.get('type') == 'blob' and IMAGE_FILE.search(t['path'])
+    ]
     words = [w for w in re.findall(r'\w+', words.lower())]
     scored = sorted(((sum(w in p.lower() for w in words), p) for p in paths), key=lambda s: (-s[0], s[1]))
     found = [p for score, p in scored if score][:limit]
-    out({'repository': repo, 'license': licence, 'images': [f'github:{repo}/{p}' for p in found],
-         'note': 'look at each image before using it; fetch one with images.py fetch <github:...>'
-         if found else 'no image path has these words: try other words (English, as in the file names)'})
+    out(
+        {
+            'repository': repo,
+            'license': licence,
+            'images': [f'github:{repo}/{p}' for p in found],
+            'note': 'look at each image before using it; fetch one with images.py fetch <github:...>'
+            if found
+            else 'no image path has these words: try other words (English, as in the file names)',
+        }
+    )
 
 
 def fetch_github(ref, name, book_dir):
@@ -317,11 +369,17 @@ def fetch_github(ref, name, book_dir):
         fail(f'github:{ref} is not an image file of the repository (.png, .jpg, .gif, .webp)')
     branch, licence, license_url = repo_license(repo)
     quoted = urllib.parse.quote(path)
-    image = {'url': f'https://raw.githubusercontent.com/{repo}/{branch}/{quoted}', 'author': f'{repo} contributors',
-             'license': licence, 'license_url': license_url, 'via': f'GitHub ({repo})',
-             'source': f'https://github.com/{repo}/blob/{branch}/{quoted}'}
-    save_image(book_dir, name, image, os.path.splitext(path)[1].lower().replace('.jpeg', '.jpg'),
-               f'"{os.path.basename(path)}"')
+    image = {
+        'url': f'https://raw.githubusercontent.com/{repo}/{branch}/{quoted}',
+        'author': f'{repo} contributors',
+        'license': licence,
+        'license_url': license_url,
+        'via': f'GitHub ({repo})',
+        'source': f'https://github.com/{repo}/blob/{branch}/{quoted}',
+    }
+    save_image(
+        book_dir, name, image, os.path.splitext(path)[1].lower().replace('.jpeg', '.jpg'), f'"{os.path.basename(path)}"'
+    )
 
 
 def fetch(title, name, book_dir):
@@ -346,12 +404,15 @@ def fetch(title, name, book_dir):
 def playwright():
     try:
         from playwright.sync_api import sync_playwright
+
         return sync_playwright
     except ImportError:
-        fail('Playwright is not installed. In Claude Code: ask the user first (it downloads a browser, ~150 MB); '
-             'if they agree, pip install playwright && python -m playwright install chromium, otherwise ask them '
-             'for the screenshot. On claude.ai (no browser): ask the user for a screenshot of the running application, '
-             'save it in img/ and record it in img/CREDITS.md. Never make up a screenshot.')
+        fail(
+            'Playwright is not installed. In Claude Code: ask the user first (it downloads a browser, ~150 MB); '
+            'if they agree, pip install playwright && python -m playwright install chromium, otherwise ask them '
+            'for the screenshot. On claude.ai (no browser): ask the user for a screenshot of the running application, '
+            'save it in img/ and record it in img/CREDITS.md. Never make up a screenshot.'
+        )
 
 
 def screenshot(url, name, book_dir, width, height):
@@ -367,7 +428,7 @@ def screenshot(url, name, book_dir, width, height):
         page.goto(url, wait_until='networkidle')
         page.screenshot(path=os.path.join(book_dir, 'img', filename), full_page=False)
         browser.close()
-    credit(book_dir, filename, f'screenshot of the book\'s application running at {url}, taken while writing the book')
+    credit(book_dir, filename, f"screenshot of the book's application running at {url}, taken while writing the book")
     out({'file': f'img/{filename}', 'markdown': f'![<alt text>](../img/{filename})'})
 
 
@@ -376,13 +437,19 @@ def write_settings(user_data, dark):
     os.makedirs(os.path.join(user_data, 'User'), exist_ok=True)
     settings = {
         'workbench.colorTheme': 'Default Dark Modern' if dark else 'Default Light Modern',
-        'workbench.startupEditor': 'none', 'workbench.tips.enabled': False,
+        'workbench.startupEditor': 'none',
+        'workbench.tips.enabled': False,
         'workbench.welcomePage.walkthroughs.openOnInstall': False,
-        'telemetry.telemetryLevel': 'off', 'security.workspace.trust.enabled': False,
-        'extensions.ignoreRecommendations': True, 'update.mode': 'none', 'chat.disableAIFeatures': True,
-        'git.openRepositoryInParentFolders': 'always', 'git.autofetch': False,
+        'telemetry.telemetryLevel': 'off',
+        'security.workspace.trust.enabled': False,
+        'extensions.ignoreRecommendations': True,
+        'update.mode': 'none',
+        'chat.disableAIFeatures': True,
+        'git.openRepositoryInParentFolders': 'always',
+        'git.autofetch': False,
         'workbench.secondarySideBar.defaultVisibility': 'hidden',
-        'editor.fontSize': 15, 'editor.minimap.enabled': False,
+        'editor.fontSize': 15,
+        'editor.minimap.enabled': False,
     }
     with open(os.path.join(user_data, 'User', 'settings.json'), 'w', encoding='utf-8') as f:
         json.dump(settings, f, indent=2)
@@ -394,19 +461,47 @@ def free_port():
         return s.getsockname()[1]
 
 
-SERVER_FLAGS = ['--auth', 'none', '--disable-telemetry', '--disable-update-check', '--disable-workspace-trust',
-                '--disable-getting-started-override']
+SERVER_FLAGS = [
+    '--auth',
+    'none',
+    '--disable-telemetry',
+    '--disable-update-check',
+    '--disable-workspace-trust',
+    '--disable-getting-started-override',
+]
 
 
 def docker_server(folder, port, user_data):
     """The docker run command and URL: bound to 127.0.0.1 only, the folder mounted read-only."""
     inside = f'/home/coder/{os.path.basename(os.path.normpath(folder))}'
-    cmd = ['docker', 'run', '--rm', '-d', '--name', f'syllabook-editor-{port}', '-p', f'127.0.0.1:{port}:8080',
-           # the mounted folder belongs to another user: let git read it
-           '-e', 'GIT_CONFIG_COUNT=1', '-e', 'GIT_CONFIG_KEY_0=safe.directory', '-e', 'GIT_CONFIG_VALUE_0=*',
-           '-v', f'{folder}:{inside}:ro', '-v', f'{user_data}:/home/coder/ud',
-           CODE_SERVER_IMAGE, '--bind-addr', '0.0.0.0:8080', '--user-data-dir', '/home/coder/ud',
-           *SERVER_FLAGS, inside]
+    cmd = [
+        'docker',
+        'run',
+        '--rm',
+        '-d',
+        '--name',
+        f'syllabook-editor-{port}',
+        '-p',
+        f'127.0.0.1:{port}:8080',
+        # the mounted folder belongs to another user: let git read it
+        '-e',
+        'GIT_CONFIG_COUNT=1',
+        '-e',
+        'GIT_CONFIG_KEY_0=safe.directory',
+        '-e',
+        'GIT_CONFIG_VALUE_0=*',
+        '-v',
+        f'{folder}:{inside}:ro',
+        '-v',
+        f'{user_data}:/home/coder/ud',
+        CODE_SERVER_IMAGE,
+        '--bind-addr',
+        '0.0.0.0:8080',
+        '--user-data-dir',
+        '/home/coder/ud',
+        *SERVER_FLAGS,
+        inside,
+    ]
     return cmd, f'http://127.0.0.1:{port}/?folder={inside}'
 
 
@@ -426,15 +521,29 @@ def start_editor(folder, user_data):
     port = free_port()
     native = shutil.which('code-server')
     if native:
-        process = subprocess.Popen([native, '--bind-addr', f'127.0.0.1:{port}', '--user-data-dir', user_data,
-                                    '--extensions-dir', os.path.join(user_data, 'extensions'), *SERVER_FLAGS,
-                                    folder], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        process = subprocess.Popen(
+            [
+                native,
+                '--bind-addr',
+                f'127.0.0.1:{port}',
+                '--user-data-dir',
+                user_data,
+                '--extensions-dir',
+                os.path.join(user_data, 'extensions'),
+                *SERVER_FLAGS,
+                folder,
+            ],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
         url = f'http://127.0.0.1:{port}/?folder={urllib.parse.quote(folder)}'
         stop = process.terminate
     elif shutil.which('docker'):
         if subprocess.run(['docker', 'image', 'inspect', CODE_SERVER_IMAGE], capture_output=True).returncode:
-            fail(f'the code-server image is not here. ask the user first (it downloads about 380 MB, once); if they '
-                 f'agree: docker pull {CODE_SERVER_IMAGE}. Otherwise ask them for the screenshot.')
+            fail(
+                f'the code-server image is not here. ask the user first (it downloads about 380 MB, once); if they '
+                f'agree: docker pull {CODE_SERVER_IMAGE}. Otherwise ask them for the screenshot.'
+            )
         if os.name != 'nt':
             os.chmod(user_data, 0o777)  # the container runs as another user
         cmd, url = docker_server(folder, port, user_data)
@@ -443,9 +552,11 @@ def start_editor(folder, user_data):
             fail(f'docker could not start code-server: {started.stderr.strip()[-300:]}')
         stop = lambda: subprocess.run(['docker', 'stop', f'syllabook-editor-{port}'], capture_output=True)  # noqa: E731
     else:
-        fail('neither code-server nor Docker is installed. ask the user: install Docker (then docker pull '
-             f'{CODE_SERVER_IMAGE}) or code-server (https://coder.com/docs/code-server/install), or ask them for '
-             'the screenshot, saying exactly what to open and the file name.')
+        fail(
+            'neither code-server nor Docker is installed. ask the user: install Docker (then docker pull '
+            f'{CODE_SERVER_IMAGE}) or code-server (https://coder.com/docs/code-server/install), or ask them for '
+            'the screenshot, saying exactly what to open and the file name.'
+        )
     try:
         wait_until_up(url)
     except SystemExit:
@@ -517,11 +628,20 @@ def editor(folder, name, book_dir, files, commands, view, dark, width, height):
         finally:
             stop()
     version = CODE_SERVER_IMAGE.split(':')[-1]
-    credit(book_dir, filename, f'screenshot of VS Code (code-server {version}, default settings) with the '
-                               f'folder {os.path.basename(folder)}, taken while writing the book')
-    out({'file': f'img/{filename}', 'markdown': f'![<alt text>](../img/{filename})',
-         'caption': 'VS Code (code-server)',
-         'note': 'look at the image before using it; write the alt text and the caption'})
+    credit(
+        book_dir,
+        filename,
+        f'screenshot of VS Code (code-server {version}, default settings) with the '
+        f'folder {os.path.basename(folder)}, taken while writing the book',
+    )
+    out(
+        {
+            'file': f'img/{filename}',
+            'markdown': f'![<alt text>](../img/{filename})',
+            'caption': 'VS Code (code-server)',
+            'note': 'look at the image before using it; write the alt text and the caption',
+        }
+    )
 
 
 def main():
@@ -565,8 +685,9 @@ def main():
     if args.cmd == 'fetch':
         fetch(args.title, args.name, book_dir)
     if args.cmd == 'editor':
-        editor(args.folder, args.name, book_dir, args.files, args.commands, args.view, args.dark,
-               args.width, args.height)
+        editor(
+            args.folder, args.name, book_dir, args.files, args.commands, args.view, args.dark, args.width, args.height
+        )
     screenshot(args.url, args.name, book_dir, args.width, args.height)
 
 

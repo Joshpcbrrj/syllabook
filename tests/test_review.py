@@ -19,12 +19,15 @@ def test_review_of_a_book_in_good_shape(cli, book):
     assert code == 0, r
     assert r['edition'] == '1.0' and r['review_by'] == f'{TODAY.year + 1}-12' and r['due'] is False
     assert r['stale_sources'] == [] and r['audit'] == {'errors': [], 'warnings': []}
+    assert r['book_yaml'] == {'errors': [], 'warnings': []}
     assert 'issues' in r['next']  # it reminds to read the reported errors too
 
 
 def test_review_lists_what_needs_work(cli, book):
     data = load(book / 'book.yaml')
     data['sources'].append({'title': 'Old docs', 'url': 'https://example.org', 'checked': '2020-01-10'})
+    # book.py validate's rules count too: the review of the real library missed the weak goals of two books
+    data['chapters'][0]['goal'] = 'Criar listas e entender índices'
     data['review_by'] = '2021-01'
     save(book / 'book.yaml', data)
     edit(book / 'chapters' / '01-listas.md', '## Listas', '## Listas\n\n<!-- TODO: x -->')
@@ -32,6 +35,7 @@ def test_review_lists_what_needs_work(cli, book):
     assert code == 0 and r['due'] is True
     assert r['stale_sources'] == [{'title': 'Old docs', 'url': 'https://example.org', 'checked': '2020-01-10'}]
     assert any('TODO' in e for e in r['audit']['errors'])
+    assert any('chapter 1: goal has a verb that cannot be checked' in w for w in r['book_yaml']['warnings'])
 
 
 def test_edition_records_the_new_edition(cli, book):

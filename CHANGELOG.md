@@ -57,6 +57,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - `audit.py` reads a numeric checked date month first only in a US English book (`en`, `en-US`) and day first in every other language, British, Australian and Indian English included (`MONTH_FIRST`): an `en-GB` book's "checked on 06/05/2026" was taken as June 5.
 - `build.py site`: the website's name keeps its first letter. It was cut from the home page title after the emoji, one character short, and the real library's website went out as "iblioteca-syllabook".
+- `book.py review` also shows the warnings of `book.py validate` (`book_yaml`): weak goals and sources never dated. Reviewing the real library with today's rules, the weak goals of two published chapters did not show up.
 
 ## [0.4.2] - 2026-11-27
 

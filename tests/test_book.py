@@ -222,6 +222,17 @@ def test_a_translation_of_a_file_gets_a_bare_skeleton(cli, book):
     assert 'Pratique' not in text and 'Revise hoje' not in text and 'De onde paramos' not in text, text
 
 
+def test_status_of_a_faithful_translation_asks_for_no_fixed_parts(cli, book):
+    """The Hand and the Glove, every chapter done, was told to write chapter 0, a mock exam and a glossary."""
+    data = from_a_file(book)
+    data['progress'] = [{'n': 1, 'summary': 'a'}, {'n': 2, 'summary': 'b'}]
+    save(book / 'book.yaml', data)
+    for name in ('00-como-estudar-este-livro.md', '03-simulado-final.md', 'glossario.md'):
+        os.remove(book / 'chapters' / name)
+    code, r = cli('book', 'status', '--book', book)
+    assert code == 0 and r['fixed_parts'] == {} and r['next_step'].startswith('audit.py'), r
+
+
 @pytest.mark.parametrize('change, message', [
     (lambda d: d.pop('original'), 'original needs title, where, rights'),
     (lambda d: d['original'].pop('rights'), 'original needs rights'),

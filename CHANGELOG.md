@@ -18,6 +18,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- `audit.py` warns about a numeric date an English reader may misread: day first (21/06/1948) or valid both ways (06/05/1949, June 5 in the US); `TRANSLATE.md` asks to write dates in the new language's format, with the month in words ("May 6, 1949"). The English history book copied the Portuguese dates in chapters 5 and 6, fixed by hand.
+- `book.py status` asks a faithful translation of a file for no fixed parts (chapter 0, mock exam, glossary), as `audit.py` already did; it told *The Hand and the Glove* to write them.
+- `audit.py` does not flag a filler word inside quotes ("…", “…”, «…»): they are someone else's words, as Lovelace's "just as the Jacquard loom" in chapter 2 of the English history book.
 - `audit.py` does not flag filler words in a faithful translation of a file: they are the author's.
 - `COVER.md`: the cover of a faithful translation of someone else's book shows the original author, and the library's author as the translator.
 - `facts.py --fixed` lists every item of chapter 0, the mock exam and the glossary with the chapter it points to (a question goes with its hidden answer, which holds the link); `BOOK.md` and the flow in `SKILL.md` ask to check each item against that chapter before the whole-book audit. In the history and English pilots, the sessions skipped it and the glossary contradicted its chapters.

@@ -1,6 +1,6 @@
 # PROMPT 01 — Defeitos que as traduções revelaram (antiga fase A)
 
-- [ ] Feito
+- [x] Feito
 
 ```txt
 Escopo: corrigir na skill e nos scripts os três defeitos que as traduções da biblioteca revelaram (plano/V1.md, fase A): datas no formato errado para a língua, `book.py status` numa tradução fiel e palavra de enchimento dentro de citação. Fica para depois: rodar `book.py review` nos livros (prompt 02) e as avaliações finais (prompt 04). Os livros publicados não recebem errata (decisão do dono, 28/11/2026).

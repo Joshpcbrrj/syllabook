@@ -48,7 +48,7 @@ Todo prompt segue o modelo [\_modelo.md](_modelo.md): **Escopo** (o que entra e 
 
 ### Bloco A: até a v1.0
 
-- [ ] [01 — Defeitos que as traduções revelaram (antiga fase A)](01-defeitos-das-traducoes.md)
+- [x] [01 — Defeitos que as traduções revelaram (antiga fase A)](feitos/01-defeitos-das-traducoes.md)
 - [ ] [02 — Conferir a biblioteca real (antiga fase B)](02-conferir-a-biblioteca-real.md)
 - [x] [03 — Base de qualidade da CI: versões fixas, cobertura por módulo e segurança](feitos/03-base-de-qualidade-da-ci.md) (adiantado: feito antes do planejamento)
 - Q1 — Qualidade (1/2), CI: `tools/patch_coverage.py` (local e na CI) e Codecov (o dono instala o app), `epubcheck` no EPUB do livro de exemplo, Python 3.14 no Linux (a regra "Proteger a main" atualizada no dia do merge) e `ruff format --check` na CI e no pre-commit, com a reformatação num commit separado (decisão 6 da descoberta; perguntas 9, 11, 16 e 17 do P02; a escrever)

@@ -1,4 +1,4 @@
-<!-- translation-of: CONTRIBUTING.md sha256:7d2a1c5f0fcf -->
+<!-- translation-of: CONTRIBUTING.md sha256:b396d432b638 -->
 # Como contribuir
 
 [English](CONTRIBUTING.md) | **Português**
@@ -28,7 +28,7 @@ Abra uma issue com o formulário **Suggest a topic (Sugerir tema)**. Conte o que
 1. Abra uma issue antes, explicando a mudança, para combinarmos o caminho.
 2. Faça um fork e uma branch com nome curto (ex.: `fix-audit-tables`).
 3. Siga o padrão do projeto: a skill e o código em inglês, frases curtas, um termo por conceito.
-4. Rode as verificações antes de enviar (veja [Testes](#testes)). A Action "Kit tests" roda o mesmo em todo pull request, no Windows e no Linux.
+4. Rode as verificações antes de enviar (veja [Testes](#testes)). A Action "Kit tests" roda o mesmo em todo pull request, no Windows e no Linux, e ainda confere o EPUB do livro de exemplo com o EPUBCheck.
 5. Abra o pull request preenchendo o roteiro que aparece.
 
 As decisões de projeto ficam registradas em [`docs/decisions/`](docs/decisions/README.pt-BR.md), um registro curto para cada uma. Se a sua mudança contraria uma delas, explique por quê no pull request.
@@ -38,8 +38,11 @@ As decisões de projeto ficam registradas em [`docs/decisions/`](docs/decisions/
 ```bash
 pip install -r requirements-dev.txt
 ruff check .              # verificação de estilo do código
-git config core.hooksPath .githooks   # uma vez por clone: estilo, traduções e AGENTS.md antes de cada commit
+ruff format --check .     # o formato do código (`ruff format .` corrige)
+git config core.hooksPath .githooks   # uma vez por clone: estilo, formato, traduções e AGENTS.md antes de cada commit
+git config blame.ignoreRevsFile .git-blame-ignore-revs   # uma vez por clone: o git blame pula a reformatação
 pytest --cov              # todos os testes, com cobertura (mínimo no pyproject.toml; 100% nos scripts de regra)
+python tools/patch_coverage.py   # depois do pytest --cov: toda linha que você acrescentou ou mudou roda num teste
 pytest tests/test_build.py   # só uma parte
 pytest -m "not slow"      # pula os testes que geram um EPUB ou um site de verdade
 ```

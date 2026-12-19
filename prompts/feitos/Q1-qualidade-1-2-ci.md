@@ -1,6 +1,6 @@
 # PROMPT Q1 — Qualidade (1/2): a CI confere as linhas novas, o EPUB, o Python 3.14 e a formatação
 
-- [ ] Feito
+- [x] Feito
 
 ```txt
 Escopo: quatro conferências novas na CI do kit: as linhas novas de cada PR cobertas por teste (`tools/patch_coverage.py`, local e na CI, e o Codecov), o EPUB do livro de exemplo validado pelo `epubcheck`, o Python 3.14 no Linux e o `ruff format --check` (na CI e no pre-commit), com a reformatação do código num commit separado. Fica para depois: o `report.py` nos 100%, as regras sem teste do `images.py` e a revisão do `tests/` (prompt Q2); o `epubcheck` nos workflows da biblioteca (`assets/library/`), que não entra aqui.

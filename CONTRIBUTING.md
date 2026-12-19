@@ -27,7 +27,7 @@ Open an issue with the **Suggest a topic** form. Tell us what you want to learn 
 1. Open an issue first, describing the change, so we can agree on the approach.
 2. Fork the repository and create a branch with a short name (e.g. `fix-audit-tables`).
 3. Follow the project style: the skill and code in English, short sentences, one term per concept.
-4. Run the checks before sending (see [Tests](#tests)). The "Kit tests" Action runs the same on every pull request, on Windows and Linux.
+4. Run the checks before sending (see [Tests](#tests)). The "Kit tests" Action runs the same on every pull request, on Windows and Linux, and also checks the sample book's EPUB with EPUBCheck.
 5. Open the pull request and fill in the checklist that appears.
 
 Design decisions are recorded in [`docs/decisions/`](docs/decisions/README.md), one short record each. If your change goes against one of them, explain why in the pull request.
@@ -37,8 +37,11 @@ Design decisions are recorded in [`docs/decisions/`](docs/decisions/README.md), 
 ```bash
 pip install -r requirements-dev.txt
 ruff check .              # lint
-git config core.hooksPath .githooks   # once per clone: lint, translations and AGENTS.md before each commit
+ruff format --check .     # the code format (`ruff format .` fixes it)
+git config core.hooksPath .githooks   # once per clone: lint, format, translations and AGENTS.md before each commit
+git config blame.ignoreRevsFile .git-blame-ignore-revs   # once per clone: git blame skips the reformatting
 pytest --cov              # all tests, with coverage (minimum in pyproject.toml; 100% in the rule scripts)
+python tools/patch_coverage.py   # after pytest --cov: every line you added or changed runs in a test
 pytest tests/test_build.py   # only one part
 pytest -m "not slow"      # skip the tests that build a real EPUB or website
 ```

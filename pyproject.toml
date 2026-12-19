@@ -14,7 +14,7 @@ relative_files = true
 
 [tool.coverage.report]
 # the CI fails below this; raise it as coverage grows, never lower it
-fail_under = 97
+fail_under = 97.8
 show_missing = true
 skip_covered = true
 # runs only from the command line; the tests call main() in-process

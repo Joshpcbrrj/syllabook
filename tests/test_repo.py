@@ -260,6 +260,12 @@ def test_the_ci_validates_the_sample_book_epub_with_a_pinned_epubcheck():
     assert 'build.py --book' in step['run'] and 'tests/fixtures/sample-book' in step['run']
 
 
+def test_the_ci_tests_every_supported_python_including_the_newest():
+    matrix = kit_workflow()['jobs']['tests']['strategy']['matrix']
+    assert {'os': 'ubuntu-latest', 'python': '3.14'} in matrix['include']
+    assert matrix['python'][0] == '3.10'  # the oldest the skill supports
+
+
 def test_the_ci_checks_that_agents_md_matches_claude_md():
     workflow = yaml.safe_load(read(os.path.join(ROOT, '.github', 'workflows', 'tests.yml')))
     lint = workflow['jobs']['lint']

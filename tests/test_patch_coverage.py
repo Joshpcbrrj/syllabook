@@ -121,7 +121,8 @@ class FakeRepo:
         if self.coverage_ok:
             with open(cmd[-1], 'w', encoding='utf-8') as f:
                 json.dump(self.report, f)
-        return SimpleNamespace(returncode=0 if self.coverage_ok else 1, stdout='')
+            return SimpleNamespace(returncode=0, stdout='', stderr='')
+        return SimpleNamespace(returncode=1, stdout='No data to report.\n', stderr='')
 
 
 @pytest.fixture
@@ -186,7 +187,30 @@ def test_without_coverage_data_it_cannot_check(fake, capsys):
 def test_a_failing_coverage_report_means_no_data(fake, capsys):
     repo = fake(coverage_ok=False)
     assert patch_coverage.main([], str(repo.root)) == 2
-    assert 'run pytest --cov first' in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert 'No data to report.' in out and 'run pytest --cov first' in out
+
+
+def test_a_partial_run_below_the_kit_minimum_is_still_checked(fake):
+    # coverage json applies fail_under from pyproject.toml unless told not to
+    repo = fake()
+    patch_coverage.main([], str(repo.root))
+    report = next(c for c in repo.calls if 'json' in c)
+    assert '--fail-under=0' in report
+
+
+def test_the_real_coverage_report_ignores_the_kit_minimum(tmp_path):
+    # a real run: one file measured at 50%, far below fail_under
+    import subprocess
+    import sys
+
+    (tmp_path / 'pyproject.toml').write_text(
+        '[tool.coverage.run]\nsource = ["."]\n[tool.coverage.report]\nfail_under = 99\n'
+    )
+    (tmp_path / 'm.py').write_text('def f(x):\n    if x:\n        return 1\n    return 2\n\n\nf(1)\n')
+    subprocess.run([sys.executable, '-m', 'coverage', 'run', 'm.py'], cwd=tmp_path, check=True)
+    report = patch_coverage.load_report(str(tmp_path), None)
+    assert report['files']['m.py']['missing_lines'] == [4]
 
 
 def test_run_calls_the_real_program(tmp_path):

@@ -86,8 +86,10 @@ def load_report(root, json_path):
         return None
     with tempfile.TemporaryDirectory() as folder:
         out = os.path.join(folder, 'coverage.json')
-        done = run(root, sys.executable, '-m', 'coverage', 'json', '-q', '-o', out)
+        # the kit's minimum (fail_under) is pytest's check; a partial run below it still has data
+        done = run(root, sys.executable, '-m', 'coverage', 'json', '-q', '--fail-under=0', '-o', out)
         if done.returncode != 0:
+            print(done.stdout + done.stderr)
             return None
         with open(out, encoding='utf-8') as f:
             return json.load(f)

@@ -197,6 +197,25 @@ def test_build_writes_the_next_steps_at_the_end_of_the_last_chapter(cli, track, 
     assert read(first / 'chapters' / '02-o-laco-for.md').count('<!-- next-steps:start -->') == 1
 
 
+def test_next_steps_added_to_a_built_book_go_before_the_navigation(cli, track, tmp_path):
+    # a book built before it had next steps already ends with the navigation
+    _, first, _ = track
+    data = load(first / 'book.yaml')
+    save(first / 'book.yaml', {**data, 'next_steps': []})
+    cli('build', '--book', first, '--out', tmp_path / 'd', '--no-epub', '--no-zip')
+    last = first / 'chapters' / '02-o-laco-for.md'
+    assert '<!-- nav:start -->' in read(last) and '<!-- next-steps:start -->' not in read(last)
+    save(first / 'book.yaml', data)
+    code, r = cli('build', '--book', first, '--out', tmp_path / 'd', '--no-epub', '--no-zip')
+    assert code == 0, r
+    text = read(last)
+    assert (
+        text.index('<!-- next-steps:start -->')
+        < text.index('<!-- next-steps:end -->')
+        < text.index('<!-- nav:start -->')
+    )
+
+
 def test_build_links_a_next_book_in_another_collection(cli, track, tmp_path):
     library, first, second = track
     moved = library / 'improved-materials' / 'funcoes-em-python'

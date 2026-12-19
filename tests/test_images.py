@@ -515,6 +515,18 @@ def test_download_refuses_what_is_not_a_safe_image(monkeypatch, tmp_path, capsys
     assert message in capsys.readouterr().out and not (tmp_path / 'a.img').exists()
 
 
+def test_github_api_asks_for_json_and_says_who_is_asking(monkeypatch):
+    seen = {}
+
+    def urlopen(request, timeout):
+        seen.update(url=request.full_url, agent=request.get_header('User-agent'), timeout=timeout)
+        return FakeResponse(b'{"license": {"spdx_id": "MIT"}}', 'application/json')
+
+    monkeypatch.setattr(images.urllib.request, 'urlopen', urlopen)
+    assert images.github_api('repos/a/b/license') == {'license': {'spdx_id': 'MIT'}}
+    assert seen == {'url': 'https://api.github.com/repos/a/b/license', 'agent': images.AGENT, 'timeout': 30}
+
+
 def test_download_refuses_a_huge_image(monkeypatch, tmp_path, capsys):
     monkeypatch.setattr(images, 'MAX_IMAGE', 10)
     monkeypatch.setattr(images.urllib.request, 'urlopen', lambda request, timeout: FakeResponse(b'x' * 50))

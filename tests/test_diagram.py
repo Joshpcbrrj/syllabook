@@ -230,6 +230,23 @@ def test_png_of_an_svg_such_as_the_cover(cli, book, monkeypatch):
     assert code == 1 and 'no SVG to PNG converter' in r['error']
 
 
+def test_to_png_installs_resvg_when_it_is_missing(tmp_path, monkeypatch):
+    import subprocess
+    import sys
+
+    calls = []
+
+    def pip(cmd, **kwargs):
+        calls.append(cmd)
+        raise subprocess.CalledProcessError(1, cmd)  # no network in the sandbox
+
+    monkeypatch.setitem(sys.modules, 'resvg_py', None)  # `import resvg_py` fails
+    monkeypatch.setattr(diagram.subprocess, 'run', pip)
+    monkeypatch.setattr(diagram.shutil, 'which', lambda name: None)
+    assert diagram.to_png(str(tmp_path / 'a.svg'), str(tmp_path / 'a.png')) is False
+    assert calls == [[sys.executable, '-m', 'pip', 'install', '--quiet', 'resvg-py']]
+
+
 def test_contact_sheet_of_a_chapter_without_images(cli, book):
     code, r = cli('diagram', '--sheet', 2, '--book', book)
     assert code == 0 and r['images'] == 0
@@ -419,6 +436,7 @@ def test_a_card_scene_in_another_shape_is_an_invalid_spec():
         (lambda s: s['chords'][1].update(barre={'fret': 0, 'from': 6, 'to': 1}), 'barre'),
         (lambda s: s['chords'][1].update(barre={'fret': 1, 'from': 7, 'to': 1}), 'barre'),
         (lambda s: s['chords'].extend([{'name': 'E', 'frets': '022100'}] * 5), 'at most 6 chords'),
+        (lambda s: s['chords'].append({'name': 'Far', 'frets': ['x', 3, 9, 'x', 'x', 'x']}), 'fret 9 does not fit'),
     ],
 )
 def test_chord_problems(change, problem):

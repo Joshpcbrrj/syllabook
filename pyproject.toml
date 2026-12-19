@@ -9,6 +9,8 @@ markers = ["slow: builds a real EPUB or website (needs pandoc or zensical)"]
 [tool.coverage.run]
 source = ["skills/syllabook/scripts", "tools", "install"]
 branch = true
+# paths relative to the repository: the CI combines the data of Windows and Linux
+relative_files = true
 
 [tool.coverage.report]
 # the CI fails below this; raise it as coverage grows, never lower it

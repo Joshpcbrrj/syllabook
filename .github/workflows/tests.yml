@@ -71,6 +71,56 @@ jobs:
         run: >-
           coverage report --skip-covered --fail-under=100
           --include=skills/syllabook/scripts/audit.py,skills/syllabook/scripts/book.py,skills/syllabook/scripts/facts.py,skills/syllabook/scripts/common.py
+      - name: Keep the coverage data for the job that combines every system
+        # some lines run only on Windows, others only on Linux: each job alone would miss them
+        shell: bash
+        run: mv .coverage ".coverage.${{ matrix.os }}-${{ matrix.python }}"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: coverage-${{ matrix.os }}-${{ matrix.python }}
+          path: .coverage.*
+          include-hidden-files: true
+          retention-days: 1
+
+  coverage:
+    name: Coverage of the new lines
+    if: github.repository == 'Joshpcbrrj/syllabook'
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write  # Codecov upload without a token (OIDC)
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0  # the diff against the pull request's base needs the history
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-dev.txt
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: coverage-*
+          merge-multiple: true
+      - name: Combine the coverage of every system and Python version
+        run: |
+          coverage combine .coverage.*
+          coverage xml
+      - name: Every new or changed line runs in a test
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: python tools/patch_coverage.py --base "$BASE"
+      - name: Send the coverage to Codecov
+        # on pull requests and on main, the base the pull requests are compared with
+        uses: codecov/codecov-action@v7
+        with:
+          files: coverage.xml
+          # pull requests from forks get no OIDC token: Codecov accepts them without one in a public repository
+          use_oidc: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork) }}
+          # tools/patch_coverage.py is the check that blocks; a Codecov outage must not
+          fail_ci_if_error: false
 
   dependency-review:
     name: Dependency review

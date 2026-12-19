@@ -234,6 +234,22 @@ def test_the_ci_and_the_pre_commit_hook_check_the_format():
     assert re.search(r'^[0-9a-f]{40}$', revs, re.M)
 
 
+def test_the_ci_checks_the_coverage_of_the_new_lines_on_every_system_combined():
+    jobs = kit_workflow()['jobs']
+    upload = [s for s in jobs['tests']['steps'] if str(s.get('uses', '')).startswith('actions/upload-artifact@')]
+    assert upload and upload[0]['with']['include-hidden-files'] is True  # .coverage.* are hidden files
+    coverage = jobs['coverage']
+    assert coverage['name'] == 'Coverage of the new lines'  # a required check of the protected main
+    assert coverage['needs'] == 'tests' and coverage['permissions']['id-token'] == 'write'
+    runs = '\n'.join(s.get('run', '') for s in coverage['steps'])
+    assert 'coverage combine' in runs and 'python tools/patch_coverage.py --base' in runs
+    codecov = [s for s in coverage['steps'] if str(s.get('uses', '')).startswith('codecov/codecov-action@')]
+    assert codecov and re.fullmatch(r'codecov/codecov-action@v\d+', codecov[0]['uses'])
+    settings = yaml.safe_load(read(os.path.join(ROOT, 'codecov.yml')))['coverage']['status']
+    assert settings['patch']['default']['target'] == '100%'
+    assert settings['project']['default'] == {'target': 'auto', 'threshold': '0.5%'}
+
+
 def test_the_ci_checks_that_agents_md_matches_claude_md():
     workflow = yaml.safe_load(read(os.path.join(ROOT, '.github', 'workflows', 'tests.yml')))
     lint = workflow['jobs']['lint']

@@ -53,6 +53,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - `TRANSLATE.md`: a language book translated into the language it teaches stops before the glossary and asks the user who the new version is for; a reader whose native language is the target language is mode 1, not a translation.
 - `book.py brief`: the "Review today" line of a new chapter is a TODO with the suggested chapters, to be written as a sentence; it was the bare list ("1, 5, 7"), and four chapters of the English-book pilot went out with it.
 
+### Fixed
+
+- `audit.py` reads a numeric checked date month first only in a US English book (`en`, `en-US`) and day first in every other language, British, Australian and Indian English included (`MONTH_FIRST`): an `en-GB` book's "checked on 06/05/2026" was taken as June 5.
+
 ## [0.4.2] - 2026-11-27
 
 ### Changed

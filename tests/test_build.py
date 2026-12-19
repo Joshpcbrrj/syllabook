@@ -82,6 +82,27 @@ def test_the_website_drops_the_dash_github_puts_on_emoji_anchors():
                                         '[Fontes](#fontes) · [Sem emoji](#teste) · [Externo](https://x.org/a-b)')
 
 
+def test_the_website_links_to_headings_as_zensical_writes_their_ids():
+    """GitHub keeps accents in a heading's id (#revisão-rápida); Zensical drops them (#revisao-rapida), so a link
+    written for GitHub found no heading on the website. Another site's anchors are left as they are."""
+    text = ('[Revisão](#-revisão-rápida) · [Pratique](01-listas.md#-pratique) · [Meio](#teste--final) · '
+            '[Fim](#revisão-) · [MS](https://learn.microsoft.com/wsl#-instalação)')
+    assert build.site_anchors(text) == ('[Revisão](#revisao-rapida) · [Pratique](01-listas.md#pratique) · '
+                                        '[Meio](#teste-final) · [Fim](#revisao) · '
+                                        '[MS](https://learn.microsoft.com/wsl#-instalação)')
+
+
+def test_the_epub_links_to_headings_as_pandoc_writes_their_ids(book):
+    """Pandoc drops everything up to a heading's first letter (the emoji, GitHub's leading "-") and keeps the
+    accents: "## 🧠 Revisão rápida" is #revisão-rápida, and a link to #-revisão-rápida found nothing."""
+    edit(book / 'chapters' / '01-listas.md', '## Listas',
+         '## Listas\n\nVeja a [revisão](#-revisão-rápida), o [teste](00-como-estudar-este-livro.md'
+         '#-teste-de-nivelamento) e o [site](https://x.org/#-a).')
+    text, _ = build.epub_markdown([str(book / 'chapters' / '01-listas.md')], build.labels('pt-BR'))
+    assert '[revisão](#revisão-rápida)' in text and '[teste](#teste-de-nivelamento)' in text
+    assert '[site](https://x.org/#-a)' in text
+
+
 def test_pack_splits_in_parts_by_the_upload_limit(book, tmp_path, monkeypatch):
     monkeypatch.setattr(build, 'GITHUB_UPLOAD_LIMIT', 3)
     zips = build.pack(str(book), load(book / 'book.yaml'), str(tmp_path))

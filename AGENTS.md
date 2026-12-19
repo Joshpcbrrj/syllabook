@@ -18,7 +18,7 @@ Este repositório nunca guarda livros (um teste confere). Os livros de teste e o
 - **Uma skill, quatro perfis de área** (2): exatas e programação, idiomas, habilidades práticas, conhecimento geral.
 - **Um capítulo por vez, sem agentes** (3); **scripts fazem o trabalho mecânico** (4); **tudo o que o leitor reproduz fica em texto** (5); **todo comando roda de verdade** (6); **imagens sem geração** (7).
 - **A skill é em inglês; a documentação, em inglês e português** (8). Os prompts, este arquivo e `plano/` são internos e ficam em português.
-- **Relato de problema só com o "sim" do usuário** (10); **sem flashcards** (11); **desenvolvimento por prompts no repositório** (12).
+- **Relato de problema só com o "sim" do usuário** (10); **sem flashcards** (11); **desenvolvimento por prompts no repositório** (12); **a biblioteca mantém uma pasta por modo em toda a 1.x**, com os livros agrupados pela `track` (13).
 
 Na dúvida entre duas soluções, escolher a que deixa o livro mais correto e o leitor mais autônomo. Correção vem antes de economia de tokens (`SKILL.md`, "Priorities").
 

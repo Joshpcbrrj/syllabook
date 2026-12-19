@@ -34,7 +34,7 @@ Todo prompt segue o modelo [\_modelo.md](_modelo.md): **Escopo** (o que entra e 
 
 ## Ordem
 
-**Antes de tudo:** a governança (G1) e a rodada de [planejamento](planejamento/README.md). A fila abaixo vem do roteiro até a v1.0 (`plano/V1.md`, fases A a E, decididas com o dono em 28/11/2026), reescrito como prompts em 13/12/2026, com dois prompts novos: a base de qualidade da CI (03) e o vídeo demonstrativo (05). A [descoberta de 18/12/2026](planejamento/contexto/descoberta-2026-12-18.md) acrescentou G1, Q1 e S1 e fixou a ordem: PR #9 → G1 → P01 → P02 → 01 → 02 → Q1 → S1 → 04 → 05 a 08. As ideias do Notion entram na fila só depois de decididas no planejamento 02. Itens sem caixa ainda não têm arquivo: ganham caixa e link quando o prompt for escrito.
+**Antes de tudo:** a governança (G1) e a rodada de [planejamento](planejamento/README.md). A fila abaixo vem do roteiro até a v1.0 (`plano/V1.md`, fases A a E, decididas com o dono em 28/11/2026), reescrito como prompts em 13/12/2026, com dois prompts novos: a base de qualidade da CI (03) e o vídeo demonstrativo (05). A [descoberta de 18/12/2026](planejamento/contexto/descoberta-2026-12-18.md) acrescentou G1, Q1 e S1, e o [planejamento 02](planejamento/saidas/02-decisoes.md) (19/12/2026) dividiu o Q1 em Q1 e Q2, encaixou o R1 e criou o S2: PR #9 → G1 → P01 → P02 → 01 → 02 → Q1 → Q2 → R1 → S1 → S2 → 04 → 05 a 08. Itens sem caixa ainda não têm arquivo: o ciclo 05 que os precede os escreve no padrão, com o escopo da linha, e eles ganham caixa e link.
 
 ### Bloco G: governança
 
@@ -43,17 +43,19 @@ Todo prompt segue o modelo [\_modelo.md](_modelo.md): **Escopo** (o que entra e 
 
 ### Bloco P: planejamento
 
-- [ ] [Planejamento 01 — Auditoria e diagnóstico (só leitura)](planejamento/01-auditoria-e-diagnostico.md)
-- [ ] [Planejamento 02 — Decisões do dono do projeto](planejamento/02-decisoes-do-dono.md)
+- [x] [Planejamento 01 — Auditoria e diagnóstico (só leitura)](planejamento/01-auditoria-e-diagnostico.md)
+- [x] [Planejamento 02 — Decisões do dono do projeto](planejamento/02-decisoes-do-dono.md)
 
 ### Bloco A: até a v1.0
 
 - [ ] [01 — Defeitos que as traduções revelaram (antiga fase A)](01-defeitos-das-traducoes.md)
 - [ ] [02 — Conferir a biblioteca real (antiga fase B)](02-conferir-a-biblioteca-real.md)
 - [x] [03 — Base de qualidade da CI: versões fixas, cobertura por módulo e segurança](feitos/03-base-de-qualidade-da-ci.md) (adiantado: feito antes do planejamento)
-- Q1 — Qualidade dos testes: `tools/patch_coverage.py`, Codecov, `report.py` nos 100% e revisão do `tests/` (decisão 6 da descoberta; a escrever)
-- S1 — Skill no padrão dos guias: `compatibility`, `references/TROUBLESHOOTING.md`, texto neutro e `agents/openai.yaml` (decisões 3 e 4); GitHub Pages como entrega principal, com EPUB e Notion opcionais e, no Notion, acesso conferido e link da página raiz pedido (decisão 9; o P02 decide se fica no S1 ou vira prompt próprio, antes do 04; a escrever)
-- R1 — Dois repositórios: a biblioteca nasce de `assets/library/` (ou do zip da release), sem o `syllabook-library` (decisão do dono de 19/12/2026, [contexto/repositorios-2026-12-19.md](planejamento/contexto/repositorios-2026-12-19.md); o P02 decide a posição, antes do 04; a escrever)
+- Q1 — Qualidade (1/2), CI: `tools/patch_coverage.py` (local e na CI) e Codecov (o dono instala o app), `epubcheck` no EPUB do livro de exemplo, Python 3.14 no Linux (a regra "Proteger a main" atualizada no dia do merge) e `ruff format --check` na CI e no pre-commit, com a reformatação num commit separado (decisão 6 da descoberta; perguntas 9, 11, 16 e 17 do P02; a escrever)
+- Q2 — Qualidade (2/2), testes: `report.py` nos 100% e na lista da CI, as regras do `images.py` sem teste (286, 290-291: repositório inválido ou sem licença) e revisão do `tests/` com o `test-suite-reviewer` (decisão 6 da descoberta; perguntas 10 e 17 do P02; a escrever)
+- R1 — Dois repositórios: a biblioteca nasce de `assets/library/` (ou do zip da release), sem o `syllabook-library`; registro de decisão novo (decisão do dono de 19/12/2026, [contexto/repositorios-2026-12-19.md](planejamento/contexto/repositorios-2026-12-19.md); a escrever)
+- S1 — Skill no padrão dos guias: `compatibility`, `references/TROUBLESHOOTING.md`, texto neutro e `agents/openai.yaml`, com o acionamento no Codex tratado como explícito (`$syllabook`), sem conversor; registro de decisão novo (uma pasta serve ao Claude e ao Codex) (decisões 3 e 4 da descoberta; pergunta 6 do P02; a escrever)
+- [ ] [S2 — Entrega principal no GitHub Pages, EPUB e Notion opcionais](S2-entrega-principal-no-github-pages.md) (decisão 9; com a sugestão de trilha e o `skill_version`)
 - [ ] [04 — Avaliações finais e skill congelada (antiga fase C)](04-avaliacoes-finais-e-skill-congelada.md)
 - [ ] [05 — Vídeo demonstrativo com o reshoot](05-video-demonstrativo-com-reshoot.md)
 - [ ] [06 — Documentação (1/2): `plano/` fora do git, README e mapa do repositório (antiga fase D)](06-documentacao-1-2-readme-e-mapa.md)
@@ -62,4 +64,9 @@ Todo prompt segue o modelo [\_modelo.md](_modelo.md): **Escopo** (o que entra e 
 
 ### Horizonte (sem prompt pronto)
 
-Depois da v1.0, na ordem do `plano/V1.md` ("Depois da v1.0"), com as ideias aprovadas no planejamento 02 encaixadas pelo ciclo 05: refazer os livros antigos com o modo 5; Violão do zero; Docker Compose na prática para o Compose 5.8; cópia no Notion pela API; livros sugeridos. Ideias do Notion ainda sem decisão: ver [planejamento/contexto/](planejamento/contexto/).
+Depois da v1.0, na ordem do `plano/V1.md` ("Depois da v1.0"), com as ideias aprovadas no planejamento 02 encaixadas pelo ciclo 05: refazer os livros antigos com o modo 5; Violão do zero; Docker Compose na prática para o Compose 5.8; cópia no Notion pela API; livros sugeridos. Situação de cada ideia do Notion: [planejamento/saidas/02-decisoes.md](planejamento/saidas/02-decisoes.md).
+
+- Cópia no Notion: a pessoa escolhe o formato (sem as questões, ideia 1, ou com as questões num módulo final em subpáginas, ideia 5), junto com a cópia pela API.
+- "Conceitos primeiro, projeto testado no fim" e "só conceitual" como opções da ementa; o projeto contínuo continua o padrão (ideia 4; avaliação 12).
+- Pacote de plugin do Codex (`plugin.json`) e teste manual do acionamento no Codex (ideia 7; decisão 3 da descoberta).
+- Pastas por tema na biblioteca, só numa 2.0, com migração dos livros (ideia 3; registro 13).

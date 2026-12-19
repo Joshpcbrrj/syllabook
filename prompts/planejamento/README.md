@@ -14,8 +14,8 @@ Rodada que vem **antes da fila** do [prompts/README.md](../README.md). Ela confe
 
 ## Ordem
 
-- [ ] [01 — Auditoria e diagnóstico (só leitura)](01-auditoria-e-diagnostico.md)
-- [ ] [02 — Decisões do dono do projeto](02-decisoes-do-dono.md)
+- [x] [01 — Auditoria e diagnóstico (só leitura)](01-auditoria-e-diagnostico.md)
+- [x] [02 — Decisões do dono do projeto](02-decisoes-do-dono.md)
 - [ ] [05 — Ciclo: validar e replanejar](05-ciclo-validar-e-replanejar.md) (depois de cada prompt da fila)
 
 Para executar: abrir uma **sessão nova** do Claude Code na raiz do repositório e pedir `Execute o prompt prompts/planejamento/NN-nome.md`. Uma sessão por prompt. Cada prompt grava o resultado em [saidas/](saidas/), para que o próximo não dependa do histórico da conversa.

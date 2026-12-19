@@ -18,3 +18,4 @@ Why the project is the way it is: one short record per decision (context, decisi
 | [10](0010-problem-reports-with-consent.md) | Problem reports only with the user's yes |
 | [11](0011-no-flashcards.md) | No flashcards; spaced review stays in the book |
 | [12](0012-development-by-prompts.md) | Development by prompts kept in the repository |
+| [13](0013-library-layout-fixed-in-1x.md) | The library keeps one folder per mode in 1.x |

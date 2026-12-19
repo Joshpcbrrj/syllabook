@@ -1,6 +1,6 @@
 # PLANEJAMENTO 02 — Decisões do dono do projeto
 
-- [ ] Feito
+- [x] Feito
 
 ```txt
 Escopo: levar ao dono as perguntas do diagnóstico, uma de cada vez, e registrar as respostas: em docs/decisions/ (o que vira regra do projeto), em saidas/02-decisoes.md (o resumo, com o que ficou adiado) e na fila (prompts novos ou ajustes nos existentes). Sem mudar a skill, os scripts nem os testes. Notion só com autorização (passo 5).

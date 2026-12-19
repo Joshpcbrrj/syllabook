@@ -1,4 +1,4 @@
-<!-- translation-of: README.md sha256:3147360861f7 -->
+<!-- translation-of: README.md sha256:9b7815934092 -->
 # Decisões
 
 [English](README.md) | **Português**
@@ -19,3 +19,4 @@ Por que o projeto é como é: um registro curto por decisão (contexto, decisão
 | [10](0010-problem-reports-with-consent.pt-BR.md) | Relato de problemas só com o "sim" do usuário |
 | [11](0011-no-flashcards.pt-BR.md) | Sem flashcards; a revisão espaçada fica no livro |
 | [12](0012-development-by-prompts.pt-BR.md) | Desenvolvimento por prompts guardados no repositório |
+| [13](0013-library-layout-fixed-in-1x.pt-BR.md) | A biblioteca mantém uma pasta por modo na 1.x |

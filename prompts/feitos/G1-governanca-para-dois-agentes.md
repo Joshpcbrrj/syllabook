@@ -1,6 +1,6 @@
 # PROMPT G1 — Governança para dois agentes: AGENTS.md, conferência após o merge e Notion
 
-- [ ] Feito
+- [x] Feito
 
 ```txt
 Escopo: dar ao Codex as mesmas regras que o Claude Code lê, com um `AGENTS.md` idêntico ao `CLAUDE.md` e uma ferramenta que os mantém iguais (no pre-commit, na CI e com teste); escrever no `CLAUDE.md` a regra de conferência após o merge; atualizar o Notion do Syllabook (decisão 8 do dono), só com autorização. Sem mudar a skill nem os scripts dela. Fica para depois: o texto da skill sem trechos presos ao Claude e o `agents/openai.yaml` (S1); o pacote de plugin do Codex (Horizonte, depois da v1.0); a verificação das linhas novas e o Codecov (Q1).

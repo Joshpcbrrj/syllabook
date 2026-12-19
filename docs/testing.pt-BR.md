@@ -1,4 +1,4 @@
-<!-- translation-of: testing.md sha256:0dda9ead7b8e -->
+<!-- translation-of: testing.md sha256:ca79d9cb9049 -->
 # Como os testes funcionam
 
 [English](testing.md) | **Português**
@@ -27,7 +27,7 @@ A skill tem duas partes: as instruções que o Claude lê (`SKILL.md`, os modos 
 | **Testes dos workflows** | os passos reais dos workflows da biblioteca (`epub.yml`, `site.yml`), com `gh` e `pip` falsos | só no Linux e no macOS |
 | **Avaliações de comportamento** | o que a skill faz numa conversa de verdade com o Claude | só no seu computador, na sua conta do Claude ([`evals/`](../evals/README.md)) |
 
-As quatro primeiras são testes do `pytest`. O CI (a Action "Kit tests") roda todos a cada push e pull request, no Windows e no Linux com Python 3.10 e 3.12, e no Linux com Python 3.13, porque os usuários rodam os scripts em todos eles. Ele falha se a cobertura de ramos cair abaixo do mínimo do `pyproject.toml` (`fail_under`), ou se `audit.py`, `book.py`, `facts.py` ou `common.py`, os scripts que decidem se um livro está pronto, perderem uma única linha ou ramo: eles ficam em 100%. A mesma Action faz o lint do código e dos workflows e valida a skill; nos pull requests, também recusa dependência nova com vulnerabilidade alta ou crítica. O CodeQL confere o código Python e os workflows numa Action própria. A branch `main` só recebe mudanças por pull request com essas verificações verdes.
+As quatro primeiras são testes do `pytest`. O CI (a Action "Kit tests") roda todos a cada push e pull request, no Windows e no Linux com Python 3.10 e 3.12, e no Linux com Python 3.13, porque os usuários rodam os scripts em todos eles. Ele falha se a cobertura de ramos cair abaixo do mínimo do `pyproject.toml` (`fail_under`), ou se `audit.py`, `book.py`, `facts.py` ou `common.py`, os scripts que decidem se um livro está pronto, perderem uma única linha ou ramo: eles ficam em 100%. A mesma Action faz o lint do código e dos workflows, valida a skill e confere que o `AGENTS.md` continua cópia do `CLAUDE.md`; nos pull requests, também recusa dependência nova com vulnerabilidade alta ou crítica. O CodeQL confere o código Python e os workflows numa Action própria. A branch `main` só recebe mudanças por pull request com essas verificações verdes.
 
 ## Rodar os testes
 

@@ -37,7 +37,7 @@ Design decisions are recorded in [`docs/decisions/`](docs/decisions/README.md), 
 ```bash
 pip install -r requirements-dev.txt
 ruff check .              # lint
-git config core.hooksPath .githooks   # once per clone: lint and translations before each commit
+git config core.hooksPath .githooks   # once per clone: lint, translations and AGENTS.md before each commit
 pytest --cov              # all tests, with coverage (minimum in pyproject.toml; 100% in the rule scripts)
 pytest tests/test_build.py   # only one part
 pytest -m "not slow"      # skip the tests that build a real EPUB or website
@@ -50,6 +50,10 @@ There is one test file per part of the kit. [How the tests work](docs/testing.md
 **Behavior evals:** besides these tests, [`evals/`](evals/README.md) has cases for `claude plugin eval`, which check what the skill does in a real conversation. They run on your own Claude account, never in CI.
 
 **Adding a rule to a script?** Add one test case for it: most files have a table of cases (`ERRORS`, `WARNINGS`) where a new rule is one more line. The sample book in `tests/fixtures/sample-book/` passes every check; tests copy it and break one thing at a time.
+
+## Rules for the agents
+
+`CLAUDE.md` holds the rules for the people and AI agents developing the kit. Claude Code reads it; Codex reads `AGENTS.md`, a byte-for-byte copy generated from it. Change only `CLAUDE.md`, then run `python tools/instructions.py --sync` and commit both files together. The pre-commit hook (`--staged`), the CI (`--check`) and a test refuse a commit where the two differ.
 
 ## Translations
 

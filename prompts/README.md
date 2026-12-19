@@ -26,7 +26,7 @@ Se o prompt e este contrato divergirem, vale o mais restritivo; se o prompt dive
 7. **Testes:** os dois lados de cada condição; a cobertura não cai; defeito antigo encontrado vira PR `fix/...` próprio, salvo se bloquear o prompt.
 8. **Pronto quando:** `pytest --cov`, `ruff check .`, `actionlint` e `python tools/translation.py check` passam; as avaliações pedidas passaram ou ficaram registradas como pendentes; o que só se confere numa sessão de livro de verdade ficou listado; a caixa "Feito" do prompt está marcada e o arquivo foi movido para `prompts/feitos/` no mesmo PR, com os links atualizados. Não fazer push, tag, release, escrita no Notion nem avaliação paga sem autorização.
 9. **Relatório final:** o que foi feito, arquivos, testes (com números: quantos passaram, cobertura total e dos arquivos mexidos), avaliações (casos, votos e custo), pendências, decisões, riscos e o que o próximo prompt precisa saber.
-10. **Uma sessão por prompt, e ela indica a próxima:** cada sessão do Claude Code executa um prompt só (ou um ciclo 05) e não começa o seguinte, mesmo que sobre contexto. A última linha do relatório final é o comando exato da próxima sessão, tirado da lista "Ordem": depois de um prompt da fila, `Execute o prompt prompts/planejamento/05-ciclo-validar-e-replanejar.md`; depois do ciclo 05 (ou do planejamento), `Execute o prompt prompts/<o primeiro sem a caixa marcada>.md`. **Quando a sessão abre um PR, o comando só vem depois do merge conferido** (decisão 7 do dono, 18/12/2026): a IA prepara o PR (push só com autorização), o dono revisa e mescla, e a IA confere o merge: a `main` local atualizada contém o commit do merge, `gh pr view <PR> --json state,mergeCommit,statusCheckRollup` mostra o PR mesclado com as verificações aprovadas e `gh run list --branch main --commit <SHA> --json workflowName,status,conclusion` mostra os workflows desse commit na `main` aprovados (acompanhar os pendentes; job com falha é investigado antes de qualquer comando). Antes disso, o relatório termina dizendo só o que falta (autorizar o push, revisar, mesclar), sem o comando. Se o próximo depender de outra coisa do dono (decisão, avaliação paga), dizer o quê antes do comando.
+10. **Uma sessão por prompt, e ela indica a próxima:** cada sessão do Claude Code executa um prompt só (ou um ciclo 05) e não começa o seguinte, mesmo que sobre contexto. A última linha do relatório final é o comando exato da próxima sessão, tirado da lista "Ordem": depois de um prompt da fila, `Execute o prompt prompts/planejamento/05-ciclo-validar-e-replanejar.md`; depois do ciclo 05 (ou do planejamento), `Execute o prompt prompts/<o primeiro sem a caixa marcada>.md`. **Quando a sessão abre um PR, o comando só vem depois do merge conferido** (decisão 7 do dono, 18/12/2026): a IA prepara o PR (push só com autorização), o dono revisa e mescla, e a IA confere o merge pela regra "Conferência após o merge" do `CLAUDE.md` ("Fluxo de trabalho"), que traz os comandos. Antes disso, o relatório termina dizendo só o que falta (autorizar o push, revisar, mesclar), sem o comando. Se o próximo depender de outra coisa do dono (decisão, avaliação paga), dizer o quê antes do comando.
 
 ## Padrão dos prompts
 
@@ -39,7 +39,7 @@ Todo prompt segue o modelo [\_modelo.md](_modelo.md): **Escopo** (o que entra e 
 ### Bloco G: governança
 
 - PR #9 — uma sessão por prompt, com o comando da próxima só depois do merge conferido (ajustado pela decisão 7; mesclar antes do G1)
-- [ ] [G1 — Governança para dois agentes: AGENTS.md, conferência após o merge e Notion](G1-governanca-para-dois-agentes.md)
+- [x] [G1 — Governança para dois agentes: AGENTS.md, conferência após o merge e Notion](feitos/G1-governanca-para-dois-agentes.md)
 
 ### Bloco P: planejamento
 
@@ -53,6 +53,7 @@ Todo prompt segue o modelo [\_modelo.md](_modelo.md): **Escopo** (o que entra e 
 - [x] [03 — Base de qualidade da CI: versões fixas, cobertura por módulo e segurança](feitos/03-base-de-qualidade-da-ci.md) (adiantado: feito antes do planejamento)
 - Q1 — Qualidade dos testes: `tools/patch_coverage.py`, Codecov, `report.py` nos 100% e revisão do `tests/` (decisão 6 da descoberta; a escrever)
 - S1 — Skill no padrão dos guias: `compatibility`, `references/TROUBLESHOOTING.md`, texto neutro e `agents/openai.yaml` (decisões 3 e 4); GitHub Pages como entrega principal, com EPUB e Notion opcionais e, no Notion, acesso conferido e link da página raiz pedido (decisão 9; o P02 decide se fica no S1 ou vira prompt próprio, antes do 04; a escrever)
+- R1 — Dois repositórios: a biblioteca nasce de `assets/library/` (ou do zip da release), sem o `syllabook-library` (decisão do dono de 19/12/2026, [contexto/repositorios-2026-12-19.md](planejamento/contexto/repositorios-2026-12-19.md); o P02 decide a posição, antes do 04; a escrever)
 - [ ] [04 — Avaliações finais e skill congelada (antiga fase C)](04-avaliacoes-finais-e-skill-congelada.md)
 - [ ] [05 — Vídeo demonstrativo com o reshoot](05-video-demonstrativo-com-reshoot.md)
 - [ ] [06 — Documentação (1/2): `plano/` fora do git, README e mapa do repositório (antiga fase D)](06-documentacao-1-2-readme-e-mapa.md)

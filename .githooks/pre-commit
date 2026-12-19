@@ -7,3 +7,5 @@ else
     python -m ruff check . || exit 1
 fi
 python tools/translation.py check || exit 1
+# AGENTS.md (read by Codex) must go in the commit identical to CLAUDE.md
+python tools/instructions.py --staged || exit 1

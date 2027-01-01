@@ -58,6 +58,8 @@ There is one test file per part of the kit. [How the tests work](docs/testing.md
 
 `CLAUDE.md` holds the rules for the people and AI agents developing the kit. Claude Code reads it; Codex reads `AGENTS.md`, a byte-for-byte copy generated from it. Change only `CLAUDE.md`, then run `python tools/instructions.py --sync` and commit both files together. The pre-commit hook (`--staged`), the CI (`--check`) and a test refuse a commit where the two differ.
 
+Two project skills put the steps around a pull request in order: `preparar-pr` (from a finished change to the pull request) and `conferir-merge` (the check after the merge). They live in `.claude/skills/` and, with the same text, in `.agents/skills/` for Codex; a test compares the copies. They are for developing the kit and do not ship with the Syllabook skill.
+
 ## Translations
 
 The documentation is written in English, with a Portuguese version next to each page (`page.md` and `page.pt-BR.md`). When you change an English page, update the Portuguese one too, then run `python tools/translation.py stamp <page>.pt-BR.md` to record which English version it translates. If you cannot translate it, say so in the pull request: the tests will flag the page as outdated until someone does.

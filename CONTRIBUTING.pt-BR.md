@@ -1,4 +1,4 @@
-<!-- translation-of: CONTRIBUTING.md sha256:b396d432b638 -->
+<!-- translation-of: CONTRIBUTING.md sha256:f627e435ec84 -->
 # Como contribuir
 
 [English](CONTRIBUTING.md) | **Português**
@@ -58,6 +58,8 @@ O `ruff check .` tem um parceiro para os workflows do GitHub: `actionlint .githu
 ## Regras dos agentes
 
 O `CLAUDE.md` guarda as regras para as pessoas e os agentes de IA que desenvolvem o kit. O Claude Code lê esse arquivo; o Codex lê o `AGENTS.md`, cópia byte a byte gerada a partir dele. Mude só o `CLAUDE.md`, rode `python tools/instructions.py --sync` e faça o commit dos dois arquivos juntos. O hook de pre-commit (`--staged`), a CI (`--check`) e um teste recusam um commit em que os dois sejam diferentes.
+
+Duas skills do projeto põem em ordem os passos em torno de um pull request: `preparar-pr` (da mudança pronta até o pull request) e `conferir-merge` (a conferência depois do merge). Elas ficam em `.claude/skills/` e, com o mesmo texto, em `.agents/skills/` para o Codex; um teste compara as cópias. Servem para desenvolver o kit e não vão junto com a skill Syllabook.
 
 ## Traduções
 

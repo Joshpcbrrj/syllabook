@@ -93,6 +93,7 @@ def test_a_chapter_without_its_research_dossier_is_a_warning(cli, book):
 | `test_sync_template.py` | the library template mirrors the skill's library skeleton |
 | `test_repo.py` | the skill's structure, the documentation (links, language switcher) and the library skeleton |
 | `test_prompts.py` | the prompt queue: the list in `prompts/README.md`, the files, their "Feito" box and their template |
+| `test_project_skills.py` | the project skills for Claude Code and Codex: the same text in both folders, and every link and tool they cite exists |
 | `test_workflows.py` | the library workflows run step by step, with fake `gh` and `pip` (Linux and macOS only) |
 
 ## Adding a test

@@ -1,4 +1,4 @@
-<!-- translation-of: testing.md sha256:f2712d6d380b -->
+<!-- translation-of: testing.md sha256:68ae1c5c3521 -->
 # Como os testes funcionam
 
 [English](testing.md) | **Português**
@@ -94,6 +94,7 @@ def test_a_chapter_without_its_research_dossier_is_a_warning(cli, book):
 | `test_sync_template.py` | o modelo de biblioteca espelha o esqueleto da biblioteca da skill |
 | `test_repo.py` | a estrutura da skill, a documentação (links, seletor de idioma) e o esqueleto da biblioteca |
 | `test_prompts.py` | a fila de prompts: a lista do `prompts/README.md`, os arquivos, a caixa "Feito" e o modelo de cada um |
+| `test_project_skills.py` | as skills do projeto para o Claude Code e o Codex: o mesmo texto nas duas pastas, e todo link e ferramenta que elas citam existe |
 | `test_workflows.py` | os workflows da biblioteca rodando passo a passo, com `gh` e `pip` falsos (só no Linux e no macOS) |
 
 ## Acrescentar um teste

@@ -25,6 +25,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- The skill needs Python 3.11 or newer; 3.10 is no longer tested. Python 3.10 stopped receiving security fixes in October 2026, and four of the kit's tools no longer release versions for it. The workflows of a library already use Python 3.12, so they need no change.
 - The library's workflows (`epub.yml` and `site.yml`) use `actions/checkout@v7` and `actions/setup-python@v7`, the versions the kit's own CI already runs. Existing libraries keep working as they are.
 - `audit.py` warns about a numeric date an English reader may misread: day first (21/06/1948) or valid both ways (06/05/1949, June 5 in the US); `TRANSLATE.md` asks to write dates in the new language's format, with the month in words ("May 6, 1949"). The English history book copied the Portuguese dates in chapters 5 and 6, fixed by hand.
 - `book.py status` asks a faithful translation of a file for no fixed parts (chapter 0, mock exam, glossary), as `audit.py` already did; it told *The Hand and the Glove* to write them.

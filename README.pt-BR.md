@@ -1,4 +1,4 @@
-<!-- translation-of: README.md sha256:69b0a5baa81c -->
+<!-- translation-of: README.md sha256:67b3b763366e -->
 # <img src="docs/img/syllabook-icon.svg" alt="" height="40"> Syllabook
 
 [English](README.md) | **Português**
@@ -21,7 +21,7 @@ Syllabook é uma skill do Claude para quem estuda sozinho. Ela cria livros-curso
 - **Claude Code:** `claude plugin marketplace add Joshpcbrrj/syllabook` e depois `claude plugin install syllabook@syllabook`. Para receber cada versão nova sozinho, ligue a atualização automática uma vez: rode `/plugin`, abra a aba **Marketplaces**, escolha `syllabook` e ligue o **auto-update** (ele vem desligado nos marketplaces que não são da Anthropic). Daí o Claude Code procura versão nova alguns minutos depois do início de cada sessão e a carrega na próxima vez que abrir.
 - **No Windows, use também o WSL 2** ([guia de instalação](docs/integrations/wsl.pt-BR.md)): com o Claude Code rodando dentro do Ubuntu, a skill testa cada comando de Linux e cada exemplo de código e põe a saída real no livro.
 
-**Requisitos:** execução de código (Python 3.10 ou mais novo) e busca na web, que a skill usa para pesquisar e conferir cada fato. Ela não funciona pela API do Claude sem acesso à rede: lá não consegue pesquisar nem instalar os pequenos pacotes Python de que os scripts precisam.
+**Requisitos:** execução de código (Python 3.11 ou mais novo) e busca na web, que a skill usa para pesquisar e conferir cada fato. Ela não funciona pela API do Claude sem acesso à rede: lá não consegue pesquisar nem instalar os pequenos pacotes Python de que os scripts precisam.
 
 Para atualizar ou remover, veja as [perguntas frequentes](docs/faq.pt-BR.md#como-atualizo-ou-removo-o-syllabook).
 
@@ -62,7 +62,7 @@ Todas as versões e o que mudou em cada uma, da mais nova para a mais antiga, es
 
 ## Como ele é feito e testado
 
-- **Testes dos scripts:** cada regra de cada script tem um caso de teste, cerca de 650 testes do `pytest` com cerca de 96% de cobertura de ramos, rodados pela CI no Windows e no Linux com Python 3.10 e 3.12 ([como os testes funcionam](docs/testing.pt-BR.md)).
+- **Testes dos scripts:** cada regra de cada script tem um caso de teste, cerca de 650 testes do `pytest` com cerca de 96% de cobertura de ramos, rodados pela CI no Windows e no Linux com Python 3.11 e 3.12 ([como os testes funcionam](docs/testing.pt-BR.md)).
 - **Avaliações de comportamento:** [18 casos](evals/README.md) conferem o que a skill faz numa conversa de verdade com o Claude. Rodam na conta de quem mantém o projeto, nunca na CI.
 - **Livros de verdade:** cada regra da skill nasceu de uma falha vista num livro piloto; o [CHANGELOG](CHANGELOG.md) conta qual.
 - **Decisões e regras:** por que o projeto é como é, em [`docs/decisions/`](docs/decisions/README.pt-BR.md); as regras que toda mudança segue, no [`CLAUDE.md`](CLAUDE.md).

@@ -13,7 +13,8 @@ The documentation follows the [Diátaxis](https://diataxis.fr/) model: each part
 | [**Reference**](reference.md) | look up a detail: folder layout, `book.yaml`, `library.yaml` | done (for the scripts, run any of them with `--help`) |
 | **Explanation** | understand the why: how the skill works, the teaching approach, token savings | to be written |
 | [**Testing**](testing.md) | change the skill or its scripts: how the tests work and how to add one | done |
+| [**Book sessions**](book-sessions.md) | try the skill on a real book: run, resume and review a session | done |
 | [**Changelog**](../CHANGELOG.md) | see what changed in each version | kept up to date |
 | [**Decisions**](decisions/README.md) | know why the project is the way it is (decision records) | done |
 
-The working plan up to 1.0, with the history of each decision, is in [`plano/`](../plano/) (in Portuguese).
+The work planned up to 1.0 is the queue in [`prompts/`](../prompts/README.md) (in Portuguese).

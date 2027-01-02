@@ -1,4 +1,4 @@
-<!-- translation-of: README.md sha256:96233154686b -->
+<!-- translation-of: README.md sha256:7c907c788bbe -->
 # Documentação
 
 [English](README.md) | **Português**
@@ -14,7 +14,8 @@ A documentação segue o modelo [Diátaxis](https://diataxis.fr/): cada parte re
 | [**Referência**](reference.pt-BR.md) | consultar um detalhe: estrutura de pastas, `book.yaml`, `library.yaml` | pronta (para os scripts, rode qualquer um com `--help`) |
 | **Explicação** | entender o porquê: como a skill funciona, a didática, a economia de tokens | a escrever |
 | [**Testes**](testing.pt-BR.md) | mudar a skill ou os scripts: como os testes funcionam e como acrescentar um | pronta |
+| [**Sessões de livro**](book-sessions.pt-BR.md) | testar a skill num livro de verdade: rodar, retomar e revisar uma sessão | pronta |
 | [**Changelog**](../CHANGELOG.md) | ver o que mudou em cada versão (em inglês) | sempre atualizado |
 | [**Decisões**](decisions/README.pt-BR.md) | saber por que o projeto é como é (registros de decisão) | pronta |
 
-O plano de trabalho até a 1.0, com o histórico de cada decisão, está em [`plano/`](../plano/).
+O trabalho planejado até a 1.0 é a fila em [`prompts/`](../prompts/README.md).

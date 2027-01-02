@@ -24,5 +24,5 @@
 - [ ] `CHANGELOG.md` updated under "Unreleased" ("Development" for prompts, CI and `CLAUDE.md`); while it has notes, the version ends in `-dev` in `common.py` and `SKILL.md`
 - [ ] A change to `CLAUDE.md` came with `AGENTS.md` synced (`python tools/instructions.py --sync`)
 - [ ] If `skills/syllabook/assets/library/` changed, I said above that `syllabook-library` needs `tools/sync_template.py` after the merge
-- [ ] If it runs a prompt, its "Feito" box is checked, the file moved to `prompts/feitos/` and the links updated
+- [ ] If it runs a prompt, its item is checked in the queue, the file is deleted and the links point to it in a commit; material no other prompt uses left too
 - [ ] Nothing copied from third parties beyond short quotations with their source; no personal data, passwords or tokens

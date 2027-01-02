@@ -2,7 +2,7 @@
 
 **English** | [Português](0007-images-without-generation.pt-BR.md)
 
-**Status:** accepted · **Source:** `plano/PLANO.md §10`
+**Status:** accepted · **Source:** [`plano/PLANO.md`](https://github.com/Joshpcbrrj/syllabook/blob/b4acc49f011b22821c985740b45662cb1c5a047d/plano/PLANO.md), §10
 
 ## Context
 

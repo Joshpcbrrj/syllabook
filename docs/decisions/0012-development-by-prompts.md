@@ -6,7 +6,7 @@
 
 ## Context
 
-The rebuild of November 2026 was driven by one long plan (`plano/`) and by notes for resuming a conversation. Work for an AI agent needs the right context in each session, a verifiable goal, limits and a way to prove it is done; a plan that lives in chat history or in Notion loses that between sessions. The owner's other project, SkillHNotes (`Joshpcbrrj/projeto-palavras`), already works this way.
+The rebuild of November 2026 was driven by one long plan (`plano/`, no longer in the repository) and by notes for resuming a conversation. Work for an AI agent needs the right context in each session, a verifiable goal, limits and a way to prove it is done; a plan that lives in chat history or in Notion loses that between sessions. The owner's other project, SkillHNotes (`Joshpcbrrj/projeto-palavras`), already works this way.
 
 ## Decision
 
@@ -14,4 +14,4 @@ The repository is the only source of planned work. `CLAUDE.md` holds the rules e
 
 ## Consequences
 
-Any session can resume the work from the files alone. Each prompt's pull request marks it done and moves it to `prompts/feitos/`; a test checks that the queue and the files agree. The roadmap to 1.0 in `plano/V1.md` became prompts 01 to 08.
+Any session can resume the work from the files alone. Each prompt's pull request checks it in the queue, deletes its file and links to the file in the commit where it still existed; a test checks that the queue and the files agree. A report or a context file leaves in the pull request of the last prompt that uses it, after any rule still in force moves to its place. Until January 2027 the prompts that were run stayed in `prompts/feitos/`; fewer files means less for an agent to read, and git keeps them. The roadmap to 1.0 in `plano/V1.md` became prompts 01 to 08.

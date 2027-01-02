@@ -1,7 +1,5 @@
 # PROMPT NN — Título curto do resultado
 
-- [ ] Feito
-
 ```txt
 Escopo: o que este prompt entrega, em uma ou duas frases. Fica para depois: o que parece parte dele, mas não é (com o prompt que vai tratar).
 

@@ -1,9 +1,9 @@
-<!-- translation-of: 0009-licenses.md sha256:1c738372c6c9 -->
+<!-- translation-of: 0009-licenses.md sha256:34858a4e4dee -->
 # 9. CC BY-SA 4.0 para o conteúdo, MIT para o código
 
 [English](0009-licenses.md) | **Português**
 
-**Situação:** aceita · **Origem:** `plano/PLANO.md §2, §15`
+**Situação:** aceita · **Origem:** [`plano/PLANO.md`](https://github.com/Joshpcbrrj/syllabook/blob/b4acc49f011b22821c985740b45662cb1c5a047d/plano/PLANO.md), §2, §15
 
 ## Contexto
 

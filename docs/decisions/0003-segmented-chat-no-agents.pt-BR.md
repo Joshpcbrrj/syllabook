@@ -1,9 +1,9 @@
-<!-- translation-of: 0003-segmented-chat-no-agents.md sha256:fbe0791aa51b -->
+<!-- translation-of: 0003-segmented-chat-no-agents.md sha256:53d843923de0 -->
 # 3. Um capítulo por vez, sem agentes
 
 [English](0003-segmented-chat-no-agents.md) | **Português**
 
-**Situação:** aceita · **Origem:** `plano/PLANO.md §2, §20`
+**Situação:** aceita · **Origem:** [`plano/PLANO.md`](https://github.com/Joshpcbrrj/syllabook/blob/b4acc49f011b22821c985740b45662cb1c5a047d/plano/PLANO.md), §2, §20
 
 ## Contexto
 

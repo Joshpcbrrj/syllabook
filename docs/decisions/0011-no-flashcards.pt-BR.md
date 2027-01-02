@@ -1,9 +1,9 @@
-<!-- translation-of: 0011-no-flashcards.md sha256:eb0f55e03d32 -->
+<!-- translation-of: 0011-no-flashcards.md sha256:2e6948c4370b -->
 # 11. Sem flashcards; a revisão espaçada fica no livro
 
 [English](0011-no-flashcards.md) | **Português**
 
-**Situação:** aceita · **Origem:** `plano/PLANO.md §2, §19`
+**Situação:** aceita · **Origem:** [`plano/PLANO.md`](https://github.com/Joshpcbrrj/syllabook/blob/b4acc49f011b22821c985740b45662cb1c5a047d/plano/PLANO.md), §2, §19
 
 ## Contexto
 

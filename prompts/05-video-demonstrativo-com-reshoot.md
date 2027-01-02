@@ -1,7 +1,5 @@
 # PROMPT 05 — Vídeo demonstrativo com o reshoot
 
-- [ ] Feito
-
 ```txt
 Escopo: um vídeo curto e um GIF do Syllabook para o README (inglês e português), gravados com o reshoot a partir de um roteiro versionado em demo/, que qualquer pessoa regrava com um comando. Sem mudar a skill (está congelada desde o prompt 04). Fica para depois: pôr o vídeo no README (prompt 06).
 

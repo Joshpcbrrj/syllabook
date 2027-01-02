@@ -1,13 +1,11 @@
 # PROMPT 04 — Avaliações finais e skill congelada (antiga fase C)
 
-- [ ] Feito
-
 > **Ajuste (19/12/2026, [planejamento 02](planejamento/saidas/02-decisoes.md), pergunta 5):** a pré-condição passa a ser o S2 mesclado e o ciclo 05 dele feito (a ordem é Q1 → Q2 → R1 → S1 → S2 → 04). Entram no escopo: de 10 a 20 casos de acionamento (decisão 5 da descoberta: pedidos diretos, paráfrases em pt, en e es, e pedidos parecidos que não devem acionar), no lugar do caso 01 sozinho; e conferir no evals/RESULTADOS.md que as mudanças do R1, do S1 e do S2 têm avaliação antes e depois (o RESULTADOS.md pode já existir, criado pelo S1 ou pelo S2). O acionamento no Codex fica de fora: é manual e vai para o Horizonte. Incorporar este bloco ao corpo antes de executar (contrato, item 3).
 
 ```txt
 Escopo: rodar a suíte de avaliações de comportamento com a skill como vai sair na v1.0, corrigir o que falhar (com teste e nova rodada só dos casos que falharam) e congelar a skill. Fica para depois: a documentação, que descreve a skill congelada (prompts 06 e 07).
 
-Contexto: Projeto Syllabook. 18 casos em evals/ (evals/README.md). Juiz Opus (o Sonnet e o Haiku reprovaram respostas certas em 26/11/2026). Casos com scaffold e Bash rodam só no WSL, com evals/wsl-eval.sh. Cada rodada custa de US$ 0,10 a 0,60 por caso na conta do dono, e as avaliações dividem o limite de 5 horas com as sessões de livro: nunca rodar as duas juntas. Origem: plano/V1.md, itens C1 a C3.
+Contexto: Projeto Syllabook. 18 casos em evals/ (evals/README.md). Juiz Opus (o Sonnet e o Haiku reprovaram respostas certas em 26/11/2026). Casos com scaffold e Bash rodam só no WSL, com evals/wsl-eval.sh. Cada rodada custa de US$ 0,10 a 0,60 por caso na conta do dono, e as avaliações dividem o limite de 5 horas com as sessões de livro: nunca rodar as duas juntas. Origem: o antigo roteiro até a v1.0, itens C1 a C3.
 
 Tarefa: Provar que a skill faz o que as instruções dizem, com o modelo que as pessoas usam, e travá-la para a v1.0.
 

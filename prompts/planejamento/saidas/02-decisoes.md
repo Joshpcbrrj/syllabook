@@ -1,6 +1,6 @@
 # Planejamento 02 — Decisões do dono (19/12/2026)
 
-Perguntas do [diagnóstico](01-diagnostico.md) (seção 11) e das ideias do Notion ([cópia de 13/12](../contexto/notion-syllabook-2026-12-13.md), mais os itens 9 e 10, que estão só na página viva), levadas ao dono uma por vez nesta sessão. Para cada pergunta: a resposta, o registro criado (ou "sem registro, só fila") e onde ela entra na [fila](../../README.md).
+Perguntas do [diagnóstico](https://github.com/Joshpcbrrj/syllabook/blob/b4acc49f011b22821c985740b45662cb1c5a047d/prompts/planejamento/saidas/01-diagnostico.md) (seção 11) e das ideias do Notion ([cópia de 13/12](https://github.com/Joshpcbrrj/syllabook/blob/b4acc49f011b22821c985740b45662cb1c5a047d/prompts/planejamento/contexto/notion-syllabook-2026-12-13.md), mais os itens 9 e 10, que estão só na página viva), levadas ao dono uma por vez nesta sessão. Para cada pergunta: a resposta, o registro criado (ou "sem registro, só fila") e onde ela entra na [fila](../../README.md).
 
 ## Decisões
 

@@ -1,9 +1,9 @@
-<!-- translation-of: 0010-problem-reports-with-consent.md sha256:4698e61a4b42 -->
+<!-- translation-of: 0010-problem-reports-with-consent.md sha256:00575122ce84 -->
 # 10. Relato de problemas só com o "sim" do usuário
 
 [English](0010-problem-reports-with-consent.md) | **Português**
 
-**Situação:** aceita · **Origem:** `plano/V1.md §1b`
+**Situação:** aceita · **Origem:** [`plano/V1.md`](https://github.com/Joshpcbrrj/syllabook/blob/b4acc49f011b22821c985740b45662cb1c5a047d/plano/V1.md), §1b
 
 ## Contexto
 

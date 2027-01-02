@@ -1,9 +1,9 @@
-<!-- translation-of: 0001-markdown-source-of-truth.md sha256:931c14c8e79b -->
+<!-- translation-of: 0001-markdown-source-of-truth.md sha256:55eb2aecb21b -->
 # 1. O Markdown é a fonte da verdade
 
 [English](0001-markdown-source-of-truth.md) | **Português**
 
-**Situação:** aceita · **Origem:** `plano/PLANO.md §2, §8`
+**Situação:** aceita · **Origem:** [`plano/PLANO.md`](https://github.com/Joshpcbrrj/syllabook/blob/b4acc49f011b22821c985740b45662cb1c5a047d/plano/PLANO.md), §2, §8
 
 ## Contexto
 

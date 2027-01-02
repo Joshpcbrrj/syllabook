@@ -1,4 +1,4 @@
-<!-- translation-of: README.md sha256:295bfe7e5694 -->
+<!-- translation-of: README.md sha256:69b0a5baa81c -->
 # <img src="docs/img/syllabook-icon.svg" alt="" height="40"> Syllabook
 
 [English](README.md) | **Português**
@@ -74,10 +74,9 @@ Todas as versões e o que mudou em cada uma, da mais nova para a mais antiga, es
 | [`skills/syllabook/`](skills/syllabook/) | A skill: instruções, modos, referências, scripts e o esqueleto da biblioteca |
 | [`docs/`](docs/README.pt-BR.md) | Documentação: como usar, integrações (GitHub, Notion, Google Drive, Docling, WSL 2), referência |
 | [`install/`](install/) | Instaladores do Docling para Windows, macOS e Linux |
-| [`evals/`](evals/README.md) | Avaliações de comportamento (`claude plugin eval`, em inglês) |
+| [`evals/`](evals/README.md) | Avaliações de comportamento (`claude plugin eval`, em inglês) e os [livros piloto](evals/pilotos/) que deram origem a muitas regras |
 | [`tests/`](docs/testing.pt-BR.md), [`tools/`](tools/) | Testes dos scripts ([como funcionam](docs/testing.pt-BR.md)) e ferramentas de manutenção (traduções, pacote, sincronização do modelo) |
 | [`prompts/`](prompts/README.md), [`CLAUDE.md`](CLAUDE.md) | Como o projeto é desenvolvido: a fila de trabalho, o contrato de execução e a rodada de planejamento, e as regras que toda mudança segue |
-| [`plano/`](plano/) | Histórico da reformulação de novembro de 2026; sai do git antes da 1.0 |
 
 **A sua própria biblioteca:** cada pessoa guarda os livros num repositório só seu. Crie o seu a partir do [modelo de biblioteca](https://github.com/Joshpcbrrj/syllabook-library) (**Use this template → Create a new repository**, público) ou comece com um repositório vazio e deixe o Syllabook prepará-lo no primeiro livro. Este repositório guarda a skill e os arquivos de desenvolvimento dela, não livros.
 

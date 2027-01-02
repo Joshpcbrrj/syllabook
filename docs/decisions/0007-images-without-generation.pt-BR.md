@@ -1,9 +1,9 @@
-<!-- translation-of: 0007-images-without-generation.md sha256:10c16e19cb38 -->
+<!-- translation-of: 0007-images-without-generation.md sha256:9e5013070df8 -->
 # 7. Imagens: diagramas, fotos com licença livre e capturas reais, sem geração de imagens
 
 [English](0007-images-without-generation.md) | **Português**
 
-**Situação:** aceita · **Origem:** `plano/PLANO.md §10`
+**Situação:** aceita · **Origem:** [`plano/PLANO.md`](https://github.com/Joshpcbrrj/syllabook/blob/b4acc49f011b22821c985740b45662cb1c5a047d/plano/PLANO.md), §10
 
 ## Contexto
 

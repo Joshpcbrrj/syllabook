@@ -2,7 +2,7 @@
 
 **English** | [Português](0010-problem-reports-with-consent.pt-BR.md)
 
-**Status:** accepted · **Source:** `plano/V1.md §1b`
+**Status:** accepted · **Source:** [`plano/V1.md`](https://github.com/Joshpcbrrj/syllabook/blob/b4acc49f011b22821c985740b45662cb1c5a047d/plano/V1.md), §1b
 
 ## Context
 

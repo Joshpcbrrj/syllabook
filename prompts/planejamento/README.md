@@ -14,16 +14,16 @@ Rodada que vem **antes da fila** do [prompts/README.md](../README.md). Ela confe
 
 ## Ordem
 
-- [x] [01 — Auditoria e diagnóstico (só leitura)](01-auditoria-e-diagnostico.md)
-- [x] [02 — Decisões do dono do projeto](02-decisoes-do-dono.md)
+- [x] [01 — Auditoria e diagnóstico (só leitura)](https://github.com/Joshpcbrrj/syllabook/blob/b4acc49f011b22821c985740b45662cb1c5a047d/prompts/planejamento/01-auditoria-e-diagnostico.md)
+- [x] [02 — Decisões do dono do projeto](https://github.com/Joshpcbrrj/syllabook/blob/b4acc49f011b22821c985740b45662cb1c5a047d/prompts/planejamento/02-decisoes-do-dono.md)
 - [ ] [05 — Ciclo: validar e replanejar](05-ciclo-validar-e-replanejar.md) (depois de cada prompt da fila)
 
 Para executar: abrir uma **sessão nova** do Claude Code na raiz do repositório e pedir `Execute o prompt prompts/planejamento/NN-nome.md`. Uma sessão por prompt. Cada prompt grava o resultado em [saidas/](saidas/), para que o próximo não dependa do histórico da conversa.
 
 ## Pastas
 
-- [contexto/](contexto/): cópias datadas das páginas do Notion. **Não são prompts nem requisitos aprovados.** Em [contexto/originais/](contexto/originais/) ficam os três prompts de auditoria escritos no Notion, como foram escritos, para consulta; os prompts 01 e 02 desta pasta os substituem.
-- [saidas/](saidas/): o relatório de cada etapa (`01-diagnostico.md`, `02-decisoes.md`) e os artefatos que o dono precisa aprovar (demos em imagem ou HTML, roteiros de vídeo). Cada etapa lê as anteriores.
+- [contexto/](contexto/): a descoberta de 18/12/2026 (usada pelo S1 e pelo S2) e a decisão dos dois repositórios (usada pelo R1). **Não são prompts.** Cada arquivo sai com o último prompt que o usa.
+- [saidas/](saidas/): as decisões do dono, os achados dos livros, o diário dos ciclos e os artefatos que o dono precisa aprovar (demos, roteiros de vídeo).
 
 ## Fontes e confiabilidade
 
@@ -35,24 +35,24 @@ Os prompts citam as fontes abaixo por nome; os endereços ficam só aqui.
 2. `CLAUDE.md` e `docs/decisions/`: regras e decisões aprovadas.
 3. `prompts/README.md` e a fila: ordem e histórico do trabalho planejado.
 4. `CHANGELOG.md`, `docs/` e `evals/README.md`: o que foi feito e como se testa.
-5. `plano/` (histórico da reconstrução, nov/2026): o `V1.md` virou a fila; o `PLANO.md` e os pilotos explicam o porquê das regras.
+5. `evals/pilotos/`: os testes que explicam o porquê de muitas regras. O [plano da reconstrução](https://github.com/Joshpcbrrj/syllabook/blob/b4acc49f011b22821c985740b45662cb1c5a047d/plano/PLANO.md) (nov/2026) fica no histórico do git.
 6. A biblioteca real (`biblioteca-syllabook`): o resultado da skill nos livros publicados.
 7. `contexto/` e o Notion: visão e propostas, nunca requisito sem decisão registrada.
 8. Guias de método: como conduzir o trabalho, não o que a skill faz.
 
 Quando duas fontes divergirem: citar as duas, dizer qual é mais recente, explicar o impacto e levar ao dono se houver decisão em jogo.
 
-**Notion do dono do projeto.** Um link não prova acesso: confirmar que o conteúdo abriu; se não abrir, registrar a limitação e não deduzir o conteúdo. A cópia em `contexto/` é de 13/12/2026; a página viva pode ter mudado.
+**Notion do dono do projeto.** Um link não prova acesso: confirmar que o conteúdo abriu; se não abrir, registrar a limitação e não deduzir o conteúdo.
 
 - Syllabook (visão, ideias e lista de conferência): https://app.notion.com/p/435345e2044380f9b18df6a4e6da2bd6
 - SkillHNotes (padrão de organização da página): https://app.notion.com/p/42e345e2044381afb123fcba00591bd5
 
 **Repositórios:**
 
-- Este: https://github.com/Joshpcbrrj/syllabook (`D:\01 - DEV\Github\syllabook`).
-- Biblioteca real: https://github.com/Joshpcbrrj/biblioteca-syllabook (`D:\01 - DEV\Github\biblioteca-syllabook`), site em https://joshpcbrrj.github.io/biblioteca-syllabook/.
+- Este: https://github.com/Joshpcbrrj/syllabook.
+- Biblioteca real: https://github.com/Joshpcbrrj/biblioteca-syllabook, site em https://joshpcbrrj.github.io/biblioteca-syllabook/.
 - Modelo de biblioteca: https://github.com/Joshpcbrrj/syllabook-library.
-- Padrão de referência (SkillHNotes): `D:\01 - DEV\Github\projeto-palavras` (`CLAUDE.md`, `prompts/README.md`, `prompts/planejamento/`, `demo/`, `codecov.yml`, `.github/workflows/`).
+- Padrão de referência (SkillHNotes): https://github.com/Joshpcbrrj/projeto-palavras (`CLAUDE.md`, `prompts/README.md`, `prompts/planejamento/`, `demo/`, `codecov.yml`, `.github/workflows/`).
 
 **Guias de método** (página "Estudo e dicas de engenharia de prompts e bons padrões de desenvolvimento com IA", no Notion do SkillHNotes):
 

@@ -1,4 +1,4 @@
-<!-- translation-of: 0012-development-by-prompts.md sha256:7c7b7a842ff7 -->
+<!-- translation-of: 0012-development-by-prompts.md sha256:4926172b4484 -->
 # 12. Desenvolvimento por prompts guardados no repositório
 
 [English](0012-development-by-prompts.md) | **Português**
@@ -7,7 +7,7 @@
 
 ## Contexto
 
-A reconstrução de novembro de 2026 foi guiada por um plano longo (`plano/`) e por notas para retomar uma conversa. O trabalho de um agente de IA precisa, em cada sessão, do contexto certo, de um objetivo verificável, de limites e de um jeito de provar que terminou; um plano que vive no histórico da conversa ou no Notion perde isso entre uma sessão e outra. O outro projeto do dono, o SkillHNotes (`Joshpcbrrj/projeto-palavras`), já trabalha assim.
+A reconstrução de novembro de 2026 foi guiada por um plano longo (`plano/`, que já não está no repositório) e por notas para retomar uma conversa. O trabalho de um agente de IA precisa, em cada sessão, do contexto certo, de um objetivo verificável, de limites e de um jeito de provar que terminou; um plano que vive no histórico da conversa ou no Notion perde isso entre uma sessão e outra. O outro projeto do dono, o SkillHNotes (`Joshpcbrrj/projeto-palavras`), já trabalha assim.
 
 ## Decisão
 
@@ -15,4 +15,4 @@ O repositório é a única fonte do trabalho planejado. O `CLAUDE.md` guarda as 
 
 ## Consequências
 
-Qualquer sessão retoma o trabalho só pelos arquivos. O pull request de cada prompt o marca como feito e o move para `prompts/feitos/`; um teste confere que a fila e os arquivos batem. O roteiro até a 1.0 do `plano/V1.md` virou os prompts 01 a 08.
+Qualquer sessão retoma o trabalho só pelos arquivos. O pull request de cada prompt o marca na fila, apaga o arquivo e põe o link para ele no commit em que ainda existia; um teste confere que a fila e os arquivos batem. Um relatório ou arquivo de contexto sai no pull request do último prompt que o usa, depois que a regra ainda em vigor vai para o lugar dela. Até janeiro de 2027, os prompts executados ficavam em `prompts/feitos/`; com menos arquivos, um agente lê menos, e o git guarda todos. O roteiro até a 1.0 do `plano/V1.md` virou os prompts 01 a 08.

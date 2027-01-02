@@ -73,10 +73,9 @@ Every version and what changed in it, newest first, is in the **[CHANGELOG](CHAN
 | [`skills/syllabook/`](skills/syllabook/) | The skill: instructions, modes, references, scripts and the library skeleton |
 | [`docs/`](docs/) | Documentation: how to use, integrations (GitHub, Notion, Google Drive, Docling, WSL 2), reference |
 | [`install/`](install/) | Docling installers for Windows, macOS and Linux |
-| [`evals/`](evals/README.md) | Behavior evals (`claude plugin eval`) |
+| [`evals/`](evals/README.md) | Behavior evals (`claude plugin eval`) and the [pilot books](evals/pilotos/) behind many rules (in Portuguese) |
 | [`tests/`](docs/testing.md), [`tools/`](tools/) | Tests of the scripts ([how they work](docs/testing.md)) and the maintenance tools (translations, packaging, template sync) |
 | [`prompts/`](prompts/README.md), [`CLAUDE.md`](CLAUDE.md) | How the project is developed: the queue of work, its execution contract and the planning round, and the rules every change follows (in Portuguese) |
-| [`plano/`](plano/) | History of the November 2026 rebuild (in Portuguese); it leaves git before 1.0 |
 
 **Your own library:** every user keeps their books in a repository of their own. Create yours from the [library template](https://github.com/Joshpcbrrj/syllabook-library) (**Use this template → Create a new repository**, public), or start with an empty repository and let Syllabook set it up on the first book. This repository holds the skill and its development files, not books.
 

@@ -30,7 +30,6 @@ EXEMPT_FILES = {
 }
 # folders whose pages are internal or English-only (the skill is written for Claude)
 EXEMPT_DIRS = (
-    'plano/',
     'prompts/',
     'skills/syllabook/modes/',
     'skills/syllabook/references/',

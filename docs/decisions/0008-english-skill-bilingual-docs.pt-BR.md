@@ -1,9 +1,9 @@
-<!-- translation-of: 0008-english-skill-bilingual-docs.md sha256:046f20abb3dd -->
+<!-- translation-of: 0008-english-skill-bilingual-docs.md sha256:10f383d2c304 -->
 # 8. A skill é em inglês; a documentação, em inglês e português
 
 [English](0008-english-skill-bilingual-docs.md) | **Português**
 
-**Situação:** aceita · **Origem:** `plano/PLANO.md §22`
+**Situação:** aceita · **Origem:** [`plano/PLANO.md`](https://github.com/Joshpcbrrj/syllabook/blob/b4acc49f011b22821c985740b45662cb1c5a047d/plano/PLANO.md), §22
 
 ## Contexto
 

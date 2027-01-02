@@ -1,9 +1,9 @@
-<!-- translation-of: 0006-run-everything-for-real.md sha256:b4424ceec714 -->
+<!-- translation-of: 0006-run-everything-for-real.md sha256:9d45fe902bc0 -->
 # 6. Todo comando roda de verdade
 
 [English](0006-run-everything-for-real.md) | **Português**
 
-**Situação:** aceita · **Origem:** `plano/PLANO.md §21`
+**Situação:** aceita · **Origem:** [`plano/PLANO.md`](https://github.com/Joshpcbrrj/syllabook/blob/b4acc49f011b22821c985740b45662cb1c5a047d/plano/PLANO.md), §21
 
 ## Contexto
 

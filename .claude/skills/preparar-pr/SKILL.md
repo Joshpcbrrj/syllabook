@@ -26,7 +26,7 @@ Ordem dos passos para levar uma mudança pronta até o PR. As regras ficam no [C
 | muda uma skill do projeto | copiar o mesmo texto para `.claude/skills/` e `.agents/skills/` |
 | muda `skills/syllabook/assets/library/` | avisar no PR que o `syllabook-library` precisa do `tools/sync_template.py` depois do merge |
 | contraria um registro de `docs/decisions/` | explicar no PR e atualizar ou substituir o registro, nos dois idiomas |
-| conclui um prompt | marcar "Feito", mover para `prompts/feitos/` e atualizar a lista "Ordem" e os links |
+| conclui um prompt | marcar `[x]` na lista "Ordem", [apagar o arquivo e trocar os links](../../../prompts/README.md#prompt-executado-e-material-usado-saem) e tirar o material que nenhum outro prompt usa |
 
 ## 3. Verificar
 

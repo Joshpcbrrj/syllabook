@@ -1,9 +1,9 @@
-<!-- translation-of: 0002-one-skill-four-profiles.md sha256:7db30fb90872 -->
+<!-- translation-of: 0002-one-skill-four-profiles.md sha256:cc0df5c64cc7 -->
 # 2. Uma skill com quatro perfis de área
 
 [English](0002-one-skill-four-profiles.md) | **Português**
 
-**Situação:** aceita · **Origem:** `plano/PLANO.md §2, §6`
+**Situação:** aceita · **Origem:** [`plano/PLANO.md`](https://github.com/Joshpcbrrj/syllabook/blob/b4acc49f011b22821c985740b45662cb1c5a047d/plano/PLANO.md), §2, §6
 
 ## Contexto
 

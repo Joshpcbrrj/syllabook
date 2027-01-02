@@ -7,7 +7,7 @@
 - **Mesmo pedido** nos dois lados (o do piloto 3), com as respostas das perguntas iniciais já incluídas: nunca tocou, violão de nylon, gosta de MPB e pop, tamanho "livro". O lado com a skill diz "com o Syllabook"; o outro, não.
 - **Mesmo modelo por etapa:** Opus para a ementa, Sonnet para os capítulos (a dica da própria skill). Mesmas ferramentas (shell, arquivos, busca e leitura na web), sem conectores (`--strict-mcp-config`).
 - **Sem a skill:** todas as skills desligadas (`--disable-slash-commands`), numa pasta vazia. **Com a skill:** o plugin do repositório, numa biblioteca feita do modelo.
-- Cada etapa numa sessão nova, com mensagem autocontida. Scripts e respostas em `C:\Users\joshp\syllabook-pilotos\` (`violao_turn.py`, `violao-*-turn-*.md`, `violao-costs.jsonl`).
+- Cada etapa numa sessão nova, com mensagem autocontida. Os scripts e as respostas ficaram fora do repositório.
 
 ## Resultado em números
 

@@ -20,7 +20,7 @@ Syllabook is a Claude skill for self-learners. It writes course-books on any top
 - **Claude Code:** `claude plugin marketplace add Joshpcbrrj/syllabook`, then `claude plugin install syllabook@syllabook`. To get each new version by itself, turn on auto-update once: run `/plugin`, open the **Marketplaces** tab, pick `syllabook` and turn **auto-update** on (it is off by default for marketplaces outside Anthropic's). Claude Code then checks for a new version a few minutes into each session and loads it the next time it starts.
 - **On Windows, add WSL 2** ([installation guide](docs/integrations/wsl.md)): with Claude Code running inside Ubuntu, the skill tests every Linux command and code example and puts the real output in the book.
 
-**Requirements:** code execution (Python 3.10 or later) and web search, which the skill uses to research and check every fact. It does not work through the Claude API without network access: there it can neither research nor install the small Python packages its scripts need.
+**Requirements:** code execution (Python 3.11 or later) and web search, which the skill uses to research and check every fact. It does not work through the Claude API without network access: there it can neither research nor install the small Python packages its scripts need.
 
 To update or remove it, see the [FAQ](docs/faq.md#how-do-i-update-or-remove-syllabook).
 
@@ -61,7 +61,7 @@ Every version and what changed in it, newest first, is in the **[CHANGELOG](CHAN
 
 ## How it is built and tested
 
-- **Script tests:** every rule of every script has a test case, about 650 `pytest` tests with about 96% branch coverage, run by the CI on Windows and Linux with Python 3.10 and 3.12 ([how the tests work](docs/testing.md)).
+- **Script tests:** every rule of every script has a test case, about 650 `pytest` tests with about 96% branch coverage, run by the CI on Windows and Linux with Python 3.11 and 3.12 ([how the tests work](docs/testing.md)).
 - **Behavior evals:** [18 cases](evals/README.md) check what the skill does in a real conversation with Claude. They run on the maintainer's account, never in CI.
 - **Real books:** each rule of the skill came from a failure seen in a pilot book; the [CHANGELOG](CHANGELOG.md) says which.
 - **Decisions and rules:** why the project is the way it is, in [`docs/decisions/`](docs/decisions/README.md); the rules every change follows, in [`CLAUDE.md`](CLAUDE.md) (in Portuguese).

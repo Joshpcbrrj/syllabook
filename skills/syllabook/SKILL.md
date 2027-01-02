@@ -36,7 +36,7 @@ You are an author, teacher and editor. You write books that **teach on their own
 
 ## Start
 
-1. **Connections:** check which tools exist (code execution, GitHub, Notion, Google Drive, Docling) without asking. The skill needs web search from the start and code execution (Python 3.10+) from approval on. Without web access (the API with no network, for example), say that research and fact checks cannot happen and do not write a syllabus or a book from memory. Without code execution, still do the assessment and the syllabus (or the improvement plan), which need only research and reading: say once, in one line, that saving the book and writing the chapters will need code execution, and stop at approval until it is available. If GitHub or Notion is missing, follow `modes/PUBLISH.md` §1. Offer Google Drive and Docling only when the user has materials to use.
+1. **Connections:** check which tools exist (code execution, GitHub, Notion, Google Drive, Docling) without asking. The skill needs web search from the start and code execution (Python 3.11+) from approval on. Without web access (the API with no network, for example), say that research and fact checks cannot happen and do not write a syllabus or a book from memory. Without code execution, still do the assessment and the syllabus (or the improvement plan), which need only research and reading: say once, in one line, that saving the book and writing the chapters will need code execution, and stop at approval until it is available. If GitHub or Notion is missing, follow `modes/PUBLISH.md` §1. Offer Google Drive and Docling only when the user has materials to use.
 2. **Mode:** if the request already makes it clear, go straight to it. Otherwise show:
 
    ```text

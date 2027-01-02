@@ -263,7 +263,7 @@ def test_the_ci_validates_the_sample_book_epub_with_a_pinned_epubcheck():
 def test_the_ci_tests_every_supported_python_including_the_newest():
     matrix = kit_workflow()['jobs']['tests']['strategy']['matrix']
     assert {'os': 'ubuntu-latest', 'python': '3.14'} in matrix['include']
-    assert matrix['python'][0] == '3.10'  # the oldest the skill supports
+    assert matrix['python'][0] == '3.11'  # the oldest the skill supports
 
 
 def test_the_ci_checks_that_agents_md_matches_claude_md():

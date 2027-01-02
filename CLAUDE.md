@@ -24,7 +24,7 @@ Na dúvida entre duas soluções, escolher a que deixa o livro mais correto e o 
 
 ## Comandos
 
-Python 3.10 ou mais novo (a matriz da CI está em `.github/workflows/tests.yml`). As ferramentas têm versão exata no `requirements-dev.txt`; o Dependabot propõe as atualizações uma vez por mês.
+Python 3.11 ou mais novo (a matriz da CI está em `.github/workflows/tests.yml`). As ferramentas têm versão exata no `requirements-dev.txt`; o Dependabot propõe as atualizações uma vez por mês.
 
 - `pip install -r requirements-dev.txt`: ferramentas de desenvolvimento.
 - `pytest --cov`: todos os testes com cobertura. **É a validação padrão antes de qualquer commit ou PR.** A CI falha abaixo do mínimo (`pyproject.toml`, `fail_under`, hoje 97,8%) e se `audit.py`, `book.py`, `facts.py` ou `common.py` saírem de 100% de linhas e ramos.

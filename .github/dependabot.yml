@@ -8,7 +8,13 @@ updates:
     groups:
       dev-tools:
         patterns: ['*']
+  # one pull request for the kit's workflows and the ones every library receives
   - package-ecosystem: github-actions
-    directory: /
+    directories:
+      - /
+      - /skills/syllabook/assets/library/.github/workflows
     schedule:
       interval: monthly
+    groups:
+      actions:
+        patterns: ['*']

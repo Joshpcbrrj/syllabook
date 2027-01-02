@@ -80,7 +80,7 @@ jobs:
           EPUBCHECK_VERSION: 5.4.0
           EPUBCHECK_SHA256: 33350c61038e71dfb3d45a76aed04bf5481e6d5500cb780f6e98db8bbd15a28c
         run: |
-          cp -r tests/fixtures/sample-book "$RUNNER_TEMP/sample-book"
+          cp -R tests/fixtures/sample-book "$RUNNER_TEMP/sample-book"
           python skills/syllabook/scripts/build.py --book "$RUNNER_TEMP/sample-book" --out "$RUNNER_TEMP/dist" --no-zip
           curl -fsSL -o "$RUNNER_TEMP/epubcheck.zip" \
             "https://github.com/w3c/epubcheck/releases/download/v$EPUBCHECK_VERSION/epubcheck-$EPUBCHECK_VERSION.zip"
